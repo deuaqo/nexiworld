@@ -384,7 +384,6 @@
     <div id="result-block" class="result-block"></div>
   </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 
 <script>
@@ -1425,7 +1424,9 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   if (btnEx) btnEx.onclick = function () { setMode('exam'); };
 
 })();
-<script>
+</script>
+
+  <script>
 /* ================= АДМИН-ПАНЕЛЬ NEXIWORLD =================
    Вход: меню аккаунта -> "Админ-панель" (пароль ниже). */
 (function () {
@@ -1485,7 +1486,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     '#admin .adm-priv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(160,120,255,.12)}',
     '#admin .adm-pico{font-size:18px;margin-right:8px}',
     '#admin .adm-inf{font-size:22px;font-weight:bold;color:#ffd76e}',
-    '#admin .adm-gift{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}',
+    '#admin .adm-gift{display:flex;gap:8px;flex-wrap:wrap}',
     '#admin select.nw-input, #admin input.nw-input{flex:1;min-width:120px}',
     '#admin-adm-overlay{position:fixed;inset:0;background:rgba(5,4,12,.8);display:none;align-items:center;justify-content:center;z-index:10000}',
     '#admin-adm-overlay.open{display:flex}',
@@ -1600,7 +1601,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     save(USERS_KEY, users);
   }
   function watchVisitors() {
-    var el = document.getElementById('acc-name');
+    var el = document site.getElementById('acc-name');
     if (el) recordVisitor(el.textContent.trim());
   }
   setTimeout(watchVisitors, 1200);
@@ -1788,4 +1789,5 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
 })();
 </script>
 
-
+</body>
+</html>
