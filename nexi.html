@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>NexiWorld — персонаж с привилегиями</title>
+<style>
+  body { background:#0b0817; color:#e8e2ff; font-family:Arial,sans-serif; text-align:center; margin:0; padding:20px 0; }
+  #char-stage { width:360px; height:480px; margin:0 auto; position:relative; }
+  .btn { padding:10px 18px; border:none; border-radius:12px; background:linear-gradient(135deg,#7b5cff,#a68ce0);
+         color:#fff; font-size:15px; font-weight:bold; cursor:pointer; margin:6px; }
+  #hp { color:#ff8fa3; font-size:14px; margin-top:6px; }
+  .hint { font-size:11px; color:#5d5580; }
+</style>
+</head>
+<body>
+
+<div id="char-stage"></div>
+<div>
+  <button class="btn" id="btn-crown">👑 Корона: надеть / снять</button>
+  <button class="btn" id="btn-heart">❤️ +2 HP</button>
+</div>
+<div id="hp"></div>
+<div class="hint">поводи мышкой над персонажем — он шагает и следит за курсором</div>
+
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.1/bundles/skinview3d.bundle.js"></script>
+<script>
+(function () {
+  var stage = document.getElementById('char-stage');
+
+  /* ===== Персонаж ===== */
+  var viewer = new skinview3d.SkinViewer({
+    canvas: document.createElement('canvas'),
+    width: 360,
+    height: 480
+  });
+  viewer.canvas.style.width = '100%';
+  viewer.canvas.style.height = '100%';
+  stage.appendChild(viewer.canvas);
+  viewer.background = null;
+  viewer.zoom = 0.82;
+  viewer.autoRotate = false;
+
+  /* Если рядом с файлом лежит skin.png — наденет его, иначе будет Стив */
+  try { viewer.loadSkin('skin.png').catch(function(){}); } catch (e) {}
+
+  /* Анимации */
+  var idle = new skinview3d.IdleAnimation(); idle.speed = 0.9;
+  var walk = new skinview3d.WalkingAnimation(); walk.speed = 0.8;
+  viewer.animation = idle;
+  var lastMove = -9999;
+
+  /* Поворот за курсором */
+  var tY = 0, cY = 0, tX = 0, cX = 0;
+  stage.addEventListener('mousemove', function (e) {
+    var r = stage.getBoundingClientRect();
+    var nx = (e.clientX - r.left) / r.width - 0.5;
+    var ny = (e.clientY - r.top) / r.height - 0.5;
+    tY = nx * 1.6;
+    tX = ny * 0.5;
+    lastMove = performance.now();
+  });
+
+  function getHead() {
+    var p = viewer.playerObject;
+    return (p.skin && p.skin.head) || null;
+  }
+  function findFirstMesh(obj) {
+    if (!obj) return null;
+    if (obj.isMesh) return obj;
+    var kids = obj.children || [];
+    for (var i = 0; i < kids.length; i++) {
+      var m = findFirstMesh(kids[i]);
+      if (m) return m;
+    }
+    return null;
+  }
+
+  /* Конструкторы three.js берём у меша скина — ничего подключать не нужно */
+  var MeshCtor = null, BoxGeo = null, MatCtor = null;
+  function ensureClasses() {
+    if (MeshCtor) return true;
+    var head = getHead();
+    if (!head) return false;
+    var mesh = findFirstMesh(head);
+    if (!mesh) return false;
+    MeshCtor = mesh.constructor;
+    BoxGeo = mesh.geometry.constructor;
+    MatCtor = mesh.material.constructor;
+    return true;
+  }
+
+  function box(parent, w, h, d, x, y, z, color) {
+    var m = new MeshCtor(new BoxGeo(w, h, d), new MatCtor({ color: color }));
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+
+  function headTopY(head) {
+    var top = 4;
+    head.traverse(function (o) {
+      if (o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.height) {
+        top = Math.max(top, o.position.y + o.geometry.parameters.height / 2);
+      }
+    });
+    return top;
+  }
+
+  /* ===== Корона (контейнер — обычный меш, группа не нужна) ===== */
+  var crown = null;
+  try { if (localStorage.getItem('nexi_crown') === '1') crownWanted = true; } catch (e) {}
+  var crownWanted = false;
+
+  function buildCrown(head) {
+    var topY = headTopY(head);
+    var GOLD = 0xffc93c;
+    var base = new MeshCtor(new BoxGeo(8.8, 1.1, 8.8), new MatCtor({ color: GOLD }));
+    base.position.set(0, topY + 0.55, 0);
+    var teeth = [[-3.2, -3.2], [3.2, -3.2], [-3.2, 3.2], [3.2, 3.2]];
+    for (var i = 0; i < teeth.length; i++) {
+      box(base, 1.5, 2.2, 1.5, teeth[i][0], 1.65, teeth[i][1], GOLD);
+    }
+    box(base, 1.6, 2.6, 1.6, 0, 1.75, 3.7, 0xff5c7a); /* рубин спереди */
+    return base;
+  }
+
+  function setCrown(on) {
+    var head = getHead();
+    if (!head || !ensureClasses()) return false;
+    if (on && !crown) { crown = buildCrown(head); head.add(crown); }
+    if (!on && crown) { head.remove(crown); crown = null; }
+    crownWanted = on;
+    try { localStorage.setItem('nexi_crown', on ? '1' : '0'); } catch (e) {}
+    return true;
+  }
+
+  document.getElementById('btn-crown').addEventListener('click', function () {
+    if (!setCrown(!crownWanted)) alert('Персонаж ещё грузится — подожди секунду');
+  });
+
+  /* Автонадевание сохранённой короны */
+  var tries = 0;
+  var crownTimer = setInterval(function () {
+    tries++;
+    if (crownWanted && !crown && setCrown(true)) { clearInterval(crownTimer); }
+    if (tries > 20) clearInterval(crownTimer);
+  }, 300);
+
+  /* ===== Сердце + HP ===== */
+  var hp = 0;
+  try { hp = parseInt(localStorage.getItem('nexi_hp') || '0', 10) || 0; } catch (e) {}
+  var hearts = [];
+  var hpEl = document.getElementById('hp');
+  function showHp() { hpEl.textContent = hp > 0 ? '❤ Здоровье: +' + hp + ' HP' : ''; }
+  showHp();
+
+  function buildHeart() {
+    var RED = 0xff4d6d;
+    var c = new MeshCtor(new BoxGeo(4.0, 3.0, 2.0), new MatCtor({ color: RED }));
+    c.material.transparent = true;
+    box(c, 2.4, 2.4, 2.0, -1.3, 2.0, 0, RED).material.transparent = true;
+    box(c, 2.4, 2.4, 2.0, 1.3, 2.0, 0, RED).material.transparent = true;
+    box(c, 2.0, 1.8, 2.0, 0, -2.2, 0, RED).material.transparent = true;
+    return c;
+  }
+
+  document.getElementById('btn-heart').addEventListener('click', function () {
+    var head = getHead();
+    if (!head || !ensureClasses()) { alert('Персонаж ещё грузится — подожди секунду'); return; }
+    var heart = buildHeart();
+    heart.position.set(0, headTopY(head) + 2.5, 0);
+    heart.userData = { life: 0 };
+    head.add(heart);
+    hearts.push(heart);
+    hp += 2;
+    try { localStorage.setItem('nexi_hp', String(hp)); } catch (e) {}
+    showHp();
+
+    /* всплывающая надпись */
+    var pop = document.createElement('div');
+    pop.textContent = '❤ +2 HP';
+    pop.style.cssText = 'position:absolute;left:50%;top:30%;transform:translateX(-50%);color:#ff6b81;font-size:24px;font-weight:bold;pointer-events:none;text-shadow:0 0 12px rgba(255,80,120,.8);animation:nw-pop 1.4s ease-out forwards;';
+    stage.appendChild(pop);
+    setTimeout(function () { pop.remove(); }, 1500);
+  });
+
+  /* Полёт сердец вверх с растворением */
+  (function fx() {
+    requestAnimationFrame(fx);
+    for (var i = hearts.length - 1; i >= 0; i--) {
+      var h = hearts[i];
+      h.userData.life += 0.016;
+      h.position.y += 0.09;
+      h.rotation.y += 0.02;
+      var fade = 1 - h.userData.life / 1.6;
+      h.material.opacity = Math.max(0, fade);
+      var kids = h.children || [];
+      for (var j = 0; j < kids.length; j++) kids[j].material.opacity = Math.max(0, fade);
+      if (fade <= 0) { if (h.parent) h.parent.remove(h); hearts.splice(i, 1); }
+    }
+  })();
+
+  /* Стили надписи */
+  var st = document.createElement('style');
+  st.textContent = '@keyframes nw-pop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px) scale(1.15)}}';
+  document.head.appendChild(st);
+
+  /* ===== Главный цикл: взгляд + ходьба ===== */
+  (function loop() {
+    requestAnimationFrame(loop);
+    cY += (tY - cY) * 0.06;
+    cX += (tX - cX) * 0.08;
+    var head = getHead();
+    if (head) {
+      head.rotation.y = cY;
+      head.rotation.x = cX;
+    }
+    var want = (performance.now() - lastMove < 900) ? walk : idle;
+    if (viewer.animation !== want) viewer.animation = want;
+  })();
+})();
+</script>
+
+</body>
+</html>
