@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NexiWorld</title>
+<title>NexiWorld v2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%237c3aed'/%3E%3Ctext x='50' y='63' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ENX%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -400,9 +400,120 @@
   Wrapped.prototype = SV.prototype;
   skinview3d.SkinViewer = Wrapped;
 })();
+
+/* Персонаж встроен прямо сюда — отдельный char3d.js больше не нужен */
+(function () {
+  'use strict';
+
+  var stage = document.getElementById('char-stage');
+  if (!stage) return;
+
+  function setStatus(msg) {
+    var el = document.getElementById('addon-status');
+    if (el) el.textContent = msg;
+  }
+  function showStageError(text) {
+    var old = stage.querySelector('.char-error');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.className = 'char-hint muted char-error';
+    el.style.color = '#ff8fa3';
+    el.textContent = text;
+    stage.appendChild(el);
+  }
+
+  var DEFAULT_SKINS = [
+    'https://cdn.jsdelivr.net/gh/bs-community/skinview3d@master/examples/img/1_8_texturemap_redux.png',
+    'https://raw.githubusercontent.com/bs-community/skinview3d/master/examples/img/1_8_texturemap_redux.png'
+  ];
+
+  function boot(lib) {
+    if (window.__nw_viewers && window.__nw_viewers.length) return;
+
+    var canvas = document.createElement('canvas');
+    canvas.id = 'char-canvas';
+    stage.appendChild(canvas);
+
+    var w = Math.max(260, stage.clientWidth || 600);
+    var h = Math.max(300, stage.clientHeight || 420);
+
+    var viewer;
+    try {
+      viewer = new lib.SkinViewer({ canvas: canvas, width: w, height: h });
+    } catch (e) {
+      showStageError('Не удалось запустить 3D-сцену: ' + e.message);
+      return;
+    }
+
+    if (!window.__nw_viewers) window.__nw_viewers = [];
+    if (window.__nw_viewers.indexOf(viewer) === -1) window.__nw_viewers.push(viewer);
+    window.nexiViewer = viewer;
+
+    viewer.loadSkin(DEFAULT_SKINS[0]).catch(function () {
+      viewer.loadSkin(DEFAULT_SKINS[1]).catch(function () {
+        setStatus('Скин не загрузился — проверь интернет');
+      });
+    });
+
+    viewer.autoRotate = true;
+    viewer.autoRotateSpeed = 1.2;
+    viewer.zoom = 0.9;
+    viewer.animation = new lib.WalkingAnimation();
+    viewer.animation.speed = 1;
+
+    window.addEventListener('resize', function () {
+      viewer.width = stage.clientWidth;
+      viewer.height = stage.clientHeight;
+    });
+
+    if (!document.getElementById('nw-skin-upload')) {
+      var up = document.createElement('button');
+      up.id = 'nw-skin-upload';
+      up.className = 'btn btn-outline';
+      up.style.cssText = 'display:block;margin:14px auto 0;';
+      up.textContent = '⬆ Загрузить свой скин';
+      up.onclick = function () {
+        var inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/png';
+        inp.onchange = function () {
+          if (inp.files && inp.files[0]) {
+            viewer.loadSkin(URL.createObjectURL(inp.files[0]))
+              .then(function () { setStatus('Скин загружен ✅'); })
+              .catch(function () { setStatus('Скин не загрузился 😕'); });
+          }
+        };
+        inp.click();
+      };
+      stage.parentNode.appendChild(up);
+    }
+  }
+
+  function injectFallback() {
+    if (document.getElementById('sv3d-fallback')) return;
+    var s = document.createElement('script');
+    s.id = 'sv3d-fallback';
+    s.src = 'https://unpkg.com/skinview3d@3.0.1/bundles/skinview3d.bundle.js';
+    document.head.appendChild(s);
+  }
+
+  var tries = 0, fallbackTried = false;
+  (function wait() {
+    if (window.skinview3d && window.skinview3d.SkinViewer) {
+      boot(window.skinview3d);
+      return;
+    }
+    tries++;
+    if (tries === 15 && !fallbackTried) { fallbackTried = true; injectFallback(); }
+    if (tries > 50) {
+      showStageError('Библиотека 3D не загрузилась. Отключи AdBlock или проверь интернет.');
+      return;
+    }
+    setTimeout(wait, 200);
+  })();
+})();
 </script>
 
-<script src="char3d.js"></script>
 <script src="script.js"></script>
 
 <script>
