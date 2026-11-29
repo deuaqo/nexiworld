@@ -1429,3 +1429,322 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
 
 </body>
 </html>
+
+<script>
+/* ================= АДМИН-ПАНЕЛЬ NEXIWORLD =================
+   Работает на GitHub Pages: данные хранятся в браузере.
+   Вход: меню аккаунта -> "Админ-панель" (пароль ниже). */
+(function () {
+  'use strict';
+
+  /* ---- НАСТРОЙКИ: поменяй пароль! ---- */
+  var ADMIN_PASS = 'мой-пароль-админа';
+  var PRIVS = ['VIP', 'Premium', 'Legend', 'Admin'];
+  var SESSION_KEY = 'nw_admin_session';
+
+  var USERS_KEY = 'nw_admin_users';
+  var BANS_KEY = 'nw_admin_bans';
+  var GRANTS_KEY = 'nw_admin_grants';
+
+  function load(key, def) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return (v === null || v === undefined) ? def : v; }
+    catch (e) { return def; }
+  }
+  function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  var users = load(USERS_KEY, {});   /* {ник: {first, last}} */
+  var bans = load(BANS_KEY, {});     /* {ник: {until, reason}} */
+  var grants = load(GRANTS_KEY, {}); /* {ник: [привилегии]} */
+
+  /* ---------- Стили панели ---------- */
+  var st = document.createElement('style');
+  st.textContent = [
+    '#admin .adm-wrap{max-width:900px;margin:0 auto}',
+    '#admin .adm-stats{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}',
+    '#admin .adm-stat{background:rgba(18,15,34,.9);border:1px solid rgba(160,120,255,.3);border-radius:12px;padding:14px 20px;color:#e8e2ff;flex:1;min-width:150px;text-align:center}',
+    '#admin .adm-stat b{display:block;font-size:26px;color:#a68ce0}',
+    '#admin .adm-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}',
+    '#admin .adm-tab{padding:7px 14px;border-radius:8px;border:1px solid rgba(160,120,255,.35);background:rgba(30,25,55,.7);color:#cfc6f5;font-size:12px;font-weight:bold;cursor:pointer}',
+    '#admin .adm-tab.active{background:linear-gradient(135deg,#7b5cff,#a68ce0);color:#fff;border-color:transparent}',
+    '#admin table.adm-table{width:100%;border-collapse:collapse;font-size:13px;color:#dcd6f7}',
+    '#admin .adm-table th{background:rgba(30,25,55,.9);color:#a68ce0;padding:9px 10px;text-align:left;font-size:11px;letter-spacing:1px}',
+    '#admin .adm-table td{padding:9px 10px;border-bottom:1px solid rgba(160,120,255,.15)}',
+    '#admin .adm-bad{color:#ff8fa3;font-weight:bold}',
+    '#admin .adm-ok{color:#7dffb0}',
+    '#admin .adm-act{padding:4px 8px;margin:2px;border:none;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;color:#fff;background:rgba(224,69,94,.75)}',
+    '#admin .adm-act.gift{background:rgba(123,92,255,.8)}',
+    '#admin .adm-act.unban{background:rgba(74,222,128,.7)}',
+    '#admin .adm-note{margin:16px 0;padding:12px;border-radius:10px;background:rgba(10,8,22,.85);border:1px solid rgba(160,120,255,.25);color:#8a7fb0;font-size:12px;line-height:1.5}',
+    '#admin .adm-privs{margin-top:20px;background:rgba(18,15,34,.9);border:1px solid rgba(160,120,255,.25);border-radius:14px;padding:16px 20px;color:#e8e2ff}',
+    '#admin .adm-privs h3{margin:0 0 10px;color:#c9b6ff;font-size:18px}',
+    '#admin .adm-priv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(160,120,255,.12)}',
+    '#admin .adm-inf{font-size:22px;font-weight:bold;color:#ffd76e}',
+    '#admin .adm-gift{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}',
+    '#admin select.nw-input, #admin input.nw-input{flex:1;min-width:120px}',
+    '#admin-adm-overlay{position:fixed;inset:0;background:rgba(5,4,12,.8);display:none;align-items:center;justify-content:center;z-index:10000}',
+    '#admin-adm-overlay.open{display:flex}',
+    '#admin-adm-overlay .adm-modal{background:rgba(20,18,38,.98);border:1px solid rgba(160,120,255,.4);border-radius:16px;padding:26px;width:300px;text-align:center;color:#e8e2ff}',
+    '#admin-adm-overlay input{width:100%;box-sizing:border-box;margin:12px 0;background:rgba(0,0,0,.35);color:#fff;border:1px solid #443f66;border-radius:8px;padding:9px;font-size:13px}'
+  ].join('');
+  document.head.appendChild(st);
+
+  /* ---------- Секция админки ---------- */
+  var section = document.createElement('section');
+  section.id = 'admin';
+  section.className = 'page';
+  section.style.display = 'none';
+  section.innerHTML =
+    '<div class="container"><div class="adm-wrap">' +
+    '<div class="sec-head"><div class="kicker">— АДМИНИСТРИРОВАНИЕ</div><h2>Панель <span class="grad">администратора</span></h2></div>' +
+    '<div id="adm-guard" class="adm-note">Только для администратора. Открой меню аккаунта и нажми «Админ-панель».</div>' +
+    '<div id="adm-body" style="display:none">' +
+    '<div class="adm-stats" id="adm-stats"></div>' +
+    '<div class="adm-filters" id="adm-filters"></div>' +
+    '<div class="table-wrap"><table class="adm-table"><thead><tr>' +
+    '<th>ИГРОК</th><th>ПЕРВЫЙ ВХОД</th><th>ПОСЛЕДНИЙ ВХОД</th><th>СТАТУС</th><th>ПРИВИЛЕГИИ</th><th>ДЕЙСТВИЯ</th>' +
+    '</tr></thead><tbody id="adm-tbody"></tbody></table></div>' +
+    '<div class="adm-privs"><h3>👑 Привилегии — подарить игроку</h3><div id="adm-priv-list"></div>' +
+    '<div class="adm-gift">' +
+    '<select id="adm-gift-priv" class="nw-input"></select>' +
+    '<select id="adm-gift-nick" class="nw-input"></select>' +
+    '<button id="adm-gift-btn" class="nw-btn nw-violet" style="padding:8px 18px">🎁 Подарить</button>' +
+    '</div><div id="adm-gift-msg" class="nw-status"></div></div>' +
+    '<div class="adm-note">ℹ️ Панель хранит данные в этом браузере. Список реальных заходов с чужих устройств и настоящие баны на сервере появятся после подключения Node.js-сервера (server.js).</div>' +
+    '</div></div></div>';
+  document.querySelector('main').appendChild(section);
+
+  /* ---------- Модалка входа ---------- */
+  var overlay = document.createElement('div');
+  overlay.id = 'admin-adm-overlay';
+  overlay.innerHTML =
+    '<div class="adm-modal"><div style="font-size:34px">🛡</div><h3>Вход администратора</h3>' +
+    '<input type="password" id="adm-pass-input" placeholder="Пароль администратора">' +
+    '<button id="adm-login-btn" class="btn btn-primary wide">Войти</button>' +
+    '<button id="adm-cancel-btn" class="btn btn-outline wide" style="margin-top:8px">Отмена</button>' +
+    '<div id="adm-login-msg" class="nw-status" style="margin-top:8px"></div></div>';
+  document.body.appendChild(overlay);
+
+  function openAdmin() {
+    if (sessionStorage.getItem(SESSION_KEY) === '1') { showPanel(); return; }
+    overlay.classList.add('open');
+    var inp = document.getElementById('adm-pass-input');
+    if (inp) { inp.value = ''; inp.focus(); }
+  }
+  window.openAdmin = openAdmin;
+
+  function tryLogin() {
+    var inp = document.getElementById('adm-pass-input');
+    var msg = document.getElementById('adm-login-msg');
+    if (inp && inp.value === ADMIN_PASS) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      overlay.classList.remove('open');
+      showPanel();
+    } else if (msg) {
+      msg.textContent = 'Неверный пароль ❌';
+      setTimeout(function () { msg.textContent = ''; }, 2000);
+    }
+  }
+  function bindLogin() {
+    var b = document.getElementById('adm-login-btn');
+    var c = document.getElementById('adm-cancel-btn');
+    var i = document.getElementById('adm-pass-input');
+    if (b) b.onclick = tryLogin;
+    if (c) c.onclick = function () { overlay.classList.remove('open'); };
+    if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
+  }
+  setTimeout(bindLogin, 200);
+
+  /* ---------- Учитываем посетителей ---------- */
+  function recordVisitor(nick) {
+    if (!nick || nick === 'Гость') return;
+    var now = Date.now();
+    if (!users[nick]) users[nick] = { first: now, last: now };
+    else users[nick].last = now;
+    save(USERS_KEY, users);
+  }
+  function watchVisitors() {
+    var el = document.getElementById('acc-name');
+    if (el) recordVisitor(el.textContent.trim());
+  }
+  setTimeout(watchVisitors, 1200);
+  setInterval(watchVisitors, 5000);
+
+  /* ---------- Кнопка в меню аккаунта ---------- */
+  function addMenuLink() {
+    var menu = document.getElementById('account-menu');
+    if (!menu || document.getElementById('admin-menu-link')) return;
+    var a = document.createElement('a');
+    a.href = '#';
+    a.id = 'admin-menu-link';
+    a.textContent = '🛡 Админ-панель';
+    a.onclick = function (e) { e.preventDefault(); openAdmin(); return false; };
+    menu.appendChild(a);
+  }
+  setTimeout(addMenuLink, 300);
+  setTimeout(addMenuLink, 1500);
+
+  /* ---------- Рендер панели ---------- */
+  var admFilter = 'all';
+  function fmtDate(ts) {
+    if (!ts) return '—';
+    var d = new Date(ts);
+    return d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  }
+  function dayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function isBanned(nick) { return !!(bans[nick] && bans[nick].until > Date.now()); }
+
+  function showPanel() {
+    section.style.display = 'block';
+    var guard = document.getElementById('adm-guard');
+    var body = document.getElementById('adm-body');
+    if (guard) guard.style.display = 'none';
+    if (body) body.style.display = 'block';
+    render();
+    if (typeof window.showPage === 'function') window.showPage('admin');
+  }
+
+  function render() {
+    var today = dayStart();
+    var nicks = Object.keys(users).sort(function (a, b) { return (users[b].last || 0) - (users[a].last || 0); });
+    var total = nicks.length;
+    var todayCount = nicks.filter(function (n) { return users[n].last >= today; }).length;
+    var bannedCount = nicks.filter(isBanned).length;
+
+    var statsEl = document.getElementById('adm-stats');
+    if (statsEl) statsEl.innerHTML =
+      '<div class="adm-stat"><b>' + total + '</b>игроков всего</div>' +
+      '<div class="adm-stat"><b>' + todayCount + '</b>играли сегодня</div>' +
+      '<div class="adm-stat"><b>' + bannedCount + '</b>забанено</div>';
+
+    var filt = document.getElementById('adm-filters');
+    if (filt) {
+      filt.innerHTML = '';
+      var modes = [['all', '☰ Все'], ['played', '🟢 Играл сегодня'], ['idle', '⚪ Не играл сегодня'], ['banned', '⛔ Забанены']];
+      for (var i = 0; i < modes.length; i++) {
+        (function (m, label) {
+          var b = document.createElement('button');
+          b.className = 'adm-tab' + (admFilter === m ? ' active' : '');
+          b.textContent = label;
+          b.onclick = function () { admFilter = m; render(); };
+          filt.appendChild(b);
+        })(modes[i][0], modes[i][1]);
+      }
+    }
+
+    var tbody = document.getElementById('adm-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    var shown = 0;
+    for (var j = 0; j < nicks.length; j++) {
+      var nick = nicks[j];
+      if (admFilter === 'played' && users[nick].last < today) continue;
+      if (admFilter === 'idle' && users[nick].last >= today) continue;
+      if (admFilter === 'banned' && !isBanned(nick)) continue;
+      shown++;
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-nick', nick);
+      var banCell, actHtml;
+      if (isBanned(nick)) {
+        banCell = '<span class="adm-bad">⛔ до ' + fmtDate(bans[nick].until) + '</span>';
+        actHtml = '<button class="adm-act unban" data-action="unban">Разбан</button>';
+      } else {
+        banCell = '<span class="adm-ok">Активен</span>';
+        actHtml =
+          '<button class="adm-act" data-action="ban1">1д</button>' +
+          '<button class="adm-act" data-action="ban7">7д</button>' +
+          '<button class="adm-act" data-action="ban30">30д</button>' +
+          '<button class="adm-act" data-action="banperm">∞ перм</button>';
+      }
+      var g = (grants[nick] && grants[nick].length) ? grants[nick].join(', ') : '—';
+      tr.innerHTML =
+        '<td><b>' + nick + '</b></td>' +
+        '<td>' + fmtDate(users[nick].first) + '</td>' +
+        '<td>' + fmtDate(users[nick].last) + '</td>' +
+        '<td>' + banCell + '</td>' +
+        '<td>' + g + '</td>' +
+        '<td>' + actHtml + '</td>';
+      tbody.appendChild(tr);
+    }
+    if (!shown) tbody.innerHTML = '<tr><td colspan="6" style="color:#5d5580;text-align:center;padding:16px">Пока нет игроков под этим фильтром — заходи в аккаунт, чтобы попасть в список 🙂</td></tr>';
+
+    renderPrivs();
+    renderGiftSelectors();
+  }
+
+  function renderPrivs() {
+    var box = document.getElementById('adm-priv-list');
+    if (!box) return;
+    box.innerHTML = '';
+    for (var i = 0; i < PRIVS.length; i++) {
+      var p = PRIVS[i];
+      var holders = Object.keys(grants).filter(function (n) { return (grants[n] || []).indexOf(p) !== -1; });
+      var row = document.createElement('div');
+      row.className = 'adm-priv-row';
+      row.innerHTML = '<span><b>' + p + '</b><br><span style="color:#8a7fb0;font-size:12px">у ' + holders.length + ' игрок(ов): ' + (holders.join(', ') || 'никто') + '</span></span><span class="adm-inf">∞</span>';
+      box.appendChild(row);
+    }
+  }
+
+  function renderGiftSelectors() {
+    var sp = document.getElementById('adm-gift-priv');
+    var sn = document.getElementById('adm-gift-nick');
+    if (sp) {
+      sp.innerHTML = '';
+      for (var i = 0; i < PRIVS.length; i++) {
+        var o = document.createElement('option');
+        o.value = PRIVS[i]; o.textContent = PRIVS[i];
+        sp.appendChild(o);
+      }
+    }
+    if (sn) {
+      sn.innerHTML = '';
+      var nicks = Object.keys(users).sort();
+      if (!nicks.length) {
+        var o0 = document.createElement('option');
+        o0.textContent = '— нет игроков —'; o0.value = '';
+        sn.appendChild(o0);
+      }
+      for (var j = 0; j < nicks.length; j++) {
+        var o2 = document.createElement('option');
+        o2.value = nicks[j]; o2.textContent = nicks[j];
+        sn.appendChild(o2);
+      }
+    }
+  }
+
+  /* ---------- Действия (клики по кнопкам) ---------- */
+  section.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('adm-act')) return;
+    var tr = t.closest('tr');
+    if (!tr) return;
+    var nick = tr.getAttribute('data-nick');
+    if (!nick) return;
+
+    if (t.dataset.action === 'unban') { delete bans[nick]; save(BANS_KEY, bans); render(); return; }
+    if (t.dataset.action === 'ban1') ban(nick, 1);
+    if (t.dataset.action === 'ban7') ban(nick, 7);
+    if (t.dataset.action === 'ban30') ban(nick, 30);
+    if (t.dataset.action === 'banperm') ban(nick, 36500);
+  });
+  function ban(nick, days) {
+    bans[nick] = { until: Date.now() + days * 24 * 60 * 60 * 1000, reason: days > 36500 ? 'Перманентно' : 'На ' + days + ' дн.' };
+    save(BANS_KEY, bans);
+    render();
+  }
+
+  var giftBtn = document.getElementById('adm-gift-btn');
+  if (giftBtn) giftBtn.onclick = function () {
+    var priv = document.getElementById('adm-gift-priv');
+    var nickSel = document.getElementById('adm-gift-nick');
+    var msg = document.getElementById('adm-gift-msg');
+    if (!priv || !nickSel || !nickSel.value) return;
+    if (!grants[nickSel.value]) grants[nickSel.value] = [];
+    if (grants[nickSel.value].indexOf(priv.value) === -1) grants[nickSel.value].push(priv.value);
+    save(GRANTS_KEY, grants);
+    render();
+    if (msg) { msg.textContent = '🎁 ' + priv.value + ' подарена игроку ' + nickSel.value; setTimeout(function () { msg.textContent = ''; }, 3000); }
+  };
+
+})();
+</script>
