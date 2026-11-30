@@ -31,7 +31,7 @@
           </div>
           <a href="#" onclick="return showPage('priv')">👑 Мои привилегии</a>
           <a href="#" onclick="return showPage('purchased')">📦 Куплено</a>
-          <a href="#" onclick="return showPage('profile')">🎨 Фон профиля</a>
+          <a href="#" onclick="return showPage('profile')">👤 Профиль</a>
           <a href="#" onclick="return showPage('contacts')">📞 Контакты и Telegram</a>
           <a href="#" onclick="openHelp(); return false;">💬 Помощь (чат)</a>
           <a href="#" class="acc-exit" onclick="return doLogout()">🚪 Выйти</a>
@@ -299,25 +299,115 @@
     </div>
   </section>
 
+  <!-- ============ ПРОФИЛЬ (стиль KLauncher) ============ -->
   <section id="profile" class="page">
-    <div class="container">
-      <div class="sec-head">
-        <div class="kicker">— АККАУНТ</div>
-        <h2>Фон <span class="grad">профиля</span></h2>
-        <p class="sec-sub">Поставь любой фон: градиент, цвет или свою картинку.</p>
+    <div class="container kl-profile">
+
+      <!-- Шапка профиля: фон управляется системой фона -->
+      <div class="kl-card kl-hero">
+        <div class="profile-bg kl-hero-bg" id="profile-bg"></div>
+        <div class="kl-hero-row">
+          <div class="kl-avatar" id="kl-avatar">NX</div>
+          <div>
+            <div class="kl-nick" id="kl-nick">Гость</div>
+            <div class="kl-id" id="kl-id">#0000000</div>
+          </div>
+          <div class="kl-lvl"><span id="kl-lvl">1</span></div>
+        </div>
       </div>
 
-      <div class="profile-card" id="profile-card">
-        <div class="profile-bg" id="profile-bg"></div>
-        <div class="profile-info">
-          <div class="profile-avatar" id="profile-avatar">NX</div>
-          <div>
-            <b id="profile-name">Гость</b>
-            <div class="muted" style="font-size:.85em">твой профиль в NexiWorld</div>
+      <!-- Вкладки -->
+      <div class="kl-card" style="padding:0;">
+        <div class="kl-tabs">
+          <button class="on" onclick="klTab('about', this)">Профиль</button>
+          <button onclick="klTab('posts', this)">Посты <span style="opacity:.6">0</span></button>
+        </div>
+
+        <div id="kl-tab-about" style="padding:0 20px 20px;">
+          <div class="kl-cols">
+
+            <div>
+              <div class="kl-card kl-panel" style="margin-top:16px;">
+                <h3>О себе</h3>
+                <div class="kl-muted2">Пользователь ещё не добавил информацию о себе</div>
+                <div style="margin-top:10px; font-size:13px;" id="kl-nick2">Гость</div>
+              </div>
+
+              <div class="kl-card kl-panel" style="margin-top:16px;">
+                <h3>Ваш скин</h3>
+                <div class="kl-skin-row">
+                  <div class="kl-skin-box" id="kl-skin-box"></div>
+                  <div>
+                    <div id="kl-skin-name" style="font-size:20px; font-weight:bold;">Дефолтный скин</div>
+                    <div class="kl-id" id="kl-skin-id" style="margin-bottom:10px;">#0000000</div>
+                    <div style="display:grid; grid-template-columns:auto auto; gap:6px 20px; font-size:13px;">
+                      <span style="color:#9a8fd0;">Модель</span><span>Steve (классическая)</span>
+                      <span style="color:#9a8fd0;">Категория</span><span>Для мужчин</span>
+                      <span style="color:#9a8fd0;">Плащ</span><span>Нет</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kl-card kl-panel" style="margin-top:16px;">
+                <h3>Последние достижения <span style="color:#9a8fd0; font-size:13px;">1 / 56</span></h3>
+                <div class="kl-ach">
+                  <div class="ico">🪙</div>
+                  <div style="flex:1;">
+                    <div><b>Первый шаг</b> <span class="kl-tag">ВЫПОЛНЕНО</span></div>
+                    <div class="kl-ach-sub">Заходи на сервер первый раз</div>
+                  </div>
+                  <div class="kl-ach-sub">+3 KLcoin</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="kl-card kl-panel" style="margin-top:16px;">
+                <h3>Информация</h3>
+                <div class="kl-info-row">
+                  <div>
+                    <div class="kl-info-lbl">Активность</div>
+                    <div class="kl-info-sub" style="color:#4ade80;">● В сети</div>
+                  </div>
+                </div>
+                <div class="kl-info-row">
+                  <div>
+                    <div class="kl-info-lbl">Часов на сайте</div>
+                    <div class="kl-info-val" id="kl-hours">0 мин</div>
+                    <div class="kl-info-sub" style="color:#f87171;">Считается автоматически</div>
+                  </div>
+                </div>
+                <div class="kl-info-row">
+                  <div>
+                    <div class="kl-info-lbl">На сайте с</div>
+                    <div class="kl-info-val" style="font-size:16px;" id="kl-since">—</div>
+                    <div class="kl-info-sub" id="kl-since-sub"></div>
+                  </div>
+                </div>
+                <div class="kl-info-row" style="justify-content:space-between;">
+                  <div class="kl-info-lbl" style="text-transform:none; font-size:14px;">Достижения</div>
+                  <div><b>1</b> <span style="color:#9a8fd0;">/ 56</span></div>
+                </div>
+                <div class="kl-info-row" style="justify-content:space-between;">
+                  <div class="kl-info-lbl" style="text-transform:none; font-size:14px;">Друзья</div>
+                  <div><b>2</b></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div id="kl-tab-posts" style="padding:0 20px 20px; display:none;">
+          <div class="kl-card kl-panel" style="margin-top:16px; text-align:center;">
+            <h3>Постов пока нет 📝</h3>
+            <div class="kl-muted2">Здесь появятся записи этого игрока.</div>
           </div>
         </div>
       </div>
 
+      <!-- Панель фона: пресеты, градиент, картинка, файл -->
       <div class="bg-panel">
         <div class="nw-title">— ФОН ПРОФИЛЯ —</div>
 
@@ -350,8 +440,10 @@
 
         <button class="nw-btn nw-dark nw-wide" id="bg-reset">🔄 Вернуть стандартный фон</button>
       </div>
+
     </div>
   </section>
+  <!-- ============ КОНЕЦ ПРОФИЛЯ ============ -->
 
   <section id="purchased" class="page">
     <div class="container">
@@ -461,8 +553,7 @@
 <script src="script.js"></script>
 
 <script>
-/* Запасные функции: работают, даже если в script.js их нет.
-   Если в script.js они у тебя уже есть — этот блок их не перебьёт. */
+/* Запасные функции: работают, даже если в script.js их нет. */
 if (typeof window.copyIP !== 'function') {
   window.copyIP = function () {
     var ip = 'nexiworld.mc.klauncher.gg';
@@ -569,10 +660,8 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   .q-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 20px 16px; flex-wrap:wrap; }
   .q-score { font-size:13px; color:#a68ce0; }
 
-  .profile-card { position:relative; max-width:640px; margin:0 auto; border-radius:18px; overflow:hidden; border:1px solid rgba(160,120,255,.35); background:rgba(18,15,34,.9); }
+  /* Стили фона профиля */
   .profile-bg { height:220px; background:linear-gradient(135deg,#7C3AED,#F0ABFC); background-size:cover; background-position:center; transition:.3s; }
-  .profile-info { display:flex; align-items:center; gap:16px; padding:0 20px 18px; margin-top:-42px; position:relative; }
-  .profile-avatar { width:84px; height:84px; border-radius:50%; background:#1e1a38; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:26px; color:#fff; border:3px solid rgba(255,255,255,.25); flex:none; }
   .bg-panel { max-width:640px; margin:18px auto 0; background:rgba(20,18,38,.95); border:1px solid rgba(160,120,255,.35); border-radius:16px; padding:14px; color:#e8e2ff; text-align:center; }
   .bg-presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; }
   .bg-preset { height:46px; border-radius:10px; border:2px solid rgba(255,255,255,.15); cursor:pointer; font-size:12px; font-weight:bold; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); transition:.15s; }
@@ -580,6 +669,39 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   .bg-preset.active { border-color:#fff; box-shadow:0 0 12px rgba(255,255,255,.4); }
   .bg-color-row { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-bottom:4px; }
   .bg-color-row input[type=color] { width:42px; height:30px; padding:0; border:2px solid #fff; border-radius:8px; background:none; cursor:pointer; }
+
+  /* Профиль в стиле KLauncher */
+  .kl-profile { max-width:880px; margin:0 auto; padding:20px 0 40px; }
+  .kl-card { background:rgba(24,20,46,.92); border:1px solid rgba(160,120,255,.25); border-radius:16px; padding:20px; margin-top:16px; }
+  .kl-hero { position:relative; overflow:hidden; padding:28px 20px 20px; }
+  .kl-hero .profile-bg { position:absolute; inset:0; height:100%; }
+  .kl-hero-row { position:relative; display:flex; align-items:center; gap:18px; }
+  .kl-avatar { width:88px; height:88px; border-radius:14px; background:#2a2550; border:2px solid rgba(160,120,255,.5); display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:bold; color:#fff; flex:none; }
+  .kl-nick { font-size:26px; font-weight:bold; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6); }
+  .kl-id { color:#9a8fd0; font-size:13px; margin-top:2px; }
+  .kl-lvl { margin-left:auto; width:52px; height:52px; border-radius:50%; background:conic-gradient(#7c3aed 0deg,#7c3aed 250deg,rgba(255,255,255,.12) 250deg); display:flex; align-items:center; justify-content:center; flex:none; }
+  .kl-lvl span { width:42px; height:42px; border-radius:50%; background:#1b183b; display:flex; align-items:center; justify-content:center; }
+  .kl-tabs { display:flex; gap:6px; padding:10px 20px; border-bottom:1px solid rgba(160,120,255,.2); }
+  .kl-tabs button { background:none; border:none; color:#9a8fd0; padding:8px 14px; cursor:pointer; font-size:14px; border-radius:8px; }
+  .kl-tabs button.on { background:rgba(124,58,237,.3); color:#fff; }
+  .kl-cols { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+  @media (max-width:640px){ .kl-cols { grid-template-columns:1fr; } }
+  .kl-panel h3 { margin:0 0 10px; font-size:16px; }
+  .kl-muted2 { color:#9a8fd0; font-size:13px; font-style:italic; }
+  .kl-info-row { display:flex; justify-content:space-between; align-items:baseline; padding:10px 0; border-bottom:1px solid rgba(160,120,255,.12); }
+  .kl-info-row:last-child { border-bottom:none; }
+  .kl-info-lbl { font-size:11px; letter-spacing:1px; color:#9a8fd0; text-transform:uppercase; }
+  .kl-info-val { font-size:20px; font-weight:bold; margin-top:2px; }
+  .kl-info-sub { font-size:12px; color:#9a8fd0; }
+  .kl-skin-row { display:grid; grid-template-columns:200px 1fr; gap:16px; align-items:center; }
+  @media (max-width:560px){ .kl-skin-row { grid-template-columns:1fr; } }
+  .kl-skin-box { background:#0d0b1a; border-radius:12px; height:220px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .kl-skin-box img { height:200px; }
+  .kl-ach { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#b45309,#f59e0b); border-radius:14px; padding:14px 18px; }
+  .kl-ach .ico { font-size:34px; }
+  .kl-ach b { color:#fff; }
+  .kl-ach-sub { color:rgba(255,255,255,.85); font-size:13px; }
+  .kl-tag { background:rgba(255,255,255,.25); border-radius:20px; padding:2px 10px; font-size:12px; color:#fff; }
 </style>
 
 <script>
@@ -662,7 +784,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   }
   function hexToInt(h) { return parseInt(h.slice(1), 16); }
 
-  /* Маска и корона удалены: чистим память, чтобы не появились */
   try { localStorage.removeItem('nexi_crown'); } catch (e) {}
 
   /* ---------- НИМБ / РОГА ---------- */
@@ -751,7 +872,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     if (halo || horns) updateStatus('Цвет: ' + headColor);
   }
 
-  /* ---------- СПИНА: только сумка-дафл (автомат убран) ---------- */
+  /* ---------- СПИНА: сумка-дафл ---------- */
   var backItem = null, backMode = 'none', backColor = '#8B5A2B', backParts = [];
   try {
     backMode = localStorage.getItem('nexi_back') || 'none';
@@ -833,7 +954,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     if (backItem) updateStatus('Цвет сумки: ' + backColor);
   }
 
-  /* ---------- КРЫЛЬЯ (крепятся ниже: 4.2 вместо 6.5) ---------- */
+  /* ---------- КРЫЛЬЯ ---------- */
   var wingPivots = [], wingMeshes = [], wingsWanted = false, wingColor = '#87CEEB';
   try {
     wingsWanted = localStorage.getItem('nexi_wings') === '1';
@@ -952,7 +1073,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     }
   }
 
-  /* ---------- ГРАДИЕНТ ---------- */
+  /* ---------- ГРАДИЕНТ ЧАТА ---------- */
   var PRESETS = {
     'закат':   ['#F09819', '#EDDE5D'],
     'океан':   ['#00C6FF', '#0072FF'],
@@ -1412,7 +1533,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   var presets = document.getElementById('bg-presets');
   if (!bgEl || !presets) return;
 
-  /* Имя и аватар — подтягиваем из аккаунта, если вход выполнен */
   function syncProfileInfo() {
     var nm = document.getElementById('acc-name');
     var av = document.getElementById('acc-avatar');
@@ -1423,9 +1543,10 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   }
   setTimeout(syncProfileInfo, 300);
 
-  /* Применение фона */
   function applyCss(css, save) {
     bgEl.style.background = css;
+    bgEl.style.backgroundSize = 'cover';
+    bgEl.style.backgroundPosition = 'center';
     var head = document.querySelector('.acc-head');
     if (head) head.style.background = css;
     if (save !== false) {
@@ -1441,7 +1562,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     }
   }
 
-  /* Кнопки пресетов */
   PRESETS.forEach(function (p) {
     var b = document.createElement('button');
     b.className = 'bg-preset';
@@ -1452,7 +1572,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     presets.appendChild(b);
   });
 
-  /* Свой градиент */
   var gBtn = document.getElementById('bg-grad-apply');
   if (gBtn) gBtn.onclick = function () {
     var c1 = document.getElementById('bg-c1').value;
@@ -1460,13 +1579,11 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     applyCss('linear-gradient(135deg,' + c1 + ',' + c2 + ')');
   };
 
-  /* Сплошной цвет */
   var sBtn = document.getElementById('bg-solid-apply');
   if (sBtn) sBtn.onclick = function () {
     applyCss(document.getElementById('bg-solid').value);
   };
 
-  /* Картинка по ссылке */
   var uBtn = document.getElementById('bg-url-apply');
   if (uBtn) uBtn.onclick = function () {
     var inp = document.getElementById('bg-url');
@@ -1482,7 +1599,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     test.src = u;
   };
 
-  /* Загрузка файла с компьютера */
   var fInp = document.getElementById('bg-file');
   if (fInp) fInp.addEventListener('change', function () {
     var f = fInp.files && fInp.files[0];
@@ -1497,17 +1613,112 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     fInp.value = '';
   });
 
-  /* Сброс */
   var rBtn = document.getElementById('bg-reset');
   if (rBtn) rBtn.onclick = function () {
     try { localStorage.removeItem(KEY); } catch (e) {}
     applyCss(DEFAULT, false);
   };
 
-  /* Восстановление сохранённого фона при загрузке */
   var saved = DEFAULT;
   try { saved = localStorage.getItem(KEY) || DEFAULT; } catch (e) {}
   applyCss(saved, false);
+
+})();
+</script>
+
+<script>
+/* ---------- ПРОФИЛЬ: ник, ID, статистика, скин ---------- */
+(function () {
+
+  /* Ник, аватар и ID */
+  function sync() {
+    var nm = document.getElementById('acc-name');
+    var av = document.getElementById('acc-avatar');
+    var nick = (nm && nm.textContent) ? nm.textContent : 'Гость';
+    var who  = (av && av.textContent) ? av.textContent : 'NX';
+    ['kl-nick','kl-nick2'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = nick;
+    });
+    var a = document.getElementById('kl-avatar');
+    if (a) a.textContent = who;
+    var hash = 0;
+    for (var i = 0; i < nick.length; i++) hash = (hash * 31 + nick.charCodeAt(i)) % 10000000;
+    var idStr = '#' + String(hash).padStart(7, '0');
+    ['kl-id','kl-skin-id'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = idStr;
+    });
+    var sn = document.getElementById('kl-skin-name');
+    if (sn) sn.textContent = (nick !== 'Гость') ? nick : 'Дефолтный скин';
+  }
+  setTimeout(sync, 400);
+
+  /* «На сайте с» */
+  try {
+    var k = 'nexi_first_visit';
+    if (!localStorage.getItem(k)) localStorage.setItem(k, String(Date.now()));
+    var d = new Date(parseInt(localStorage.getItem(k), 10));
+    var p = function (x) { return (x < 10 ? '0' : '') + x; };
+    var el = document.getElementById('kl-since');
+    if (el) el.textContent = p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+    var days = Math.floor((Date.now() - d.getTime()) / 86400000);
+    var months = Math.floor(days / 30);
+    var sub = document.getElementById('kl-since-sub');
+    if (sub) sub.textContent = months >= 1 ? months + ' мес.' : (days + 1) + ' дн.';
+  } catch (e) {}
+
+  /* «Часы на сайте» */
+  try {
+    var hk = 'nexi_site_seconds';
+    var secs = parseInt(localStorage.getItem(hk) || '0', 10) || 0;
+    function show() {
+      var el = document.getElementById('kl-hours');
+      if (el) {
+        var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
+        el.textContent = h > 0 ? (h + ' ч ' + m + ' мин') : (m + ' мин');
+      }
+    }
+    show();
+    setInterval(function () {
+      secs += 10;
+      try { localStorage.setItem(hk, String(secs)); } catch (e) {}
+      show();
+    }, 10000);
+  } catch (e) {}
+
+  /* Вкладки */
+  window.klTab = function (name, btn) {
+    document.getElementById('kl-tab-about').style.display = (name === 'about') ? 'block' : 'none';
+    document.getElementById('kl-tab-posts').style.display = (name === 'posts') ? 'block' : 'none';
+    var tabs = btn.parentNode.querySelectorAll('button');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('on');
+    btn.classList.add('on');
+  };
+
+  /* 3D-скин по нику */
+  var nickNow = 'Estix';
+  var nmEl = document.getElementById('acc-name');
+  if (nmEl && nmEl.textContent && nmEl.textContent !== 'Гость') nickNow = nmEl.textContent.trim();
+  var box = document.getElementById('kl-skin-box');
+  if (box && window.skinview3d) {
+    try {
+      var sv = new skinview3d.SkinViewer({
+        canvas: document.createElement('canvas'),
+        width: 200, height: 220,
+        skin: 'https://minotar.net/skin/' + encodeURIComponent(nickNow) + '.png'
+      });
+      sv.camera.position.set(0, 0, 70);
+      sv.autoRotate = true;
+      sv.autoRotateSpeed = 1.2;
+      box.appendChild(sv.canvas);
+      sv.canvas.style.background = 'transparent';
+    } catch (e) {
+      box.innerHTML = '<img src="https://minotar.net/armor/body/' + encodeURIComponent(nickNow) + '/120.png" alt="скин">';
+    }
+  } else if (box) {
+    box.innerHTML = '<img src="https://minotar.net/armor/body/' + encodeURIComponent(nickNow) + '/120.png" alt="скин">';
+  }
 
 })();
 </script>
