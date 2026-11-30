@@ -31,6 +31,7 @@
           </div>
           <a href="#" onclick="return showPage('priv')">👑 Мои привилегии</a>
           <a href="#" onclick="return showPage('purchased')">📦 Куплено</a>
+          <a href="#" onclick="return showPage('profile')">🎨 Фон профиля</a>
           <a href="#" onclick="return showPage('contacts')">📞 Контакты и Telegram</a>
           <a href="#" onclick="openHelp(); return false;">💬 Помощь (чат)</a>
           <a href="#" class="acc-exit" onclick="return doLogout()">🚪 Выйти</a>
@@ -298,6 +299,60 @@
     </div>
   </section>
 
+  <section id="profile" class="page">
+    <div class="container">
+      <div class="sec-head">
+        <div class="kicker">— АККАУНТ</div>
+        <h2>Фон <span class="grad">профиля</span></h2>
+        <p class="sec-sub">Поставь любой фон: градиент, цвет или свою картинку.</p>
+      </div>
+
+      <div class="profile-card" id="profile-card">
+        <div class="profile-bg" id="profile-bg"></div>
+        <div class="profile-info">
+          <div class="profile-avatar" id="profile-avatar">NX</div>
+          <div>
+            <b id="profile-name">Гость</b>
+            <div class="muted" style="font-size:.85em">твой профиль в NexiWorld</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-panel">
+        <div class="nw-title">— ФОН ПРОФИЛЯ —</div>
+
+        <div class="nw-label">Пресеты</div>
+        <div class="bg-presets" id="bg-presets"></div>
+
+        <div class="nw-label">Свой градиент (2 цвета)</div>
+        <div class="bg-color-row">
+          <input type="color" id="bg-c1" value="#7C3AED">
+          <input type="color" id="bg-c2" value="#F0ABFC">
+          <button class="nw-btn nw-violet" id="bg-grad-apply">Применить</button>
+        </div>
+
+        <div class="nw-label">Сплошной цвет</div>
+        <div class="bg-color-row">
+          <input type="color" id="bg-solid" value="#1e1a38">
+          <button class="nw-btn nw-blue" id="bg-solid-apply">Применить</button>
+        </div>
+
+        <div class="nw-label">Картинка по ссылке</div>
+        <div class="bg-color-row">
+          <input type="text" id="bg-url" class="nw-input" placeholder="https://... .jpg или .png" style="flex:1">
+          <button class="nw-btn nw-blue" id="bg-url-apply">Применить</button>
+        </div>
+
+        <div class="nw-label">Файл с компьютера (до 4 МБ)</div>
+        <div class="bg-color-row">
+          <input type="file" id="bg-file" accept="image/*">
+        </div>
+
+        <button class="nw-btn nw-dark nw-wide" id="bg-reset">🔄 Вернуть стандартный фон</button>
+      </div>
+    </div>
+  </section>
+
   <section id="purchased" class="page">
     <div class="container">
       <div class="sec-head"><div class="kicker">— АККАУНТ</div><h2>Купленное</h2></div>
@@ -513,6 +568,18 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   .q-feedback.bad { color:#ff8fa3; }
   .q-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 20px 16px; flex-wrap:wrap; }
   .q-score { font-size:13px; color:#a68ce0; }
+
+  .profile-card { position:relative; max-width:640px; margin:0 auto; border-radius:18px; overflow:hidden; border:1px solid rgba(160,120,255,.35); background:rgba(18,15,34,.9); }
+  .profile-bg { height:220px; background:linear-gradient(135deg,#7C3AED,#F0ABFC); background-size:cover; background-position:center; transition:.3s; }
+  .profile-info { display:flex; align-items:center; gap:16px; padding:0 20px 18px; margin-top:-42px; position:relative; }
+  .profile-avatar { width:84px; height:84px; border-radius:50%; background:#1e1a38; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:26px; color:#fff; border:3px solid rgba(255,255,255,.25); flex:none; }
+  .bg-panel { max-width:640px; margin:18px auto 0; background:rgba(20,18,38,.95); border:1px solid rgba(160,120,255,.35); border-radius:16px; padding:14px; color:#e8e2ff; text-align:center; }
+  .bg-presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; }
+  .bg-preset { height:46px; border-radius:10px; border:2px solid rgba(255,255,255,.15); cursor:pointer; font-size:12px; font-weight:bold; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); transition:.15s; }
+  .bg-preset:hover { transform:translateY(-2px); }
+  .bg-preset.active { border-color:#fff; box-shadow:0 0 12px rgba(255,255,255,.4); }
+  .bg-color-row { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-bottom:4px; }
+  .bg-color-row input[type=color] { width:42px; height:30px; padding:0; border:2px solid #fff; border-radius:8px; background:none; cursor:pointer; }
 </style>
 
 <script>
@@ -1315,6 +1382,132 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   if (btnNum) btnNum.onclick = function () { setMode('num'); };
   if (btnTxt) btnTxt.onclick = function () { setMode('txt'); };
   if (btnEx) btnEx.onclick = function () { setMode('exam'); };
+
+})();
+</script>
+
+<script>
+/* ---------- ФОН ПРОФИЛЯ ---------- */
+(function () {
+
+  var KEY = 'nexi_profile_bg_v1';
+  var DEFAULT = 'linear-gradient(135deg,#7C3AED,#F0ABFC)';
+
+  var PRESETS = [
+    { name: 'Некси',    css: 'linear-gradient(135deg,#7C3AED,#F0ABFC)' },
+    { name: 'Закат',    css: 'linear-gradient(135deg,#F09819,#EDDE5D)' },
+    { name: 'Океан',    css: 'linear-gradient(135deg,#00C6FF,#0072FF)' },
+    { name: 'Неон',     css: 'linear-gradient(135deg,#FF00C8,#00FFF7)' },
+    { name: 'Огонь',    css: 'linear-gradient(135deg,#FF0000,#FF7A00,#FFD700)' },
+    { name: 'Лёд',      css: 'linear-gradient(135deg,#8AE6FF,#FFFFFF)' },
+    { name: 'Радуга',   css: 'linear-gradient(135deg,#FF0000,#FFA500,#FFFF00,#00FF00,#00FFFF,#0000FF,#FF00FF)' },
+    { name: 'Космос',   css: 'linear-gradient(135deg,#0f0c29,#302b63,#24243e)' },
+    { name: 'Ночь',     css: 'linear-gradient(135deg,#0b0d17,#1e1a38)' },
+    { name: 'Мята',     css: 'linear-gradient(135deg,#43e97b,#38f9d7)' },
+    { name: 'Роза',     css: 'linear-gradient(135deg,#ee9ca7,#ffdde1)' },
+    { name: 'Пурпур',   css: 'linear-gradient(135deg,#41295a,#2F0743)' }
+  ];
+
+  var bgEl    = document.getElementById('profile-bg');
+  var presets = document.getElementById('bg-presets');
+  if (!bgEl || !presets) return;
+
+  /* Имя и аватар — подтягиваем из аккаунта, если вход выполнен */
+  function syncProfileInfo() {
+    var nm = document.getElementById('acc-name');
+    var av = document.getElementById('acc-avatar');
+    var pn = document.getElementById('profile-name');
+    var pa = document.getElementById('profile-avatar');
+    if (nm && pn) pn.textContent = nm.textContent || 'Гость';
+    if (av && pa) pa.textContent = av.textContent || 'NX';
+  }
+  setTimeout(syncProfileInfo, 300);
+
+  /* Применение фона */
+  function applyCss(css, save) {
+    bgEl.style.background = css;
+    var head = document.querySelector('.acc-head');
+    if (head) head.style.background = css;
+    if (save !== false) {
+      try { localStorage.setItem(KEY, css); } catch (e) {}
+    }
+    markActive(css);
+  }
+
+  function markActive(css) {
+    var btns = presets.querySelectorAll('.bg-preset');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-css') === css);
+    }
+  }
+
+  /* Кнопки пресетов */
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.className = 'bg-preset';
+    b.textContent = p.name;
+    b.setAttribute('data-css', p.css);
+    b.style.background = p.css;
+    b.onclick = function () { applyCss(p.css); };
+    presets.appendChild(b);
+  });
+
+  /* Свой градиент */
+  var gBtn = document.getElementById('bg-grad-apply');
+  if (gBtn) gBtn.onclick = function () {
+    var c1 = document.getElementById('bg-c1').value;
+    var c2 = document.getElementById('bg-c2').value;
+    applyCss('linear-gradient(135deg,' + c1 + ',' + c2 + ')');
+  };
+
+  /* Сплошной цвет */
+  var sBtn = document.getElementById('bg-solid-apply');
+  if (sBtn) sBtn.onclick = function () {
+    applyCss(document.getElementById('bg-solid').value);
+  };
+
+  /* Картинка по ссылке */
+  var uBtn = document.getElementById('bg-url-apply');
+  if (uBtn) uBtn.onclick = function () {
+    var inp = document.getElementById('bg-url');
+    var u = (inp.value || '').trim();
+    if (!/^https?:\/\/.+/i.test(u)) { alert('Вставь ссылку, которая начинается с http:// или https://'); return; }
+    var test = new Image();
+    test.onload = function () {
+      applyCss('url("' + u + '") center/cover no-repeat');
+    };
+    test.onerror = function () {
+      alert('Картинка не загрузилась. Проверь ссылку — она должна вести прямо на изображение (.jpg/.png/.webp).');
+    };
+    test.src = u;
+  };
+
+  /* Загрузка файла с компьютера */
+  var fInp = document.getElementById('bg-file');
+  if (fInp) fInp.addEventListener('change', function () {
+    var f = fInp.files && fInp.files[0];
+    if (!f) return;
+    if (f.type.indexOf('image') !== 0) { alert('Это не картинка. Выбери файл .jpg, .png или .webp'); return; }
+    if (f.size > 4 * 1024 * 1024) { alert('Файл больше 4 МБ — выбери картинку поменьше.'); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      applyCss('url("' + r.result + '") center/cover no-repeat');
+    };
+    r.readAsDataURL(f);
+    fInp.value = '';
+  });
+
+  /* Сброс */
+  var rBtn = document.getElementById('bg-reset');
+  if (rBtn) rBtn.onclick = function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    applyCss(DEFAULT, false);
+  };
+
+  /* Восстановление сохранённого фона при загрузке */
+  var saved = DEFAULT;
+  try { saved = localStorage.getItem(KEY) || DEFAULT; } catch (e) {}
+  applyCss(saved, false);
 
 })();
 </script>
