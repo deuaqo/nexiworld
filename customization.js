@@ -957,22 +957,21 @@
   }
   setInterval(applyTheme, 2000);
 
-  /* ---------- АДМИН-ПАНЕЛЬ ---------- */
+  /* ---------- АДМИН-ПАНЕЛЬ + 100 ЭФФЕКТОВ (двойной клик по нику) ---------- */
   var ADMIN_PASS = 'admin2026'; // ← СМЕНИ ПАРОЛЬ ТУТ
-  var EFFECTS = ['радуга', 'золото', 'лёд', 'огонь', 'неон', 'мерцание', 'космос'];
   var ADMIN_CSS = [
     '@keyframes nxw-rainbow{0%{filter:hue-rotate(0deg) brightness(1.1)}100%{filter:hue-rotate(360deg) brightness(1.1)}}',
-    '@keyframes nxw-gold{0%,100%{box-shadow:0 0 12px #ffd700}50%{box-shadow:0 0 30px #ffd700}}',
-    '@keyframes nxw-ice{0%,100%{box-shadow:0 0 14px #9be7ff}50%{box-shadow:0 0 28px #ffffff}}',
-    '@keyframes nxw-fire{0%{box-shadow:0 0 14px #ff4500}50%{box-shadow:0 0 30px #ffd700}100%{box-shadow:0 0 14px #ff4500}}',
-    '@keyframes nxw-neon{0%,100%{box-shadow:0 0 10px #ff00c8}50%{box-shadow:0 0 26px #00fff7}}',
-    '@keyframes nxw-svet{0%,100%{opacity:1}50%{opacity:.7}}',
-    '@keyframes nxw-cosmos{0%,100%{box-shadow:0 0 12px #a26ea1}50%{box-shadow:0 0 28px #4da3ff}}',
+    '@keyframes nxw-shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}',
     '.nxw-admin-btn{position:fixed;bottom:18px;left:18px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.9);color:#cfc9ea;font-size:22px;cursor:pointer;z-index:9998;filter:grayscale(1)}',
     '.nxw-admin-btn:hover{filter:grayscale(0);border-color:#7c3aed}',
     '.nxw-admin-tag{display:inline-flex;align-items:center;background:linear-gradient(135deg,#dc2626,#f59e0b);color:#fff;border-radius:20px;padding:2px 12px;font-size:11px;font-weight:800;margin-left:8px;box-shadow:0 0 12px rgba(220,38,38,.6)}',
     '.nxw-admin-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}',
-    '.nxw-admin-list{margin-top:14px;text-align:left;font-size:13px;color:#dcd6f7;border-top:1px solid rgba(160,120,255,.2);padding-top:10px}'
+    '.nxw-eff-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;max-height:260px;overflow:auto;padding:2px}',
+    '.nxw-eff-it{border-radius:10px;padding:10px 4px;font-size:11px;font-weight:800;color:#fff;text-align:center;cursor:pointer;border:2px solid transparent;text-shadow:0 1px 3px rgba(0,0,0,.6)}',
+    '.nxw-eff-it:hover{transform:scale(1.08);border-color:#fff}',
+    '.nxw-eff-cat{padding:6px 14px;border-radius:10px;border:1px solid rgba(160,120,255,.35);background:rgba(30,25,55,.7);color:#cfc6f5;font-size:12px;font-weight:700;cursor:pointer}',
+    '.nxw-eff-cat.active{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;border-color:transparent}',
+    '.nxw-eff-my{margin-top:10px;padding:8px;border-radius:10px;background:rgba(10,8,22,.6);border:1px solid rgba(160,120,255,.2);font-weight:800;font-size:18px;text-align:center}'
   ].join('\n');
   var st3 = document.createElement('style'); st3.textContent = ADMIN_CSS; document.head.appendChild(st3);
 
@@ -980,9 +979,37 @@
   var admins = [];
   try { admins = JSON.parse(L('nxw_admins', '[]')) || []; } catch (e) { admins = []; }
 
-  function effAnim(n) {
-    return ({ 'радуга': 'nxw-rainbow', 'золото': 'nxw-gold', 'лёд': 'nxw-ice', 'огонь': 'nxw-fire', 'неон': 'nxw-neon', 'мерцание': 'nxw-svet', 'космос': 'nxw-cosmos' })[n] || '';
-  }
+  /* Генератор 100 эффектов: 10 категорий × 10 вариантов */
+  var EFFECT_CATS = [
+    { name: 'Радужные',   colors: ['#ff0000','#ff7a00','#ffd700','#7dff2e','#00fff7','#4da3ff','#7c3aed','#ff00c8','#ff2e63','#00e5c7'], hue: true },
+    { name: 'Огонь',      colors: ['#ff4500','#ff6347','#ff7a1a','#ff8c00','#ffa500','#e0455e','#ff3d00','#d62929','#ff512f','#dd2476'] },
+    { name: 'Лёд',        colors: ['#9be7ff','#8ae6ff','#7fe3ff','#bfe3ff','#eaf6ff','#00d4ff','#4da3ff','#7dd3fc','#a5d8ff','#00b4db'] },
+    { name: 'Золото',     colors: ['#ffd700','#ffcc4d','#d4a017','#f1e5ac','#e8a53f','#ffb700','#c98f52','#ffdf80','#f9d423','#b8860b'] },
+    { name: 'Неон',       colors: ['#ff00c8','#00fff7','#7dff2e','#ff2e63','#00e5ff','#c026d3','#39ff14','#ff00ff','#00ff9d','#ff2079'] },
+    { name: 'Космос',     colors: ['#a26ea1','#693668','#4b4b8f','#8a2be2','#7c3aed','#2b1f5e','#9d50bb','#6e48aa','#c026d3','#1b1b3a'] },
+    { name: 'Изумруд',    colors: ['#2ee87a','#38f9d7','#43e97b','#7dffb0','#00fa9a','#0f9b8e','#2f8f5b','#50c878','#98fb98','#0b6e4f'] },
+    { name: 'Кровь',      colors: ['#c1123f','#ff2a2a','#b31212','#8b0000','#dc143c','#ff4d6d','#a93226','#ff1c47','#7f1d1d','#e0245e'] },
+    { name: 'Лаванда',    colors: ['#c7b8ff','#9a86e8','#b39ddb','#9575cd','#7e57c2','#d1c4e9','#e6e6fa','#8b5cf6','#a78bfa','#6a5acd'] },
+    { name: 'Тень',       colors: ['#111111','#2b2b2b','#4d4d4d','#696969','#808080','#a9a9a9','#c0c0c0','#1f1f1f','#36454f','#0f0f0f'] }
+  ];
+  var ALL_EFFECTS = [];
+  EFFECT_CATS.forEach(function (cat) {
+    cat.colors.forEach(function (c, i) {
+      ALL_EFFECTS.push({ cat: cat.name, color: c, hue: !!cat.hue, idx: i });
+    });
+  });
+
+  var genStyle = document.createElement('style');
+  var genCSS = '';
+  ALL_EFFECTS.forEach(function (e) {
+    var name = 'nxw-e' + e.idx + 'c' + Math.abs(hashStr(e.color));
+    e.anim = name;
+    genCSS += '@keyframes ' + name + '{0%,100%{text-shadow:0 0 10px ' + e.color + ';color:' + e.color + '}50%{text-shadow:0 0 24px ' + e.color + ';color:#fff}}';
+  });
+  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
+  genStyle.textContent = genCSS;
+  document.head.appendChild(genStyle);
+
   function readNick2() {
     return L('nx_nick', '') || (function () { try { return (JSON.parse(L('nexi_user', 'null')) || {}).nick || ''; } catch (e) { return ''; } })();
   }
@@ -992,16 +1019,39 @@
     var a = document.getElementById('nxs-coins'); if (a) a.textContent = v;
     var b = document.getElementById('nx-coins2'); if (b) b.textContent = v + ' NX';
   }
-  function applyAdminEffect(nick, eff) {
+
+  /* Применение эффекта: переливание или статичное свечение */
+  function applyVisual(el, eff, shimmer) {
+    if (!el) return;
+    if (!eff) { el.style.textShadow = ''; el.style.color = ''; el.style.animation = ''; el.style.filter = ''; return; }
+    if (shimmer) {
+      el.style.animation = eff.anim + ' 3s ease infinite';
+      el.style.filter = eff.hue ? 'none' : '';
+    } else {
+      el.style.animation = '';
+      el.style.color = eff.color;
+      el.style.textShadow = '0 0 12px ' + eff.color;
+    }
+    if (eff.hue && shimmer) el.style.animation = (eff.anim + ' 3s ease infinite, nxw-rainbow 6s linear infinite');
+  }
+  function myEffect() {
+    var me = readNick2();
+    var row = admins.find(function (a) { return a.nick === me; });
+    if (!row || !row.effect) return null;
+    return { eff: ALL_EFFECTS.find(function (e) { return e.color === row.effect; }), shimmer: row.shimmer !== false };
+  }
+  function applyAdminEffect(nick, color, shimmer) {
     var i = admins.findIndex(function (a) { return a.nick === nick; });
-    if (i >= 0) admins[i].effect = eff;
-    else admins.push({ nick: nick, effect: eff });
+    if (i >= 0) { admins[i].effect = color; admins[i].shimmer = shimmer; }
+    else admins.push({ nick: nick, effect: color, shimmer: shimmer });
     S('nxw_admins', JSON.stringify(admins));
     renderAdminVisual();
   }
   function renderAdminVisual() {
     var me = readNick2();
     var me2 = admins.find(function (a) { return a.nick === me; });
+    var eff = (isAdmin && me2) ? ALL_EFFECTS.find(function (e) { return e.color === me2.effect; }) : null;
+    var shim = me2 ? me2.shimmer !== false : false;
     ['kl-nick', 'acc-name'].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el || !el.parentNode) return;
@@ -1011,10 +1061,13 @@
         t.className = 'nxw-admin-tag'; t.textContent = 'АДМИН';
         el.parentNode.appendChild(t);
       } else if (!isAdmin && tag) tag.remove();
-      el.style.animation = (isAdmin && me2 && me2.effect) ? effAnim(me2.effect) : '';
+      if (eff) applyVisual(el, eff, shim); else { el.style.textShadow = ''; el.style.color = ''; el.style.animation = ''; el.style.filter = ''; }
     });
     var av = document.getElementById('kl-avatar');
-    if (av && isAdmin && me2 && me2.effect) av.style.animation = effAnim(me2.effect);
+    if (av) {
+      if (eff) { av.style.boxShadow = '0 0 18px ' + eff.color; if (shim) av.style.animation = 'nxw-rainbow 6s linear infinite'; }
+      else { av.style.boxShadow = ''; av.style.animation = ''; }
+    }
     var prof = document.querySelector('.kl-profile');
     if (prof && !document.getElementById('nxw-admin-list')) {
       var d = document.createElement('div');
@@ -1025,12 +1078,113 @@
     if (dl) {
       dl.innerHTML = '<div class="nx-title">— АДМИНИСТРАЦИЯ —</div>' +
         (admins.length ? admins.map(function (a) {
-          return '<div class="nxw-admin-row"><span style="font-weight:800">' + a.nick + '</span>' +
+          return '<div class="nxw-admin-row"><span style="font-weight:800;color:' + a.effect + '">' + a.nick + '</span>' +
             '<span class="nxw-admin-tag">АДМИН</span>' +
-            (a.effect ? '<span style="color:#a68ce0;font-size:12px">эффект: ' + a.effect + '</span>' : '') + '</div>';
+            '<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:' + a.effect + ';box-shadow:0 0 8px ' + a.effect + '"></span>' +
+            '<span style="color:#a68ce0;font-size:12px">' + (a.shimmer !== false ? 'переливается' : 'свечение') + '</span></div>';
         }).join('') : '<div style="color:#8f86b8">Список пока пуст</div>');
     }
   }
+
+  /* Панель эффектов — по двойному клику на ник (только для админа) */
+  function effectPanel() {
+    if (!isAdmin) return;
+    var m = document.createElement('div');
+    m.className = 'nxw-modal';
+    var html = '<div class="nxw-modal-box" style="width:640px">' +
+      '<div class="nxw-modal-title">🎨 ЭФФЕКТЫ ИМЕНИ — 100 ВАРИАНТОВ</div>' +
+      '<div class="nxw-eff-my" id="nxw-eff-my">Мой ник — превью</div>' +
+      '<div class="nxw-admin-row" style="justify-content:center;margin-top:10px">';
+    EFFECT_CATS.forEach(function (c, i) {
+      html += '<button class="nxw-eff-cat' + (i === 0 ? ' active' : '') + '" data-cat="' + c.name + '">' + c.name + '</button>';
+    });
+    html += '</div>' +
+      '<div class="nxw-eff-grid" id="nxw-eff-grid"></div>' +
+      '<div class="nxw-admin-row" style="justify-content:center;margin-top:12px">' +
+      '<span style="font-size:12px;color:#a68ce0">Свой цвет:</span>' +
+      '<input type="color" id="nxw-eff-color" value="#7c3aed" style="width:38px;height:32px;padding:0;border:2px solid #fff;border-radius:8px;background:none;cursor:pointer">' +
+      '<label style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12px;color:#cfc6f5">' +
+      '<input type="checkbox" id="nxw-eff-shim" checked> переливается</label>' +
+      '<button class="nx-btn" id="nxw-eff-custom">Применить свой</button>' +
+      '<button class="nx-btn" id="nxw-eff-none" style="background:rgba(30,25,55,.8)">Убрать эффект</button>' +
+      '</div>' +
+      '<button class="nxw-gal-close" id="nxw-eff-close">Закрыть</button></div>';
+    m.innerHTML = html;
+    document.body.appendChild(m);
+
+    var grid = m.querySelector('#nxw-eff-grid');
+    function showCat(name) {
+      var list = ALL_EFFECTS.filter(function (e) { return e.cat === name; });
+      grid.innerHTML = '';
+      list.forEach(function (e) {
+        var d = document.createElement('div');
+        d.className = 'nxw-eff-it';
+        d.style.background = 'linear-gradient(135deg,' + e.color + ',#1a1826)';
+        d.style.textShadow = '0 0 10px ' + e.color;
+        d.textContent = e.color.toUpperCase();
+        d.onmouseenter = function () { applyVisual(m.querySelector('#nxw-eff-my'), e, true); };
+        d.onmouseleave = function () { applyVisual(m.querySelector('#nxw-eff-my'), myEffSel(), m.querySelector('#nxw-eff-shim').checked); };
+        d.onclick = function () {
+          m.querySelector('#nxw-eff-shim').checked = true;
+          applyAdminEffect(readNick2() || 'Админ', e.color, true);
+          m.querySelector('#nxw-eff-my').textContent = 'Выбрано: ' + e.color;
+          applyVisual(m.querySelector('#nxw-eff-my'), e, true);
+        };
+        grid.appendChild(d);
+      });
+    }
+    function myEffSel() {
+      var c = m.querySelector('#nxw-eff-color').value;
+      return { color: c, anim: 'nxw-e' + '9' + 'c' + Math.abs(hashStr(c)), hue: false };
+    }
+    showCat('Радужные');
+    m.querySelectorAll('.nxw-eff-cat').forEach(function (b) {
+      b.onclick = function () {
+        m.querySelectorAll('.nxw-eff-cat').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        showCat(b.getAttribute('data-cat'));
+      };
+    });
+    var cs = document.createElement('style');
+    cs.textContent = '@keyframes nxw-e9c0{0%,100%{text-shadow:0 0 10px #000}50%{text-shadow:0 0 24px #fff}}';
+    document.head.appendChild(cs);
+    m.querySelector('#nxw-eff-custom').onclick = function () {
+      var c = m.querySelector('#nxw-eff-color').value;
+      var shim = m.querySelector('#nxw-eff-shim').checked;
+      /* генерируем keyframes под свой цвет на лету */
+      var nm = 'nxw-e-custom-' + Math.abs(hashStr(c + shim));
+      var kf = '@keyframes ' + nm + '{0%,100%{text-shadow:0 0 10px ' + c + ';color:' + c + '}50%{text-shadow:0 0 24px ' + c + ';color:#fff}}';
+      var s2 = document.createElement('style'); s2.textContent = kf; document.head.appendChild(s2);
+      applyAdminEffect(readNick2() || 'Админ', c, shim);
+      m.querySelector('#nxw-eff-my').textContent = 'Свой цвет: ' + c + (shim ? ' (переливается)' : ' (свечение)');
+      m.querySelector('#nxw-eff-my').style.color = c;
+      m.querySelector('#nxw-eff-my').style.textShadow = '0 0 12px ' + c;
+      if (!shim) m.querySelector('#nxw-eff-my').style.animation = '';
+    };
+    m.querySelector('#nxw-eff-none').onclick = function () {
+      applyAdminEffect(readNick2() || 'Админ', '#ffffff', true);
+      admins = admins.filter(function (a) { return a.nick !== (readNick2() || 'Админ'); });
+      S('nxw_admins', JSON.stringify(admins));
+      renderAdminVisual();
+      m.remove();
+    };
+    m.querySelector('#nxw-eff-close').onclick = function () { m.remove(); };
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+  }
+
+  /* Двойной клик по нику = панель эффектов */
+  function bindNickDbl() {
+    ['kl-nick', 'acc-name'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && !el.dataset.dbl) {
+        el.dataset.dbl = '1';
+        el.style.cursor = isAdmin ? 'pointer' : '';
+        el.title = isAdmin ? 'Двойной клик — эффекты' : '';
+        el.addEventListener('dblclick', effectPanel);
+      }
+    });
+  }
+
   function adminPanel() {
     var m = document.createElement('div');
     m.className = 'nxw-modal';
@@ -1038,14 +1192,9 @@
     m.innerHTML = '<div class="nxw-modal-box"><div class="nxw-modal-title">🛡 ПАНЕЛЬ АДМИНИСТРАТОРА</div>' +
       '<div style="font-size:14px;margin-bottom:10px">Ты: <b>' + me + '</b> ' + (isAdmin ? '<span class="nxw-admin-tag">АДМИН</span>' : '') + '</div>' +
       (isAdmin ?
-        '<div>Эффект для себя:</div>' +
-        '<div class="nxw-admin-row">' + EFFECTS.map(function (e) { return '<button class="nx-btn" data-eff="' + e + '">' + e + '</button>'; }).join('') +
-        '<button class="nx-btn" data-eff="" style="background:rgba(30,25,55,.8)">убрать</button></div>' +
-        '<div style="margin-top:12px">Эффект игроку:</div>' +
-        '<div class="nxw-admin-row">' +
-        '<input class="nx-input" id="nxw-admin-nick" placeholder="Ник игрока">' +
-        '<select class="nxs-sort" id="nxw-admin-eff">' + EFFECTS.map(function (e) { return '<option>' + e + '</option>'; }).join('') + '</select>' +
-        '<button class="nx-btn" id="nxw-admin-apply">Применить</button></div>' +
+        '<div>Двойной клик по нику на профиле — панель 100 эффектов.</div>' +
+        '<div class="nxw-admin-row" style="margin-top:12px">' +
+        '<button class="nx-btn" id="nxw-admin-eff-btn">🎨 Открыть эффекты (100 шт)</button></div>' +
         '<div style="margin-top:12px">Начислить NX:</div>' +
         '<div class="nxw-admin-row">' +
         '<input class="nx-input" id="nxw-admin-give" placeholder="Сумма (себе)">' +
@@ -1059,16 +1208,7 @@
     m.querySelector('#nxw-admin-close').onclick = function () { m.remove(); };
     m.onclick = function (e) { if (e.target === m) m.remove(); };
     if (isAdmin) {
-      m.querySelectorAll('[data-eff]').forEach(function (b) {
-        b.onclick = function () { applyAdminEffect(me, b.getAttribute('data-eff')); m.remove(); };
-      });
-      var ap = m.querySelector('#nxw-admin-apply');
-      if (ap) ap.onclick = function () {
-        var nick = m.querySelector('#nxw-admin-nick').value.trim();
-        if (!nick) { alert('Введи ник'); return; }
-        applyAdminEffect(nick, m.querySelector('#nxw-admin-eff').value);
-        m.remove(); alert('Эффект выдан игроку ' + nick + ' — он виден в списке администрации.');
-      };
+      m.querySelector('#nxw-admin-eff-btn').onclick = function () { m.remove(); effectPanel(); };
       var gb = m.querySelector('#nxw-admin-give-btn');
       if (gb) gb.onclick = function () {
         var n = parseInt(m.querySelector('#nxw-admin-give').value, 10) || 0;
