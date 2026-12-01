@@ -1,60 +1,311 @@
-/* ОФОРМЛЕНИЕ ПРОФИЛЯ NexiWorld */
-(function(){
-function L(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
-function S(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var FRAMES=[{id:'f-none',name:'Без рамки',css:'none'},{id:'f-violet',name:'Фиолет',css:'3px solid #7c3aed'},{id:'f-gold',name:'Золото',css:'3px solid #f59e0b'},{id:'f-neon',name:'Неон',css:'3px solid #00fff7'},{id:'f-fire',name:'Пламя',css:'3px solid #ff4d00'},{id:'f-ice',name:'Лёд',css:'3px solid #8AE6FF'},{id:'f-rainbow',name:'Радуга',css:'3px solid transparent'}];
-var BADGES=[{id:'b-none',name:'Без бейджа',icon:''},{id:'b-vip',name:'VIP',icon:'👑',color:'#f59e0b'},{id:'b-prem',name:'Premium',icon:'💎',color:'#7c3aed'},{id:'b-fire',name:'Огонь',icon:'🔥',color:'#ff4d6d'},{id:'b-star',name:'Звезда',icon:'⭐',color:'#ffd700'},{id:'b-wolf',name:'Волк',icon:'🐺',color:'#9a8fd0'},{id:'b-dev',name:'Разработчик',icon:'🛠',color:'#00fff7'},{id:'b-admin',name:'Админ',icon:'🛡',color:'#ff4d6d'},{id:'b-angel',name:'Ангел',icon:'😇',color:'#fff3b0'},{id:'b-demon',name:'Демон',icon:'😈',color:'#a855f7'}];
-var ITEMS=['💎','👑','⚔️','🛡','🏹','⛏','🪓','🧨','🍖','🍎','🍞','🥕','🧱','💵','🍀','🐉','🦄','👻','🧟','🧙','🔮','📖','🗝','🏆'];
-var HEADS=[{id:'h-none',name:'Без шапки',icon:''},{id:'h-crown',name:'Корона',icon:'👑'},{id:'h-cap',name:'Кепка',icon:'🧢'},{id:'h-helm',name:'Шлем',icon:'⛑'},{id:'h-wiz',name:'Колпак',icon:'🎩'},{id:'h-grad',name:'Выпускной',icon:'🎓'},{id:'h-santa',name:'Дед Мороз',icon:'🎅'},{id:'h-pirate',name:'Пират',icon:'🏴‍☠️'}];
-var ACH=[{id:'a-visit',icon:'🚪',name:'Первый шаг',desc:'Открыть сайт первый раз',need:1},{id:'a-custom',icon:'🎨',name:'Стилист',desc:'Открыть оформление профиля',need:1},{id:'a-bg',icon:'🌌',name:'Смена декора',desc:'Поставить свой фон профиля',need:1},{id:'a-frame',icon:'🖼',name:'Рамка на аватар',desc:'Выбрать рамку аватара',need:1},{id:'a-badge',icon:'🏅',name:'Первый бейдж',desc:'Выбрать бейдж',need:1},{id:'a-shop',icon:'🛒',name:'Заглянул в магазин',desc:'Открыть раздел Магазин',need:1},{id:'a-quiz',icon:'🎓',name:'Знаток правил',desc:'Начать викторину по правилам',need:1},{id:'a-online',icon:'🕐',name:'Час за часом',desc:'Провести 60 минут на сайте',need:60},{id:'a-clicks',icon:'👆',name:'Активист',desc:'Сделать 50 кликов по сайту',need:50}];
-var st={frame:L('nx_frame','f-none'),badge:L('nx_badge','b-none'),head:L('nx_head_item','h-none'),cf:L('nx_frame_custom',''),ach:{}};
-try{st.ach=JSON.parse(L('nx_ach','{}'))||{}}catch(e){st.ach={}}
-function byId(a,id){var r=null;a.forEach(function(x){if(x.id===id)r=x});return r}
-function doneN(){var d=0;ACH.forEach(function(a){if((st.ach[a.id]||0)>=a.need)d++});return d}
-function updAch(){var d=doneN();var e1=document.getElementById('kl-ach-count');if(e1)e1.textContent=d+' / '+ACH.length;var e2=document.getElementById('kl-ach-done');if(e2)e2.textContent=d;var h=document.getElementById('kl-ach-preview');if(h){var last=null;ACH.forEach(function(a){if((st.ach[a.id]||0)>=a.need)last=a});if(last)h.innerHTML='<div class="kl-ach"><div class="ico">'+last.icon+'</div><div style="flex:1;"><div><b>'+last.name+'</b> <span class="kl-tag">ВЫПОЛНЕНО</span></div><div class="kl-ach-sub">'+last.desc+'</div></div><div class="kl-ach-sub">🏆</div></div>'}}
-window.__nwAchieve=function(id,add){var a=byId(ACH,id);if(!a)return;var cur=st.ach[id]||0,was=cur>=a.need,now=Math.min(a.need,cur+(add||1));st.ach[id]=now;S('nx_ach',JSON.stringify(st.ach));if(now>=a.need&&!was){var n=document.createElement('div');n.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;padding:14px 22px;border-radius:14px;font-weight:bold;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:999;animation:nw-ach 3.5s ease forwards';n.innerHTML=a.icon+' Достижение получено: <b>'+a.name+'</b>';document.body.appendChild(n);setTimeout(function(){n.remove()},3600);updAch()}};
-window.__nwAchieve('a-visit');
-var ck=parseInt(L('nx_clicks','0'),10)||0;
-document.addEventListener('click',function(){ck++;S('nx_clicks',String(ck));if(ck>=50)window.__nwAchieve('a-clicks')});
-var mn=parseInt(L('nx_minutes','0'),10)||0;
-setInterval(function(){mn++;S('nx_minutes',String(mn));if(mn>=60)window.__nwAchieve('a-online')},60000);
-document.querySelectorAll("a[data-page='shop']").forEach(function(l){l.addEventListener('click',function(){window.__nwAchieve('a-shop')})});
-var old=document.getElementById('customization');if(old)old.remove();
-var sec=document.createElement('section');sec.id='customization';sec.className='page';
-sec.innerHTML='<div class="container cust-wrap"><div class="sec-head"><div class="kicker">— АККАУНТ</div><h2>Оформление <span class="grad">профиля</span></h2><p class="sec-sub">Рамки, бейджи, витрина, шапка и достижения.</p></div><div class="cust-tabs"><button class="on" data-t="frames">🖼 Рамки</button><button data-t="badges">🏅 Бейджи</button><button data-t="showcase">💎 Витрина</button><button data-t="heads">🎩 Шапка</button><button data-t="ach">🏆 Достижения</button></div><div id="cust-body"></div><button class="cust-reset" id="cust-reset-all">🔄 Сбросить всё</button></div>';
-var main=document.querySelector('main');if(main)main.appendChild(sec);else document.body.appendChild(sec);
-function getSC(){var a;try{a=JSON.parse(L('nx_showcase','[]'))||[]}catch(e){a=[]}if(!Array.isArray(a))a=[];while(a.length<6)a.push('');return a}
-function rF(){var g='<div class="cust-grid">';FRAMES.forEach(function(f){var s='';if(f.id==='f-rainbow')s='background:linear-gradient(135deg,#FF0000,#FFA500,#00FF00,#0000FF);';if(st.frame===f.id&&f.css!=='none')s+='border:'+f.css+';';g+='<div class="cust-item'+(st.frame===f.id?' active':'')+'" data-f="'+f.id+'"><div class="cust-frame-demo" style="'+s+'"></div><div class="cust-name">'+f.name+'</div></div>'});if(st.frame==='f-custom'&&st.cf)g+='<div class="cust-item active"><div class="cust-frame-demo" style="border:3px solid '+st.cf+'"></div><div class="cust-name">Своя</div></div>';return g+'</div><div class="cust-custom-row"><input type="color" id="frame-color" value="#7C3AED"><button id="frame-custom-btn">Своя рамка</button></div>'}
-function rB(){var g='<div class="cust-grid">';BADGES.forEach(function(b){g+='<div class="cust-item'+(st.badge===b.id?' active':'')+'" data-b="'+b.id+'"><div class="cust-badge-demo">'+(b.icon||'🚫')+'</div><div class="cust-name">'+b.name+'</div></div>'});return g+'</div><div class="cust-custom-row"><input type="text" id="badge-emoji" placeholder="Свой эмодзи 🐉" maxlength="8"><button id="badge-custom-btn">Свой бейдж</button></div>'}
-function rH(){var g='<div class="cust-grid">';HEADS.forEach(function(h){g+='<div class="cust-item'+(st.head===h.id?' active':'')+'" data-h="'+h.id+'"><div class="cust-badge-demo">'+(h.icon||'🚫')+'</div><div class="cust-name">'+h.name+'</div></div>'});return g+'</div><div class="cust-custom-row"><input type="text" id="head-emoji" placeholder="Свой 🎧" maxlength="8"><button id="head-custom-btn">Своя шапка</button></div>'}
-function rS(){var a=getSC(),h='<div class="nv-case-wrap"><div class="nw-title" style="margin-bottom:10px">— ВИТРИНА —</div><div class="nv-row">';for(var i=0;i<6;i++)h+='<div class="nv-slot" data-slot="'+i+'">'+(a[i]||'+')+'</div>';return h+'</div><div class="cust-rare">Кликни по слоту и выбери предмет</div></div>'}
-function rA(){var h='<div class="nw-title" style="margin-bottom:10px">ДОСТИЖЕНИЯ: '+doneN()+' / '+ACH.length+'</div>';ACH.forEach(function(a){var d=st.ach[a.id]||0,ok=d>=a.need,p=Math.min(100,Math.round(d/a.need*100));h+='<div class="ach-row '+(ok?'ach-done':'ach-wait')+'"><div class="ico">'+a.icon+'</div><div style="flex:1"><div><b>'+a.name+'</b></div><div class="sub">'+a.desc+'</div>'+(ok?'':'<div class="ach-prog"><i style="width:'+p+'%"></i></div>')+'</div><div class="st">'+(ok?'ВЫПОЛНЕНО ✓':(d+' / '+a.need))+'</div></div>'});return h}
-var tab='frames';
-function render(){var b=document.getElementById('cust-body');if(!b)return;b.innerHTML=tab==='frames'?rF():tab==='badges'?rB():tab==='heads'?rH():tab==='showcase'?rS():rA();bind()}
-function bind(){var b=document.getElementById('cust-body');if(!b)return;
-b.querySelectorAll('[data-f]').forEach(function(el){el.onclick=function(){st.frame=el.getAttribute('data-f');S('nx_frame',st.frame);render();applyAll();window.__nwAchieve('a-frame')}});
-var f=document.getElementById('frame-custom-btn');if(f)f.onclick=function(){st.cf=document.getElementById('frame-color').value;st.frame='f-custom';S('nx_frame_custom',st.cf);S('nx_frame','f-custom');render();applyAll();window.__nwAchieve('a-frame')};
-b.querySelectorAll('[data-b]').forEach(function(el){el.onclick=function(){st.badge=el.getAttribute('data-b');S('nx_badge',st.badge);render();applyAll();window.__nwAchieve('a-badge')}});
-var bc=document.getElementById('badge-custom-btn');if(bc)bc.onclick=function(){var v=(document.getElementById('badge-emoji').value||'').trim();if(!v)return;st.badge='b-custom:'+v;S('nx_badge',st.badge);render();applyAll();window.__nwAchieve('a-badge')};
-b.querySelectorAll('[data-h]').forEach(function(el){el.onclick=function(){st.head=el.getAttribute('data-h');S('nx_head_item',st.head);render();applyAll();window.__nwAchieve('a-custom')}});
-var hc=document.getElementById('head-custom-btn');if(hc)hc.onclick=function(){var v=(document.getElementById('head-emoji').value||'').trim();if(!v)return;st.head='h-custom:'+v;S('nx_head_item',st.head);render();applyAll()};
-b.querySelectorAll('.nv-slot').forEach(function(el){el.onclick=function(){openPick(parseInt(el.getAttribute('data-slot'),10))}})}
-var pop=document.createElement('div');pop.className='nv-pop';
-pop.innerHTML='<div class="nv-pop-box"><div class="nw-title">— ВЫБЕРИ ПРЕДМЕТ —</div><div class="nv-pop-grid" id="nv-grid"></div><button class="cust-reset" id="nv-clear" style="margin-top:0">🚫 Пустой слот</button><button class="cust-reset" id="nv-close">Закрыть</button></div>';
-document.body.appendChild(pop);
-function openPick(slot){var g=document.getElementById('nv-grid');g.innerHTML='';ITEMS.forEach(function(it){var s=document.createElement('div');s.className='nv-slot';s.textContent=it;s.style.margin='0';s.onclick=function(){var a=getSC();a[slot]=it;S('nx_showcase',JSON.stringify(a));pop.classList.remove('open');render();applyAll();window.__nwAchieve('a-custom')};g.appendChild(s)});document.getElementById('nv-close').onclick=function(){pop.classList.remove('open')};document.getElementById('nv-clear').onclick=function(){var a=getSC();a[slot]='';S('nx_showcase',JSON.stringify(a));pop.classList.remove('open');render();applyAll()};pop.classList.add('open')}
-function applyAll(){
-var av=document.getElementById('kl-avatar');
-if(av){if(st.frame==='f-custom'&&st.cf){av.style.border='3px solid '+st.cf;av.style.boxShadow='0 0 10px '+st.cf;av.style.background='#2a2550'}else{var f=byId(FRAMES,st.frame);if(f){if(f.id==='f-rainbow'){av.style.border='3px solid transparent';av.style.background='linear-gradient(135deg,#FF0000,#FFA500,#00FF00,#0000FF) border-box';av.style.boxShadow='0 0 10px #f0abfc'}else{av.style.background='#2a2550';av.style.border=f.css;av.style.boxShadow=(f.css!=='none')?'0 0 10px '+(f.css.split(' ').pop()):''}}}}
-var idRow=document.getElementById('kl-id');
-if(idRow){var ob=document.getElementById('nx-badge-el');if(ob)ob.remove();var ic='',co='#a68ce0',nm='';if(st.badge.indexOf('b-custom:')===0){ic=st.badge.slice(9);nm='Свой бейдж'}else{var b=byId(BADGES,st.badge);if(b&&b.id!=='b-none'){ic=b.icon;co=b.color;nm=b.name}}if(ic){var e=document.createElement('span');e.id='nx-badge-el';e.style.cssText='display:inline-flex;align-items:center;gap:4px;background:'+co+'22;color:'+co+';border:1px solid '+co+'55;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:bold;margin-right:8px;vertical-align:middle;';e.innerHTML=ic+' '+nm;idRow.parentNode.insertBefore(e,idRow)}}
-var hero=document.querySelector('.kl-hero');
-if(hero){var oh=document.getElementById('nx-head-el');if(oh)oh.remove();var i2='';if(st.head.indexOf('h-custom:')===0)i2=st.head.slice(9);else{var h=byId(HEADS,st.head);if(h)i2=h.icon}if(i2){var he=document.createElement('div');he.id='nx-head-el';he.textContent=i2;he.style.cssText='position:absolute;top:-8px;right:24px;font-size:36px;transform:rotate(-12deg);z-index:2;';hero.style.position='relative';hero.appendChild(he)}}
-var host=document.querySelector('.kl-profile');
-if(host){var os=document.getElementById('nx-showcase-view');if(os)os.remove();var a=getSC(),has=false;for(var i=0;i<a.length;i++)if(a[i])has=true;if(has){var w=document.createElement('div');w.id='nx-showcase-view';w.style.cssText='margin-top:16px;background:rgba(24,20,46,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:16px;text-align:center;';w.innerHTML='<div class="nw-title">— ВИТРИНА —</div><div class="nv-row" style="justify-content:center;margin-top:10px">';for(var j=0;j<6;j++)w.innerHTML+='<div class="nv-slot" style="cursor:default;font-size:28px;">'+(a[j]||'&nbsp;')+'</div>';w.innerHTML+='</div>';var p=host.querySelector('.bg-panel');if(p)host.insertBefore(w,p);else host.appendChild(w)}}}
-sec.querySelectorAll('.cust-tabs button').forEach(function(b){b.onclick=function(){sec.querySelectorAll('.cust-tabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');tab=b.getAttribute('data-t');window.__nwAchieve('a-custom');render()}});
-var rst=document.getElementById('cust-reset-all');
-if(rst)rst.onclick=function(){if(!confirm('Сбросить всё оформление?'))return;st.frame='f-none';st.badge='b-none';st.head='h-none';st.cf='';['nx_frame','nx_badge','nx_head_item','nx_frame_custom','nx_showcase'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});render();applyAll()};
-setTimeout(function(){render();applyAll();updAch()},500);
-var s2=document.createElement('style');s2.textContent='@keyframes nw-ach{0%{opacity:0;transform:translate(-50%,20px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}';document.head.appendChild(s2);
+<style>
+/* --- СТИЛИ В СТИЛЕ KL-STORE (Тёмная тема, неоны, сетка) --- */
+:root {
+    --kl-bg: #0f0f13;
+    --kl-card: #1a1a24;
+    --kl-border: #2a2a35;
+    --kl-text: #e0e0e0;
+    --kl-accent: #7c3aed; /* Фиолетовый акцент */
+    --kl-neon: #00fff7;   /* Неоновый голубой */
+}
+
+body { background-color: var(--kl-bg); color: var(--kl-text); font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+/* Контейнер магазина */
+.kl-store-container {
+    max-width: 1200px; margin: 0 auto; padding: 20px;
+}
+
+/* Сетка товаров (как на фото) */
+.kl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* Карточка товара */
+.kl-card {
+    background: var(--kl-card);
+    border: 1px solid var(--kl-border);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.kl-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--kl-accent);
+    box-shadow: 0 8px 25px rgba(124, 58, 237, 0.2);
+}
+
+/* Изображение/Иконка товара */
+.kl-item-img {
+    width: 100%; height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    background: #111;
+}
+
+/* Неоновые рамки (для рамок аватара) */
+.kl-neon-frame {
+    border-radius: 12px;
+    padding: 4px;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1));
+}
+.kl-neon-frame.orange { border: 2px solid #ff4d00; box-shadow: 0 0 10px #ff4d00; }
+.kl-neon-frame.blue { border: 2px solid #00fff7; box-shadow: 0 0 10px #00fff7; }
+.kl-neon-frame.purple { border: 2px solid #7c3aed; box-shadow: 0 0 10px #7c3aed; }
+
+/* Название и описание */
+.kl-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+.kl-desc { font-size: 0.85rem; color: #aaa; margin-bottom: 15px; }
+
+/* Цена и кнопка */
+.kl-price-row { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.kl-price { font-weight: bold; color: var(--kl-neon); }
+.kl-btn {
+    background: var(--kl-accent);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+.kl-btn:hover { background: #5b26c9; }
+
+/* Вкладки (Табы) */
+.kl-tabs { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; }
+.kl-tab-btn {
+    background: transparent;
+    border: 1px solid var(--kl-border);
+    color: #aaa;
+    padding: 8px 16px;
+    border-radius: 50px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.kl-tab-btn.active, .kl-tab-btn:hover {
+    border-color: var(--kl-accent);
+    color: white;
+    background: rgba(124, 58, 237, 0.1);
+}
+
+/* Панель управления (скрыта по умолчанию) */
+#customization-panel {
+    position: fixed; top: 0; left: -100%; width: 100%; height: 100%;
+    background: var(--kl-bg); z-index: 9999;
+    transition: left 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Эффект вылета */
+    display: flex; flex-direction: column;
+    box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+}
+#customization-panel.open { left: 0; }
+
+.kl-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--kl-border);
+    display: flex; justify-content: space-between; align-items: center;
+}
+.kl-close { background: none; border: none; color: #aaa; font-size: 1.5rem; cursor: pointer; }
+
+/* Кнопка вызова меню */
+#kl-open-btn {
+    position: fixed; bottom: 20px; right: 20px;
+    width: 60px; height: 60px;
+    background: var(--kl-accent);
+    color: white;
+    border-radius: 50%;
+    border: none;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+    cursor: pointer;
+    z-index: 9998;
+    display: flex; align-items: center; justify-content: center;
+}
+#kl-open-btn:hover { transform: scale(1.1); }
+
+/* Специфичные стили для витрин и бейджей */
+.kl-showcase-slot {
+    width: 50px; height: 50px;
+    background: #222; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 2px; border: 1px solid #333;
+    cursor: pointer;
+}
+.kl-badge-style {
+    padding: 4px 12px; border-radius: 20px;
+    font-weight: bold; font-size: 0.9rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid #333;
+}
+</style>
+
+<script>
+/* --- ЛОГИКА И ДАННЫЕ (Как на фото) --- */
+(function() {
+    // Данные товаров (имитация базы данных магазина)
+    const items = [
+        { id: 'theme-mocha', cat: 'themes', name: 'Мокко', desc: 'Тёплый коричневый стиль', price: 35, img: 'https://via.placeholder.com/200/3b2b2b/fff?text=Mocha' },
+        { id: 'theme-denim', cat: 'themes', name: 'Деним', desc: 'Стиль джинсовой ткани', price: 40, img: 'https://via.placeholder.com/200/1a3a5a/fff?text=Denim' },
+        { id: 'badge-cyber', cat: 'badges', name: 'CYBERWAVE', desc: 'Неоновый кибер-стиль', price: 25, img: 'https://via.placeholder.com/200/0f0f1a/fff?text=Cyber' },
+        { id: 'badge-neon', cat: 'badges', name: 'НЕОН', desc: 'Яркая неоновая плашка', price: 25, img: 'https://via.placeholder.com/200/00fff7/000?text=Neon' },
+        { id: 'frame-phoenix', cat: 'frames', name: 'Феникс', desc: 'Огненная рамка аватара', price: 400, img: 'https://via.placeholder.com/200/ff4d00/fff?text=Phoenix' },
+        { id: 'frame-nebula', cat: 'frames', name: 'Небесное сияние', desc: 'Голубая магическая рамка', price: 350, img: 'https://via.placeholder.com/200/00fff7/000?text=Nebula' },
+        { id: 'bg-sakura', cat: 'backgrounds', name: 'white sakura', desc: 'Фон с цветущей сакурой', price: 8, img: 'https://via.placeholder.com/200/f0f0f0/333?text=Sakura' },
+        { id: 'bg-foggy', cat: 'backgrounds', name: 'The foggy road', desc: 'Туманная дорога в лесу', price: 5, img: 'https://via.placeholder.com/200/888/fff?text=Fog' }
+    ];
+
+    // Категории
+    const categories = {
+        'themes': 'Темы профиля',
+        'badges': 'Бейджи',
+        'frames': 'Рамки аватара',
+        'backgrounds': 'Фоны профиля'
+    };
+
+    // Состояние пользователя (LocalStorage)
+    const state = {
+        cart: JSON.parse(localStorage.getItem('kl_cart')) || ,
+        coins: parseInt(localStorage.getItem('kl_coins')) || 1000
+    };
+
+    // Инициализация
+    function init() {
+        createUI();
+        renderItems('themes'); // Показываем темы по умолчанию
+        updateCoins();
+    }
+
+    // Создание структуры HTML
+    function createUI() {
+        // Кнопка открытия
+        const btn = document.createElement('button');
+        btn.id = 'kl-open-btn';
+        btn.innerHTML = '🎨';
+        btn.onclick = togglePanel;
+        document.body.appendChild(btn);
+
+        // Панель
+        const panel = document.createElement('div');
+        panel.id = 'customization-panel';
+        
+        panel.innerHTML = `
+            <div class="kl-header">
+                <h2 style="margin:0; color:var(--kl-accent)">KL-STORE</h2>
+                <button class="kl-close" onclick="togglePanel()">✕</button>
+            </div>
+            <div style="padding: 20px;">
+                <div class="kl-tabs" id="kl-tabs">
+                    <!-- Табы будут добавлены JS -->
+                </div>
+                <div id="kl-content" class="kl-store-container">
+                    <!-- Товары -->
+                </div>
+            </div>
+            <div style="padding: 20px; border-top: 1px solid var(--kl-border);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>Ваши монеты:</span>
+                    <span id="kl-coins-display" style="font-weight:bold; color:var(--kl-neon)">0</span>
+                </div>
+                <button class="kl-btn" style="width:100%; margin-top:10px;" onclick="checkout()">Купить в корзине</button>
+            </div>
+        `;
+        document.body.appendChild(panel);
+    }
+
+    // Рендер табов
+    function renderTabs() {
+        const container = document.getElementById('kl-tabs');
+        container.innerHTML = '';
+        Object.keys(categories).forEach(key => {
+            const btn = document.createElement('button');
+            btn.className = 'kl-tab-btn';
+            btn.textContent = categories[key];
+            btn.onclick = () => renderItems(key);
+            if(key === 'themes') btn.classList.add('active');
+            container.appendChild(btn);
+        });
+    }
+
+    // Рендер товаров
+    function renderItems(category) {
+        const container = document.getElementById('kl-content');
+        container.innerHTML = `<h3 style="margin-bottom:20px;">\${categories[category]}</h3>`;
+        
+        const filtered = items.filter(i => i.cat === category);
+        
+        filtered.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'kl-card';
+            card.innerHTML = `
+                <img src="${item.img}" class="kl-item-img" alt="${item.name}">
+                <div class="kl-title">\${item.name}</div>
+                <div class="kl-desc">\${item.desc}</div>
+                <div class="kl-price-row">
+                    <span class="kl-price">\${item.price} 🪙</span>
+                    <button class="kl-btn" onclick="addToCart('\${item.id}')">В корзину</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Управление корзиной
+    window.addToCart = function(id) {
+        const item = items.find(i => i.id === id);
+        if(state.cart.includes(id)) {
+            alert('Уже в корзине!');
+            return;
+        }
+        state.cart.push(id);
+        localStorage.setItem('kl_cart', JSON.stringify(state.cart));
+        alert(`Добавлено: \${item.name}`);
+    };
+
+    window.checkout = function() {
+        if(state.cart.length === 0) {
+            alert('Корзина пуста!');
+            return;
+        }
+        
+        let total = 0;
+        state.cart.forEach(id => {
+            const item = items.find(i => i.id === id);
+            total += item.price;
+        });
+
+        if(state.coins >= total) {
+            state.coins -= total;
+            state.cart = ;
+            localStorage.setItem('kl_coins', state.coins);
+            localStorage.setItem('kl_cart', '');
+            updateCoins();
+            alert('Покупка успешна! 🎉');
+            togglePanel();
+        } else {
+            alert('Недостаточно монет!');
+        }
+    };
+
+    function updateCoins() {
+        document.getElementById('kl-coins-display').textContent = state.coins;
+    }
+
+    window.togglePanel = function() {
+        const panel = document.getElementById('customization-panel');
+        panel.classList.toggle('open');
+    };
+
+    // Запуск
+    renderTabs();
+    init();
+
 })();
+</script>
