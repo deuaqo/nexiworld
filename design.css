@@ -1,0 +1,46 @@
+/* === NexiWorld — дизайн в духе KLauncher === */
+:root { --radius: 18px; --shadow: 0 16px 44px rgba(0,0,0,.45); }
+body {
+  background:
+    radial-gradient(1100px 520px at 88% -8%, rgba(124,58,237,.22), transparent),
+    radial-gradient(900px 480px at -6% 40%, rgba(240,171,252,.12), transparent),
+    linear-gradient(180deg,#0b0a14,#141127 55%,#0b0a14);
+  background-attachment: fixed;
+}
+.site-header {
+  background: rgba(16,13,30,.75);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(160,120,255,.22);
+  box-shadow: 0 6px 30px rgba(0,0,0,.45);
+}
+.main-nav a {
+  padding: 8px 14px; border-radius: 10px; transition: .2s;
+}
+.main-nav a:hover { background: rgba(124,58,237,.22); color: #fff; }
+.kl-card, .catalog-panel, .rules-card, .bg-panel, .online-card, .launcher-card, .stat-card {
+  border-radius: var(--radius);
+  border: 1px solid rgba(160,120,255,.28);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+.kl-card, .catalog-panel, .rules-card { background: rgba(22,18,44,.82); }
+.btn-primary {
+  background: linear-gradient(135deg,#8b5cff,#a68ce0);
+  box-shadow: 0 6px 20px rgba(124,58,237,.4);
+  border-radius: 12px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(124,58,237,.55); }
+.btn-outline { border-radius: 12px; border: 1px solid rgba(160,120,255,.45); }
+.kl-avatar { box-shadow: 0 0 0 4px rgba(124,58,237,.25), 0 12px 28px rgba(0,0,0,.5); }
+.kl-hero::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, rgba(11,10,20,.55));
+}
+.cust-item, .kl-post-card, .stat-card { transition: .2s; }
+.cust-item:hover, .kl-post-card:hover, .stat-card:hover { transform: translateY(-4px); }
+.cust-tabs button { border-radius: 12px; }
+.sec-head h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -.5px; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #0b0a14; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#7c3aed,#a855f7); border-radius: 6px; }
+::selection { background: rgba(124,58,237,.5); }
