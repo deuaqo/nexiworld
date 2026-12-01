@@ -2213,3 +2213,194 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
         var w = document.createElement('div');
         w.id = 'nx-showcase-view';
         w.style.cssText = 'margin-top:16px;background:rgba(24
+      render(); applyAll(); window.__nwAchieve('a-badge');
+    };
+
+    body.querySelectorAll('[data-h]').forEach(function (el) {
+      el.onclick = function () {
+        state.head = el.getAttribute('data-h');
+        save('nx_head_item', state.head);
+        render(); applyAll(); window.__nwAchieve('a-custom');
+      };
+    });
+    var hcb = document.getElementById('head-custom-btn');
+    if (hcb) hcb.onclick = function () {
+      var v = (document.getElementById('head-emoji').value || '').trim();
+      if (!v) return;
+      state.head = 'h-custom:' + v;
+      save('nx_head_item', state.head);
+      render(); applyAll();
+    };
+
+    body.querySelectorAll('.nv-slot').forEach(function (el) {
+      el.onclick = function () {
+        openItemPicker(parseInt(el.getAttribute('data-slot'), 10));
+      };
+    });
+  }
+
+  var pop = document.createElement('div');
+  pop.className = 'nv-pop';
+  pop.innerHTML = '<div class="nv-pop-box"><div class="nw-title">— ВЫБЕРИ ПРЕДМЕТ —</div>' +
+    '<div class="nv-pop-grid" id="nv-grid"></div>' +
+    '<button class="cust-reset" id="nv-clear" style="margin-top:0">🚫 Пустой слот</button>' +
+    '<button class="cust-reset" id="nv-close">Закрыть</button></div>';
+  document.body.appendChild(pop);
+
+  function openItemPicker(slot) {
+    var g = document.getElementById('nv-grid');
+    g.innerHTML = '';
+    SHOWCASE_ITEMS.forEach(function (it) {
+      var s = document.createElement('div');
+      s.className = 'nv-slot';
+      s.textContent = it;
+      s.style.margin = '0';
+      s.onclick = function () {
+        var arr;
+        try { arr = JSON.parse(load('nx_showcase', '[]')) || []; } catch (e) { arr = []; }
+        while (arr.length < 6) arr.push('');
+        arr[slot] = it;
+        save('nx_showcase', JSON.stringify(arr));
+        pop.classList.remove('open');
+        render(); applyAll(); window.__nwAchieve('a-custom');
+      };
+      g.appendChild(s);
+    });
+    document.getElementById('nv-close').onclick = function () { pop.classList.remove('open'); };
+    document.getElementById('nv-clear').onclick = function () {
+      var arr;
+      try { arr = JSON.parse(load('nx_showcase', '[]')) || []; } catch (e) { arr = []; }
+      while (arr.length < 6) arr.push('');
+      arr[slot] = '';
+      save('nx_showcase', JSON.stringify(arr));
+      pop.classList.remove('open');
+      render(); applyAll();
+    };
+    pop.classList.add('open');
+  }
+
+  function applyAll() {
+    var av = document.getElementById('kl-avatar');
+    if (av) {
+      if (state.frame === 'f-custom' && state.customFrame) {
+        av.style.border = '3px solid ' + state.customFrame;
+        av.style.boxShadow = '0 0 10px ' + state.customFrame;
+        av.style.background = '#2a2550';
+      } else {
+        var f = FRAMES.filter(function (x) { return x.id === state.frame; })[0];
+        if (f) {
+          if (f.id === 'f-rainbow') {
+            av.style.border = '3px solid transparent';
+            av.style.background = 'linear-gradient(135deg,#FF0000,#FFA500,#00FF00,#0000FF) border-box';
+            av.style.boxShadow = '0 0 10px #f0abfc';
+          } else {
+            av.style.background = '#2a2550';
+            av.style.border = f.css;
+            av.style.boxShadow = (f.css !== 'none') ? '0 0 10px ' + (f.css.split(' ').pop()) : '';
+          }
+        }
+      }
+    }
+
+    var idRow = document.getElementById('kl-id');
+    if (idRow) {
+      var oldB = document.getElementById('nx-badge-el');
+      if (oldB) oldB.remove();
+      var icon = '', color = '#a68ce0', name = '';
+      if (state.badge.indexOf('b-custom:') === 0) {
+        icon = state.badge.slice(9); name = 'Свой бейдж';
+      } else {
+        var b = BADGES.filter(function (x) { return x.id === state.badge; })[0];
+        if (b && b.id !== 'b-none') { icon = b.icon; color = b.color; name = b.name; }
+      }
+      if (icon) {
+        var el = document.createElement('span');
+        el.id = 'nx-badge-el';
+        el.style.cssText = 'display:inline-flex;align-items:center;gap:4px;background:' + color + '22;color:' + color +
+          ';border:1px solid ' + color + '55;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:bold;margin-right:8px;vertical-align:middle;';
+        el.innerHTML = icon + ' ' + name;
+        idRow.parentNode.insertBefore(el, idRow);
+      }
+    }
+
+    var hero = document.querySelector('.kl-hero');
+    if (hero) {
+      var oldH = document.getElementById('nx-head-el');
+      if (oldH) oldH.remove();
+      var icon2 = '';
+      if (state.head.indexOf('h-custom:') === 0) icon2 = state.head.slice(9);
+      else {
+        var hh = HEADS.filter(function (x) { return x.id === state.head; })[0];
+        if (hh) icon2 = hh.icon;
+      }
+      if (icon2) {
+        var hEl = document.createElement('div');
+        hEl.id = 'nx-head-el';
+        hEl.textContent = icon2;
+        hEl.style.cssText = 'position:absolute;top:-8px;right:24px;font-size:36px;transform:rotate(-12deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));z-index:2;';
+        hero.style.position = 'relative';
+        hero.appendChild(hEl);
+      }
+    }
+
+    var host = document.querySelector('.kl-profile');
+    if (host) {
+      var oldS = document.getElementById('nx-showcase-view');
+      if (oldS) oldS.remove();
+      var arr;
+      try { arr = JSON.parse(load('nx_showcase', '[]')) || []; } catch (e) { arr = []; }
+      while (arr.length < 6) arr.push('');
+      if (arr.some(function (x) { return x; })) {
+        var w = document.createElement('div');
+        w.id = 'nx-showcase-view';
+        w.style.cssText = 'margin-top:16px;background:rgba(24,20,46,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:16px;text-align:center;';
+        w.innerHTML = '<div class="nw-title">— ВИТРИНА —</div><div class="nv-row" style="justify-content:center;margin-top:10px">';
+        for (var j = 0; j < 6; j++) {
+          w.innerHTML += '<div class="nv-slot" style="cursor:default;font-size:28px;">' + (arr[j] || '&nbsp;') + '</div>';
+        }
+        w.innerHTML += '</div>';
+        var panel = host.querySelector('.bg-panel');
+        if (panel) host.insertBefore(w, panel); else host.appendChild(w);
+      }
+    }
+  }
+
+  sec.querySelectorAll('.cust-tabs button').forEach(function (b) {
+    b.onclick = function () {
+      sec.querySelectorAll('.cust-tabs button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      currentTab = b.getAttribute('data-t');
+      window.__nwAchieve('a-custom');
+      render();
+    };
+  });
+
+  var rst = document.getElementById('cust-reset-all');
+  if (rst) rst.onclick = function () {
+    if (!confirm('Сбросить всё оформление?')) return;
+    state.frame = 'f-none';
+    state.badge = 'b-none';
+    state.head = 'h-none';
+    state.customFrame = '';
+    ['nx_frame','nx_badge','nx_head_item','nx_frame_custom','nx_showcase'].forEach(function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+    render(); applyAll();
+  };
+
+  setTimeout(function () {
+    render();
+    applyAll();
+    updateAchCounters();
+    updateAchPreview();
+  }, 500);
+
+  var st2 = document.createElement('style');
+  st2.textContent = '@keyframes nw-ach{0%{opacity:0;transform:translate(-50%,20px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}';
+  document.head.appendChild(st2);
+
+})();
+</script>
+
+</body>
+</html>
