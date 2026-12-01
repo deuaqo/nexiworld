@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="style.css">
 <style>
 /* ---------- СТИЛИ ПРОФИЛЯ (стиль KLauncher) ---------- */
-.kl-profile .kl-card { background:rgba(18,15,34,.92); border:1px solid rgba(160,120,255,.25); border-radius:16px; padding:20px; margin-top:20px; }
-.kl-hero { position:relative; overflow:hidden; padding:0; }
-.kl-hero-bg { position:absolute; inset:0; background:linear-gradient(135deg,#2b1f5e,#7c3aed,#c026d3); opacity:.55; }
-.kl-hero-row { position:relative; display:flex; align-items:center; gap:18px; padding:26px 22px; flex-wrap:wrap; }
+.kl-profile .kl-card { background:rgba(18,15,34,.92); border:1px solid rgba(160,120,255,.25); border-radius:24px; padding:20px; margin-top:20px; }
+.kl-hero { position:relative; overflow:hidden; padding:0; border-radius:24px; }
+.kl-hero-bg { position:absolute; inset:0; border-radius:24px; background:linear-gradient(135deg,#2b1f5e,#7c3aed,#c026d3); opacity:.55; }
+.kl-hero-row { position:relative; z-index:2; display:flex; align-items:center; gap:18px; padding:26px 22px; flex-wrap:wrap; }
 .kl-avatar { width:84px; height:84px; border-radius:18px; background:#2a2550; border:3px solid #7c3aed; box-shadow:0 0 16px rgba(124,58,237,.5); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:26px; color:#fff; overflow:hidden; flex:none; }
 .kl-avatar img { width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 .kl-nick { font-size:26px; font-weight:800; color:#fff; }
@@ -40,8 +40,8 @@
 .kl-post b { color:#c9b6ff; }
 .bg-panel { max-width:640px; margin:20px auto 0; background:rgba(18,15,34,.92); border:1px solid rgba(160,120,255,.25); border-radius:16px; padding:18px; text-align:center; }
 .bg-presets { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
-.bg-preset { width:54px; height:36px; border-radius:10px; border:2px solid rgba(160,120,255,.3); cursor:pointer; }
-.bg-preset:hover { border-color:#a68ce0; }
+.bg-preset { width:54px; height:36px; border-radius:10px; border:2px solid rgba(160,120,255,.3); cursor:pointer; transition:transform .15s; }
+.bg-preset:hover { transform:scale(1.08); border-color:#a68ce0; }
 .bg-color-row { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:6px; }
 </style>
 </head>
@@ -451,7 +451,7 @@
       <div class="bg-panel">
         <div class="nw-title">— ФОН ПРОФИЛЯ —</div>
 
-        <div class="nw-label">Пресеты</div>
+        <div class="nw-label">Пресеты (12 вариантов)</div>
         <div class="bg-presets" id="bg-presets"></div>
 
         <div class="nw-label">Свой градиент (2 цвета)</div>
@@ -478,7 +478,7 @@
           <input type="file" id="bg-file" accept="image/*">
         </div>
 
-        <button class="nw-btn nw-dark nw-wide" id="bg-reset">🔄 Вернуть стандартный фон</button>
+        <button class="nw-btn nw-dark nw-wide" id="bg-reset" style="margin-top:12px">🔄 Вернуть стандартный фон</button>
       </div>
 
     </div>
@@ -1622,6 +1622,76 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   if (btnTxt) btnTxt.onclick = function () { setMode('txt'); };
   if (btnEx) btnEx.onclick = function () { setMode('exam'); };
 
+})();
+</script>
+
+<script>
+/* ---------- ФОН ПРОФИЛЯ: 12 пресетов + градиент + цвет + картинка + файл ---------- */
+(function () {
+  var bg = document.getElementById('profile-bg');
+  if (!bg) return;
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function apply(css) {
+    bg.style.background = css;
+    bg.style.backgroundSize = 'cover';
+    bg.style.backgroundPosition = 'center';
+    S('nx_bg_css', css);
+  }
+  var PRESETS = [
+    { name: 'Космос',    css: 'linear-gradient(135deg,#0f0c29,#302b63,#24243e)' },
+    { name: 'Фиолет',    css: 'linear-gradient(135deg,#2b1f5e,#7c3aed,#c026d3)' },
+    { name: 'Закат',     css: 'linear-gradient(135deg,#f09819,#edde5d)' },
+    { name: 'Океан',     css: 'linear-gradient(135deg,#00c6ff,#0072ff)' },
+    { name: 'Неон',      css: 'linear-gradient(135deg,#ff00c8,#00fff7)' },
+    { name: 'Огонь',     css: 'linear-gradient(135deg,#ff512f,#dd2476)' },
+    { name: 'Лёд',       css: 'linear-gradient(135deg,#8ae6ff,#ffffff)' },
+    { name: 'Изумруд',   css: 'linear-gradient(135deg,#134e2a,#2ee87a)' },
+    { name: 'Золото',    css: 'linear-gradient(135deg,#d4a017,#f1e5ac)' },
+    { name: 'Клюква',    css: 'linear-gradient(135deg,#5a1f2e,#c05a70)' },
+    { name: 'Мокко',     css: 'linear-gradient(135deg,#3b2f28,#8a6a4f)' },
+    { name: 'Ночь',      css: 'linear-gradient(135deg,#0a0a12,#1e1a38)' }
+  ];
+  var wrap = document.getElementById('bg-presets');
+  if (wrap) {
+    PRESETS.forEach(function (p) {
+      var b = document.createElement('div');
+      b.className = 'bg-preset';
+      b.title = p.name;
+      b.style.background = p.css;
+      b.onclick = function () { apply(p.css); };
+      wrap.appendChild(b);
+    });
+  }
+  var saved = L('nx_bg_css', '');
+  if (saved) apply(saved);
+
+  function on(id, fn) { var el = document.getElementById(id); if (el) el.onclick = fn; }
+  on('bg-grad-apply', function () {
+    apply('linear-gradient(135deg,' + document.getElementById('bg-c1').value + ',' + document.getElementById('bg-c2').value + ')');
+  });
+  on('bg-solid-apply', function () {
+    apply(document.getElementById('bg-solid').value);
+  });
+  on('bg-url-apply', function () {
+    var u = document.getElementById('bg-url').value.trim();
+    if (u) apply('url("' + u + '") center/cover no-repeat');
+  });
+  var f = document.getElementById('bg-file');
+  if (f) f.onchange = function () {
+    var file = f.files && f.files[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) { alert('Файл больше 4 МБ'); return; }
+    var r = new FileReader();
+    r.onload = function () { apply('url("' + r.result + '") center/cover no-repeat'); };
+    r.readAsDataURL(file);
+  };
+  on('bg-reset', function () {
+    try { localStorage.removeItem('nx_bg_css'); } catch (e) {}
+    bg.style.background = '';
+    bg.style.backgroundSize = '';
+    bg.style.backgroundPosition = '';
+  });
 })();
 </script>
 
