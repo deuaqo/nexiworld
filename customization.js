@@ -1,8 +1,9 @@
-/* ===== NEXIWORLD STORE 3.0 — магазин + аккаунт (KL) ===== */
+/* ===== NEXIWORLD STORE 3.0 — магазин + аккаунт (NX) ===== */
 (function () {
   'use strict';
 
-  var RENAME_COST = 50; // цена смены имени в KL (0 — если хочешь бесплатно)
+  var RENAME_COST = 50; // цена смены имени (0 — если хочешь бесплатно)
+  var COIN = 'NX';      // название твоей валюты — меняется тут и подхватывается везде
 
   function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -17,7 +18,7 @@
   function addOwned(id) { if (owned.indexOf(id) < 0) { owned.push(id); S('nxs_owned', JSON.stringify(owned)); } }
   function updCoins() {
     var a = document.getElementById('nxs-coins'); if (a) a.textContent = coins;
-    var b = document.getElementById('nx-coins2'); if (b) b.textContent = coins + ' KL';
+    var b = document.getElementById('nx-coins2'); if (b) b.textContent = coins + ' ' + COIN;
   }
 
   /* ---------- ИМЯ ИГРОКА ---------- */
@@ -62,14 +63,14 @@
     '.nxs-title{font-size:40px;font-weight:800;margin:0}',
     '.nxs-sub{color:#8f8aa8;margin:0 0 18px;font-size:14px}',
     '.nxs-coin-pill{display:inline-flex;align-items:center;gap:8px;background:#1c1a26;border:1px solid #34304a;border-radius:24px;padding:8px 14px;font-weight:700}',
-    '.nxs-coin-badge{width:22px;height:22px;border-radius:50%;background:#e8443f;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:800}',
-    '.nxs-top-btn{background:#e8443f;border:none;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;cursor:pointer}',
+    '.nxs-coin-badge{width:22px;height:22px;border-radius:50%;background:#7c3aed;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:800}',
+    '.nxs-top-btn{background:#7c3aed;border:none;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;cursor:pointer}',
     '.nxs-cats{display:flex;gap:6px;overflow-x:auto;background:#16141f;border:1px solid #2a2740;border-radius:14px;padding:8px;margin-bottom:18px}',
     '.nxs-cat{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:none;color:#9d97b8;padding:10px 14px;border-radius:10px;cursor:pointer;min-width:100px}',
     '.nxs-cat .ic{font-size:22px}',
     '.nxs-cat .lb{font-size:12px;font-weight:700;white-space:nowrap}',
     '.nxs-cat .cnt{font-size:10px;color:#6f6a8c}',
-    '.nxs-cat.active{background:#221f30;color:#fff;box-shadow:inset 0 -3px 0 #e8443f}',
+    '.nxs-cat.active{background:#221f30;color:#fff;box-shadow:inset 0 -3px 0 #7c3aed}',
     '.nxs-tools{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:8px}',
     '.nxs-search{flex:1;min-width:220px;background:#16141f;border:1px solid #2a2740;border-radius:10px;color:#fff;padding:10px 14px}',
     '.nxs-sort{background:#16141f;border:1px solid #2a2740;border-radius:10px;color:#fff;padding:10px}',
@@ -78,7 +79,7 @@
     '.nxs-h2sub{color:#8f8aa8;margin:0 0 18px;font-size:14px}',
     '.nxs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}',
     '.nxs-card{background:#1a1826;border:1px solid #2c2942;border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s;display:flex;flex-direction:column}',
-    '.nxs-card:hover{transform:translateY(-4px);border-color:rgba(232,68,63,.35)}',
+    '.nxs-card:hover{transform:translateY(-4px);border-color:rgba(124,58,237,.45)}',
     '.nxs-prev{height:150px;display:flex;align-items:center;justify-content:center;background:#121019;overflow:hidden}',
     '.nxs-body{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}',
     '.nxs-k{font-size:11px;color:#8f8aa8}',
@@ -156,35 +157,35 @@
     ],
     frames: [
       { id: 'fr-none',       name: 'Без рамки',            price: 0,   border: 'none',              glow: '' },
-      { id: 'fr-phoenix',    name: 'Феникс',               price: 400, border: '3px solid #ff7a1a', glow: '0 0 18px #ff7a1a' },
-      { id: 'fr-sky',        name: 'Небесное сияние',      price: 350, border: '3px solid #4da3ff', glow: '0 0 18px #4da3ff' },
-      { id: 'fr-aura',       name: 'Незримая аура',        price: 300, border: '3px solid #9a96b5', glow: '0 0 14px #9a96b5' },
-      { id: 'fr-crimson',    name: 'Королевский багрянец', price: 275, border: '3px solid #c1123f', glow: '0 0 18px #c1123f' },
-      { id: 'fr-toxic',      name: 'Токсичный всплеск',    price: 250, border: '3px solid #7dff2e', glow: '0 0 18px #7dff2e' },
-      { id: 'fr-pearl',      name: 'Жемчужное сияние',     price: 225, border: '3px solid #ffd9f0', glow: '0 0 14px #ffd9f0' },
-      { id: 'fr-violet',     name: 'Фиолет NexiWorld',     price: 150, border: '3px solid #7c3aed', glow: '0 0 16px #7c3aed' },
-      { id: 'fr-lava',       name: 'Поток лавы',           price: 150, border: '3px solid #ff3d00', glow: '0 0 16px #ff3d00' },
-      { id: 'fr-ice',        name: 'Ледяная грань',        price: 180, border: '3px solid #9be7ff', glow: '0 0 16px #9be7ff' },
-      { id: 'fr-gold',       name: 'Золото клана',         price: 500, border: '3px solid #ffd700', glow: '0 0 20px #ffd700' },
-      { id: 'fr-goldglow',   name: 'Золотое сияние',       price: 100, border: '3px solid #ffcc4d', glow: '0 0 14px #ffcc4d' },
-      { id: 'fr-sakura',     name: 'Сакура',               price: 125, border: '3px solid #ff8fb1', glow: '0 0 14px #ff8fb1' },
-      { id: 'fr-icecrystal', name: 'Ледяной кристалл',     price: 125, border: '3px solid #7fe3ff', glow: '0 0 14px #7fe3ff' },
-      { id: 'fr-lazuli',     name: 'Лазуритовое течение',  price: 100, border: '3px solid #2a6dff', glow: '0 0 14px #2a6dff' },
-      { id: 'fr-night',      name: 'Ночной контур',        price: 150, border: '3px solid #3b3bff', glow: '0 0 14px #3b3bff' },
-      { id: 'fr-rainbow',    name: 'Радужный спектр',      price: 50,  border: '3px solid transparent', glow: '0 0 16px rgba(255,0,255,.6)', cssborder: 'linear-gradient(135deg,#ff0000,#ffa500,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff)' },
-      { id: 'fr-amethyst',   name: 'Аметистовый скол',     price: 75,  border: '3px solid #9b5de5', glow: '0 0 14px #9b5de5' },
-      { id: 'fr-emerald',    name: 'Изумрудный блеск',     price: 40,  border: '3px solid #2ee87a', glow: '0 0 14px #2ee87a' },
-      { id: 'fr-redstone',   name: 'Редстун',              price: 50,  border: '3px solid #ff2a2a', glow: '0 0 14px #ff2a2a' },
-      { id: 'fr-copper',     name: 'Медная патина',        price: 60,  border: '3px solid #c98f52', glow: '0 0 12px #c98f52' },
-      { id: 'fr-steel',      name: 'Стальной блеск',       price: 30,  border: '3px solid #d7dde3', glow: '0 0 10px #d7dde3' },
-      { id: 'fr-chroma',     name: 'Хром-программа',       price: 225, border: '3px solid transparent', glow: '0 0 16px rgba(240,171,252,.6)', cssborder: 'linear-gradient(135deg,#f0abfc,#7dd3fc)' },
-      { id: 'fr-void',       name: 'Разлом пустоты',       price: 200, border: '3px solid #6c2bd9', glow: '0 0 18px #6c2bd9' },
-      { id: 'fr-cherry',     name: 'Вишнёвая орбита',      price: 180, border: '3px solid #ff2e63', glow: '0 0 16px #ff2e63' },
-      { id: 'fr-cyberwave',  name: 'CYBERWAVE',            price: 220, border: '3px solid #00e5ff', glow: '0 0 18px #00e5ff' },
-      { id: 'fr-signal',     name: 'NO SIGNAL',            price: 190, border: '3px solid #8a2be2', glow: '0 0 16px #8a2be2' },
-      { id: 'fr-netrunner',  name: 'NETRUNNER',            price: 210, border: '3px solid #38d24a', glow: '0 0 16px #38d24a' },
-      { id: 'fr-blood',      name: 'Кровавая цепь',        price: 200, border: '3px solid #b31212', glow: '0 0 18px #b31212' },
-      { id: 'fr-mint',       name: 'Мятный всплеск',       price: 45,  border: '3px solid #7dffb0', glow: '0 0 12px #7dffb0' }
+      { id: 'fr-phoenix',    name: 'Феникс',               price: 400, border: '5px solid #ff7a1a', glow: '0 0 18px #ff7a1a' },
+      { id: 'fr-sky',        name: 'Небесное сияние',      price: 350, border: '5px solid #4da3ff', glow: '0 0 18px #4da3ff' },
+      { id: 'fr-aura',       name: 'Незримая аура',        price: 300, border: '5px solid #9a96b5', glow: '0 0 14px #9a96b5' },
+      { id: 'fr-crimson',    name: 'Королевский багрянец', price: 275, border: '5px solid #c1123f', glow: '0 0 18px #c1123f' },
+      { id: 'fr-toxic',      name: 'Токсичный всплеск',    price: 250, border: '5px solid #7dff2e', glow: '0 0 18px #7dff2e' },
+      { id: 'fr-pearl',      name: 'Жемчужное сияние',     price: 225, border: '5px solid #ffd9f0', glow: '0 0 14px #ffd9f0' },
+      { id: 'fr-violet',     name: 'Фиолет NexiWorld',     price: 150, border: '5px solid #7c3aed', glow: '0 0 16px #7c3aed' },
+      { id: 'fr-lava',       name: 'Поток лавы',           price: 150, border: '5px solid #ff3d00', glow: '0 0 16px #ff3d00' },
+      { id: 'fr-ice',        name: 'Ледяная грань',        price: 180, border: '5px solid #9be7ff', glow: '0 0 16px #9be7ff' },
+      { id: 'fr-gold',       name: 'Золото клана',         price: 500, border: '5px solid #ffd700', glow: '0 0 20px #ffd700' },
+      { id: 'fr-goldglow',   name: 'Золотое сияние',       price: 100, border: '5px solid #ffcc4d', glow: '0 0 14px #ffcc4d' },
+      { id: 'fr-sakura',     name: 'Сакура',               price: 125, border: '5px solid #ff8fb1', glow: '0 0 14px #ff8fb1' },
+      { id: 'fr-icecrystal', name: 'Ледяной кристалл',     price: 125, border: '5px solid #7fe3ff', glow: '0 0 14px #7fe3ff' },
+      { id: 'fr-lazuli',     name: 'Лазуритовое течение',  price: 100, border: '5px solid #2a6dff', glow: '0 0 14px #2a6dff' },
+      { id: 'fr-night',      name: 'Ночной контур',        price: 150, border: '5px solid #3b3bff', glow: '0 0 14px #3b3bff' },
+      { id: 'fr-rainbow',    name: 'Радужный спектр',      price: 50,  border: '5px solid transparent', glow: '0 0 16px rgba(255,0,255,.6)', cssborder: 'linear-gradient(135deg,#ff0000,#ffa500,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff)' },
+      { id: 'fr-amethyst',   name: 'Аметистовый скол',     price: 75,  border: '5px solid #9b5de5', glow: '0 0 14px #9b5de5' },
+      { id: 'fr-emerald',    name: 'Изумрудный блеск',     price: 40,  border: '5px solid #2ee87a', glow: '0 0 14px #2ee87a' },
+      { id: 'fr-redstone',   name: 'Редстун',              price: 50,  border: '5px solid #ff2a2a', glow: '0 0 14px #ff2a2a' },
+      { id: 'fr-copper',     name: 'Медная патина',        price: 60,  border: '5px solid #c98f52', glow: '0 0 12px #c98f52' },
+      { id: 'fr-steel',      name: 'Стальной блеск',       price: 30,  border: '5px solid #d7dde3', glow: '0 0 10px #d7dde3' },
+      { id: 'fr-chroma',     name: 'Хром-программа',       price: 225, border: '5px solid transparent', glow: '0 0 16px rgba(240,171,252,.6)', cssborder: 'linear-gradient(135deg,#f0abfc,#7dd3fc)' },
+      { id: 'fr-void',       name: 'Разлом пустоты',       price: 200, border: '5px solid #6c2bd9', glow: '0 0 18px #6c2bd9' },
+      { id: 'fr-cherry',     name: 'Вишнёвая орбита',      price: 180, border: '5px solid #ff2e63', glow: '0 0 16px #ff2e63' },
+      { id: 'fr-cyberwave',  name: 'CYBERWAVE',            price: 220, border: '5px solid #00e5ff', glow: '0 0 18px #00e5ff' },
+      { id: 'fr-signal',     name: 'NO SIGNAL',            price: 190, border: '5px solid #8a2be2', glow: '0 0 16px #8a2be2' },
+      { id: 'fr-netrunner',  name: 'NETRUNNER',            price: 210, border: '5px solid #38d24a', glow: '0 0 16px #38d24a' },
+      { id: 'fr-blood',      name: 'Кровавая цепь',        price: 200, border: '5px solid #b31212', glow: '0 0 18px #b31212' },
+      { id: 'fr-mint',       name: 'Мятный всплеск',       price: 45,  border: '5px solid #7dffb0', glow: '0 0 12px #7dffb0' }
     ],
     themes: [
       { id: 'th-mocha',    name: 'Мокко',            price: 35,  grad: 'linear-gradient(135deg,#3b2f28,#221a15)', colors: ['#5a4638', '#6b5545', '#efe6d8', '#f5efe3'] },
@@ -260,6 +261,123 @@
     ]
   };
 
+  /* ---------- ПЕРЕЛИВАЮЩИЕСЯ РАМКИ (+20) ---------- */
+  var ANIM_FRAMES = [
+    { id: 'fr-a-rainbow',  name: 'Радужный поток',    price: 150, border: '5px solid #ff0000', anim: 'nxw-a1',  colors: ['#ff0000', '#ffd700', '#7dff2e', '#00fff7', '#4da3ff', '#ff00ff'] },
+    { id: 'fr-a-chrome',   name: 'Хром-пульс',        price: 120, border: '5px solid #f0abfc', anim: 'nxw-a2',  colors: ['#f0abfc', '#7dd3fc', '#f0abfc'] },
+    { id: 'fr-a-aurora',   name: 'Аврора',            price: 180, border: '5px solid #00e5c7', anim: 'nxw-a3',  colors: ['#00e5c7', '#7dffb0', '#4da3ff', '#00e5c7'] },
+    { id: 'fr-a-neon',     name: 'Неоновая волна',    price: 160, border: '5px solid #ff00c8', anim: 'nxw-a4',  colors: ['#ff00c8', '#00fff7', '#ff00c8'] },
+    { id: 'fr-a-cyber',    name: 'Кибер-пульс',       price: 200, border: '5px solid #00e5ff', anim: 'nxw-a5',  colors: ['#00e5ff', '#ff2e63', '#00e5ff'] },
+    { id: 'fr-a-cotton',   name: 'Сахарная вата',     price: 140, border: '5px solid #ff8fb1', anim: 'nxw-a6',  colors: ['#ff8fb1', '#a6c1ee', '#fbc2eb', '#ff8fb1'] },
+    { id: 'fr-a-lava',     name: 'Лава-течение',      price: 170, border: '5px solid #ff3d00', anim: 'nxw-a7',  colors: ['#ff3d00', '#ffd200', '#ff3d00'] },
+    { id: 'fr-a-icestorm', name: 'Ледяной шторм',     price: 150, border: '5px solid #9be7ff', anim: 'nxw-a8',  colors: ['#9be7ff', '#ffffff', '#8ae6ff', '#9be7ff'] },
+    { id: 'fr-a-crimson',  name: 'Багровый пульс',    price: 190, border: '5px solid #c1123f', anim: 'nxw-a9',  colors: ['#c1123f', '#ff5e7a', '#c1123f'] },
+    { id: 'fr-a-emerald',  name: 'Изумрудная рябь',   price: 160, border: '5px solid #2ee87a', anim: 'nxw-a10', colors: ['#2ee87a', '#7dffb0', '#2ee87a'] },
+    { id: 'fr-a-electro',  name: 'Электро',           price: 180, border: '5px solid #f9d423', anim: 'nxw-a11', colors: ['#f9d423', '#ff00c8', '#f9d423'] },
+    { id: 'fr-a-galaxy',   name: 'Галактика',         price: 220, border: '5px solid #a26ea1', anim: 'nxw-a12', colors: ['#a26ea1', '#4da3ff', '#1b1b3a', '#a26ea1'] },
+    { id: 'fr-a-plasma',   name: 'Плазма',            price: 250, border: '5px solid #00fff7', anim: 'nxw-a13', colors: ['#00fff7', '#7c3aed', '#ff00c8', '#00fff7'] },
+    { id: 'fr-a-solar',    name: 'Солнечный ритм',    price: 170, border: '5px solid #ffd700', anim: 'nxw-a14', colors: ['#ffd700', '#ff7a1a', '#ffd700'] },
+    { id: 'fr-a-violet',   name: 'Фиолетовый дрейф',  price: 200, border: '5px solid #7c3aed', anim: 'nxw-a15', colors: ['#7c3aed', '#c026d3', '#a78bfa', '#7c3aed'] },
+    { id: 'fr-a-copper',   name: 'Медный отблеск',    price: 140, border: '5px solid #c98f52', anim: 'nxw-a16', colors: ['#c98f52', '#f1e5ac', '#c98f52'] },
+    { id: 'fr-a-toxic',    name: 'Токсичный дрейф',   price: 180, border: '5px solid #7dff2e', anim: 'nxw-a17', colors: ['#7dff2e', '#38d24a', '#7dffb0', '#7dff2e'] },
+    { id: 'fr-a-night',    name: 'Ночной поток',      price: 190, border: '5px solid #3b3bff', anim: 'nxw-a18', colors: ['#3b3bff', '#8a2be2', '#111111', '#3b3bff'] },
+    { id: 'fr-a-goldpulse',name: 'Золотой пульс',     price: 260, border: '5px solid #ffd700', anim: 'nxw-a19', colors: ['#ffd700', '#ffcc4d', '#d4a017', '#ffd700'] },
+    { id: 'fr-a-snow',     name: 'Снежная дымка',     price: 150, border: '5px solid #eaf6ff', anim: 'nxw-a20', colors: ['#eaf6ff', '#bfe3ff', '#ffffff', '#eaf6ff'] }
+  ];
+  DATA.frames = DATA.frames.concat(ANIM_FRAMES);
+
+  function animKeyframes(name, colors) {
+    var kf = '@keyframes ' + name + '{';
+    for (var i = 0; i < colors.length; i++) {
+      var pct = Math.round(i / (colors.length - 1) * 100);
+      kf += pct + '%{border-color:' + colors[i] + ';box-shadow:0 0 18px ' + colors[i] + ';}';
+    }
+    return kf + '}';
+  }
+  var animCSS = '';
+  ANIM_FRAMES.forEach(function (f) { animCSS += animKeyframes(f.anim, f.colors); });
+  var se2 = document.createElement('style');
+  se2.textContent = animCSS;
+  document.head.appendChild(se2);
+
+  /* ---------- ЛОТЕРЕЯ ---------- */
+  var LOTTO_COST = 20;
+  var spinning = false;
+  var LOTTO = [
+    { label: '+25',    amount: 25,   color: '#4ade80' },
+    { label: '+50',    amount: 50,   color: '#38bdf8' },
+    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
+    { label: '+75',    amount: 75,   color: '#fbbf24' },
+    { label: '+150',   amount: 150,  color: '#f472b6' },
+    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
+    { label: '+300',   amount: 300,  color: '#a78bfa' },
+    { label: '+10',    amount: 10,   color: '#94a3b8' },
+    { label: '+1000',  amount: 1000, color: '#ffd700' },
+    { label: '+40',    amount: 40,   color: '#2ee87a' }
+  ];
+  var CSS2 = [
+    '.nxs-lotto{max-width:640px;margin:30px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:18px;text-align:center;color:#e8e2ff}',
+    '.nxs-lotto-title{font-size:12px;letter-spacing:2px;color:#a68ce0}',
+    '.nxs-lotto-sub{color:#8f8aa8;font-size:12px;margin:6px 0 12px}',
+    '.nxs-lotto-window{position:relative;width:420px;max-width:100%;height:80px;margin:0 auto;overflow:hidden;border-radius:12px;background:#0d0b1a;border:1px solid #34304a}',
+    '.nxs-marker{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#7c3aed;box-shadow:0 0 10px #7c3aed;z-index:2}',
+    '.nxs-lotto-strip{display:flex;height:100%;align-items:center;will-change:transform}',
+    '.nxs-cell{flex:0 0 84px;height:60px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#0b0a12;box-sizing:border-box}',
+    '.nxs-spin-btn{margin-top:14px}'
+  ].join('\n');
+  var se3 = document.createElement('style');
+  se3.textContent = CSS2;
+  document.head.appendChild(se3);
+
+  function stripCells() {
+    var out = '';
+    for (var i = 0; i < 40; i++) {
+      var p = LOTTO[i % LOTTO.length];
+      out += '<div class="nxs-cell" style="background:' + p.color + ';box-shadow:0 0 12px ' + p.color + '55">' + p.label + '</div>';
+    }
+    return out;
+  }
+  function LOTTERY_HTML() {
+    return '<div class="nxs-lotto">' +
+      '<div class="nxs-lotto-title">— ЛОТЕРЕЯ —</div>' +
+      '<div class="nxs-lotto-sub">Одна крутка — ' + LOTTO_COST + ' ' + COIN + '. Приз случайный: от +10 до джекпота +1000!</div>' +
+      '<div class="nxs-lotto-window"><div class="nxs-marker"></div><div class="nxs-lotto-strip" id="nxs-strip">' + stripCells() + '</div></div>' +
+      '<button class="nx-btn nxs-spin-btn" id="nxs-spin">🎰 Крутить (' + LOTTO_COST + ' ' + COIN + ')</button>' +
+      '<div class="nx-note" id="nxs-lotto-res">Удачи!</div>' +
+      '</div>';
+  }
+  function spinLottery() {
+    if (spinning) return;
+    if (coins < LOTTO_COST) { alert('Не хватает ' + COIN + ': нужно ' + LOTTO_COST + ', у тебя ' + coins + '. Нажми «Пополнить».'); return; }
+    coins -= LOTTO_COST;
+    S('nxs_coins', String(coins));
+    updCoins();
+    spinning = true;
+    var strip = document.getElementById('nxs-strip');
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateX(0)';
+    void strip.offsetWidth; /* сброс анимации */
+    var prizeIdx = Math.floor(Math.random() * LOTTO.length);
+    var pos = 10 * LOTTO.length + prizeIdx; /* докручиваем в середину полосы */
+    var cell = 84, win = 420;
+    var offset = pos * cell + cell / 2 - win / 2;
+    strip.style.transition = 'transform 4s cubic-bezier(.15,.85,.25,1)';
+    strip.style.transform = 'translateX(-' + offset + 'px)';
+    var res = document.getElementById('nxs-lotto-res');
+    res.textContent = 'Крутится...';
+    setTimeout(function () {
+      var p = LOTTO[prizeIdx];
+      if (p.amount > 0) {
+        coins += p.amount;
+        S('nxs_coins', String(coins));
+        updCoins();
+        res.textContent = '🎉 Выпало: ' + p.label + ' ' + COIN + '!';
+      } else {
+        res.textContent = '😐 Пусто. Попробуй ещё!';
+      }
+      spinning = false;
+    }, 4100);
+  }
 
   var CATS = [
     { id: 'bg',       icon: '🖼', label: 'Фоны профиля' },
@@ -301,7 +419,9 @@
   function cardHTML(it, cat) {
     var prev = '';
     if (cat === 'frames') {
-      prev = '<img class="nxs-avimg" style="border:' + it.border + ';box-shadow:' + (it.glow || 'none') + '" src="https://minotar.net/helm/Steve/96.png" alt="">';
+      prev = '<img class="nxs-avimg" style="border:' + it.border + ';box-shadow:' + (it.glow || 'none') +
+        (it.anim ? ';animation:' + it.anim + ' 6s linear infinite' : '') +
+        '" src="https://minotar.net/helm/Steve/96.png" alt="">';
     } else if (cat === 'themes') {
       prev = '<div style="width:100%;height:100%;background:' + it.grad + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">' +
         '<div class="nxs-mock"><span class="av"></span><span class="nm">' + esc(readNick() || 'Steve') + '</span></div>' +
@@ -315,7 +435,7 @@
     }
     var foot = isOwned(it.id)
       ? '<span class="nxs-owned">У вас есть</span>'
-      : '<span class="nxs-price"><span class="nxs-coin-badge">KL</span>' + it.price + '</span>';
+      : '<span class="nxs-price"><span class="nxs-coin-badge">' + COIN + '</span>' + it.price + '</span>';
     return '<div class="nxs-card" data-cat="' + cat + '" data-id="' + it.id + '">' +
       '<div class="nxs-prev">' + prev + '</div>' +
       '<div class="nxs-body"><span class="nxs-k">' + KIND[cat] + '</span>' +
@@ -340,7 +460,7 @@
     html += '<div class="nxs-head"><div><h1 class="nxs-title">Магазин</h1>' +
       '<p class="nxs-sub">Твой персонаж. Твой профиль. Твой стиль.</p></div>' +
       '<div style="display:flex;gap:10px;align-items:center">' +
-      '<span class="nxs-coin-pill"><span class="nxs-coin-badge">KL</span><span id="nxs-coins">' + coins + '</span></span>' +
+      '<span class="nxs-coin-pill"><span class="nxs-coin-badge">' + COIN + '</span><span id="nxs-coins">' + coins + '</span></span>' +
       '<button class="nxs-top-btn" id="nxs-topup">Пополнить</button></div></div>';
 
     html += '<div class="nxs-cats">';
@@ -366,7 +486,9 @@
     html += '<h2 class="nxs-h2">' + label + '</h2><p class="nxs-h2sub">' + CAT_SUB[cat] + '</p>';
     html += '<div class="nxs-grid">';
     filtered(cat).forEach(function (it) { html += cardHTML(it, cat); });
-    html += '</div></div>';
+    html += '</div>';
+    html += LOTTERY_HTML();
+    html += '</div>';
     sec.innerHTML = html;
     bind();
     updCoins();
@@ -374,11 +496,14 @@
 
   /* ---------- ПРИМЕНЕНИЕ ПОКУПОК ---------- */
   function applyFrame(it) {
-    var av = document.getElementById('kl-avatar');
-    if (!av) return;
-    av.style.border = it.border;
-    av.style.boxShadow = it.glow || '';
-    if (!it.glow) av.style.background = '#2a2550';
+    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+      var av = document.getElementById(id);
+      if (!av) return;
+      av.style.border = it.border;
+      av.style.boxShadow = it.glow || '';
+      av.style.animation = it.anim ? it.anim + ' 6s linear infinite' : '';
+      if (!it.glow) av.style.background = '#2a2550';
+    });
     S('nxs2_frame', it.id);
   }
   function applyBgOrTheme(it, kind) {
@@ -450,8 +575,8 @@
     var it = itemOf(cat, id);
     if (!it) return;
     if (isOwned(id)) { equip(cat, it); return; }
-    if (coins < it.price) { alert('Не хватает KL: нужно ' + it.price + ', у тебя ' + coins + '. Нажми «Пополнить».'); return; }
-    if (!confirm('Купить «' + it.name + '» за ' + it.price + ' KL?')) return;
+    if (coins < it.price) { alert('Не хватает ' + COIN + ': нужно ' + it.price + ', у тебя ' + coins + '. Нажми «Пополнить».'); return; }
+    if (!confirm('Купить «' + it.name + '» за ' + it.price + ' ' + COIN + '?')) return;
     coins -= it.price;
     S('nxs_coins', String(coins));
     addOwned(id);
@@ -469,9 +594,9 @@
     p.innerHTML = '<div class="nx-title">— АККАУНТ —</div>' +
       '<div class="nx-row"><span class="nx-name" id="nx-name-now">' + esc(readNick() || 'Гость') + '</span>' +
       '<input id="nx-new-nick" class="nx-input" placeholder="Новое имя (3–16, A-Z, 0-9, _)" maxlength="16">' +
-      '<button class="nx-btn" id="nx-rename-btn">Сменить имя (' + RENAME_COST + ' KL)</button></div>' +
+      '<button class="nx-btn" id="nx-rename-btn">Сменить имя (' + RENAME_COST + ' ' + COIN + ')</button></div>' +
       '<div class="nx-note">Имя появится на профиле и в меню аккаунта — жирным шрифтом.</div>' +
-      '<div class="nx-note">Баланс: <b id="nx-coins2">' + coins + ' KL</b></div>';
+      '<div class="nx-note">Баланс: <b id="nx-coins2">' + coins + ' ' + COIN + '</b></div>';
     var hero = prof.querySelector('.kl-hero');
     if (hero && hero.nextSibling) prof.insertBefore(p, hero.nextSibling); else prof.appendChild(p);
     document.getElementById('nx-rename-btn').onclick = doRename;
@@ -480,8 +605,8 @@
     var inp = document.getElementById('nx-new-nick');
     var v = (inp.value || '').trim();
     if (!/^[A-Za-z0-9_]{3,16}$/.test(v)) { alert('Имя: 3–16 символов, латиница, цифры и _'); return; }
-    if (RENAME_COST > 0 && coins < RENAME_COST) { alert('Не хватает KL: нужно ' + RENAME_COST + ', у тебя ' + coins + '. Пополни баланс в магазине.'); return; }
-    if (RENAME_COST > 0 && !confirm('Сменить имя на «' + v + '» за ' + RENAME_COST + ' KL?')) return;
+    if (RENAME_COST > 0 && coins < RENAME_COST) { alert('Не хватает ' + COIN + ': нужно ' + RENAME_COST + ', у тебя ' + coins + '. Пополни баланс в магазине.'); return; }
+    if (RENAME_COST > 0 && !confirm('Сменить имя на «' + v + '» за ' + RENAME_COST + ' ' + COIN + '?')) return;
     coins -= RENAME_COST;
     S('nxs_coins', String(coins));
     S('nx_nick', v);
@@ -510,8 +635,10 @@
       S('nxs_coins', String(coins));
       updCoins();
       buildRenamePanel();
-      alert('+500 KL зачислено (демо-режим)');
+      alert('+500 ' + COIN + ' зачислено (демо-режим)');
     };
+    var sb = document.getElementById('nxs-spin');
+    if (sb) sb.onclick = spinLottery;
     sec.querySelectorAll('.nxs-card').forEach(function (c) {
       c.onclick = function () { handleCard(c.getAttribute('data-cat'), c.getAttribute('data-id')); };
     });
@@ -537,7 +664,7 @@
   function boot() {
     document.querySelectorAll('.bg-panel').forEach(function (p) { p.remove(); });
     applyNick();
-    buildRenamePanel();
+    if (!document.querySelector('.kl-account-block')) buildRenamePanel();
     restore();
     render();
   }
