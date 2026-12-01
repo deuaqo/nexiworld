@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var RENAME_COST = 50; // цена смены имени в KL (поставь 0, если хочешь бесплатно)
+  var RENAME_COST = 50; // цена смены имени в KL (0 — если хочешь бесплатно)
 
   function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -86,7 +86,6 @@
     '.nxs-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}',
     '.nxs-price{display:inline-flex;align-items:center;gap:6px;font-weight:800}',
     '.nxs-arr{width:30px;height:30px;border-radius:50%;background:#221f30;border:1px solid #34304a;display:flex;align-items:center;justify-content:center;color:#cfc9ea;font-size:14px}',
-    '.nxs-owned{color:#5ad07a;font Park».length:0}'.replace(' .length:0}', '') /* заглушка, строка безопасна */,
     '.nxs-owned{color:#5ad07a;font-weight:800}',
     '.nxs-dots{display:flex;gap:8px;justify-content:center;margin-top:12px}',
     '.nxs-dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}',
@@ -100,3 +99,379 @@
   var se = document.createElement('style');
   se.textContent = CSS;
   document.head.appendChild(se);
+
+  /* ---------- ТОВАРЫ ---------- */
+  var DATA = {
+    bg: [
+      { id: 'bg-cosmos',   name: 'Космос',           price: 30, css: 'linear-gradient(135deg,#0f0c29,#302b63,#24243e)' },
+      { id: 'bg-void',     name: 'Чёрная дыра',      price: 60, css: 'radial-gradient(circle at 50% 50%,#1a1030,#000)' },
+      { id: 'bg-nebula',   name: 'Туманность',       price: 45, css: 'linear-gradient(135deg,#3a1c71,#d76d77,#ffaf7b)' },
+      { id: 'bg-fiolet',   name: 'Фиолет NexiWorld', price: 25, css: 'linear-gradient(135deg,#2b1f5e,#7c3aed,#c026d3)' },
+      { id: 'bg-night',    name: 'Ночной город',     price: 35, css: 'linear-gradient(135deg,#0f2027,#203a43,#2c5364)' },
+      { id: 'bg-neon',     name: 'Неон',             price: 40, css: 'linear-gradient(135deg,#ff00c8,#00fff7)' },
+      { id: 'bg-sunset',   name: 'Закат',            price: 20, css: 'linear-gradient(135deg,#f09819,#edde5d)' },
+      { id: 'bg-dawn',     name: 'Рассвет',          price: 20, css: 'linear-gradient(135deg,#ee9ca7,#ffdde1)' },
+      { id: 'bg-ocean',    name: 'Океан',            price: 20, css: 'linear-gradient(135deg,#00c6ff,#0072ff)' },
+      { id: 'bg-abyss',    name: 'Глубина',          price: 35, css: 'linear-gradient(135deg,#000428,#004e92)' },
+      { id: 'bg-fire',     name: 'Огонь',            price: 40, css: 'linear-gradient(135deg,#ff512f,#dd2476)' },
+      { id: 'bg-lava',     name: 'Лава',             price: 45, css: 'linear-gradient(135deg,#3c1053,#ad5389,#f7971e)' },
+      { id: 'bg-ice',      name: 'Лёд',              price: 20, css: 'linear-gradient(135deg,#8ae6ff,#ffffff)' },
+      { id: 'bg-forest',   name: 'Тёмный лес',       price: 30, css: 'linear-gradient(135deg,#134e2a,#0b2e18)' },
+      { id: 'bg-emerald',  name: 'Изумруд',          price: 35, css: 'linear-gradient(135deg,#0f9b8e,#134e5e)' },
+      { id: 'bg-gold',     name: 'Золото',           price: 50, css: 'linear-gradient(135deg,#d4a017,#f1e5ac)' },
+      { id: 'bg-rose',     name: 'Пыльная роза',     price: 25, css: 'linear-gradient(135deg,#dcb6c0,#b98f9d)' },
+      { id: 'bg-mocha',    name: 'Мокко',            price: 25, css: 'linear-gradient(135deg,#3b2f28,#8a6a4f)' },
+      { id: 'bg-cranbery', name: 'Клюквенный вечер', price: 25, css: 'linear-gradient(135deg,#5a1f2e,#c05a70)' },
+      { id: 'bg-denim',    name: 'Деним',            price: 25, css: 'linear-gradient(135deg,#2a4d6e,#1a3348)' }
+    ],
+    frames: [
+      { id: 'fr-none',    name: 'Без рамки',            price: 0,   border: 'none',              glow: '' },
+      { id: 'fr-phoenix', name: 'Феникс',               price: 400, border: '3px solid #ff7a1a', glow: '0 0 18px #ff7a1a' },
+      { id: 'fr-sky',     name: 'Небесное сияние',      price: 350, border: '3px solid #4da3ff', glow: '0 0 18px #4da3ff' },
+      { id: 'fr-aura',    name: 'Незримая аура',        price: 300, border: '3px solid #9a96b5', glow: '0 0 14px #9a96b5' },
+      { id: 'fr-crimson', name: 'Королевский багрянец', price: 275, border: '3px solid #c1123f', glow: '0 0 18px #c1123f' },
+      { id: 'fr-toxic',   name: 'Токсичный всплеск',    price: 250, border: '3px solid #7dff2e', glow: '0 0 18px #7dff2e' },
+      { id: 'fr-pearl',   name: 'Жемчужное сияние',     price: 225, border: '3px solid #ffd9f0', glow: '0 0 14px #ffd9f0' },
+      { id: 'fr-violet',  name: 'Фиолет NexiWorld',     price: 150, border: '3px solid #7c3aed', glow: '0 0 16px #7c3aed' },
+      { id: 'fr-lava',    name: 'Поток лавы',           price: 150, border: '3px solid #ff3d00', glow: '0 0 16px #ff3d00' },
+      { id: 'fr-ice',     name: 'Ледяная грань',        price: 180, border: '3px solid #9be7ff', glow: '0 0 16px #9be7ff' },
+      { id: 'fr-gold',    name: 'Золото клана',         price: 500, border: '3px solid #ffd700', glow: '0 0 20px #ffd700' }
+    ],
+    themes: [
+      { id: 'th-mocha',    name: 'Мокко',            price: 35, grad: 'linear-gradient(135deg,#3b2f28,#221a15)', colors: ['#5a4638', '#6b5545', '#efe6d8', '#f5efe3'] },
+      { id: 'th-sage',     name: 'Шалфей',           price: 35, grad: 'linear-gradient(135deg,#cfd8c4,#aebaa0)', colors: ['#8fa07e', '#b9c6a8', '#4c5a3e', '#2f3a26'] },
+      { id: 'th-denim',    name: 'Деним',            price: 40, grad: 'linear-gradient(135deg,#2a4d6e,#1a3348)', colors: ['#8fb6d9', '#a9c8e4', '#3c5a78', '#20364c'] },
+      { id: 'th-rose',     name: 'Пыльная роза',     price: 40, grad: 'linear-gradient(135deg,#dcb6c0,#b98f9d)', colors: ['#e6c7ce', '#f2dfe4', '#7a4d5c', '#4f2e3a'] },
+      { id: 'th-olive',    name: 'Оливковый',        price: 35, grad: 'linear-gradient(135deg,#5c6135,#33361d)', colors: ['#8a8f55', '#a5aa70', '#3f4326', '#262a15'] },
+      { id: 'th-terra',    name: 'Терракота',        price: 35, grad: 'linear-gradient(135deg,#8a4a35,#5c2e21)', colors: ['#c47a5e', '#d99a7c', '#6e3826', '#43200f'] },
+      { id: 'th-lemon',    name: 'Лимонад',          price: 40, grad: 'linear-gradient(135deg,#e8e86a,#c9d64a)', colors: ['#f2f28a', '#dce468', '#3f4a1e', '#2a3113'] },
+      { id: 'th-cranbery', name: 'Клюквенный вечер', price: 40, grad: 'linear-gradient(135deg,#5a1f2e,#2e0f18)', colors: ['#a04058', '#c05a70', '#5a1f2e', '#33101c'] },
+      { id: 'th-nexus',    name: 'Nexus Violet',     price: 60, grad: 'linear-gradient(135deg,#2b1f5e,#7c3aed,#c026d3)', colors: ['#7c3aed', '#a78bfa', '#f0abfc', '#2b1f5e'] },
+      { id: 'th-midnight', name: 'Полночь',          price: 50, grad: 'linear-gradient(135deg,#0f0c29,#302b63)', colors: ['#4b4b8f', '#2b2b6b', '#12123a', '#06061a'] }
+    ],
+    badges: [
+      { id: 'bd-cyber',  name: 'CYBERWAVE',    price: 25, bg: '#7b2ff7', color: '#f3e8ff' },
+      { id: 'bd-tea',    name: 'ЧАЙНЫЙ АФК',   price: 15, bg: '#c98f2e', color: '#fff6df' },
+      { id: 'bd-signal', name: 'NO SIGNAL',    price: 45, bg: '#5b2ee0', color: '#eae4ff' },
+      { id: 'bd-rain',   name: 'ДОЖДЬ ВНУТРИ', price: 12, bg: '#2e6de0', color: '#e2eeff' },
+      { id: 'bd-neon',   name: 'НЕОН',         price: 25, bg: '#00e5c7', color: '#04231f' },
+      { id: 'bd-plaid',  name: 'ПЛЕДОВЫЙ',     price: 20, bg: '#a86b3c', color: '#fff2e2' },
+      { id: 'bd-net',    name: 'NETRUNNER',    price: 30, bg: '#38d24a', color: '#06250b' },
+      { id: 'bd-autumn', name: 'ЛИСТОПАД',     price: 15, bg: '#e8a53f', color: '#3a2404' },
+      { id: 'bd-nx',     name: 'NEXIWORLD',    price: 60, bg: '#7c3aed', color: '#ffffff' },
+      { id: 'bd-fire',   name: 'ОГНЕПЁР',      price: 35, bg: '#ff5722', color: '#fff' },
+      { id: 'bd-frost',  name: 'МОРОЗНЫЙ',     price: 35, bg: '#4fc3f7', color: '#04222f' },
+      { id: 'bd-void',   name: 'ПУСТОТА',      price: 50, bg: '#111111', color: '#9a8fd0' }
+    ],
+    showcase: [
+      { id: 'sc-diamond', name: 'Алмаз',     price: 15, icon: '💎' },
+      { id: 'sc-crown',   name: 'Корона',    price: 20, icon: '👑' },
+      { id: 'sc-sword',   name: 'Меч',       price: 18, icon: '⚔️' },
+      { id: 'sc-shield',  name: 'Щит',       price: 12, icon: '🛡' },
+      { id: 'sc-bow',     name: 'Лук',       price: 14, icon: '🏹' },
+      { id: 'sc-dragon',  name: 'Дракон',    price: 40, icon: '🐉' },
+      { id: 'sc-uni',     name: 'Единорог',  price: 35, icon: '🦄' },
+      { id: 'sc-orb',     name: 'Сфера',     price: 16, icon: '🔮' },
+      { id: 'sc-book',    name: 'Книга',     price: 10, icon: '📖' },
+      { id: 'sc-key',     name: 'Ключ',      price: 12, icon: '🗝' },
+      { id: 'sc-cup',     name: 'Кубок',     price: 30, icon: '🏆' },
+      { id: 'sc-clover',  name: 'Клевер',    price: 8,  icon: '🍀' },
+      { id: 'sc-star',    name: 'Звезда',    price: 22, icon: '⭐' },
+      { id: 'sc-moon',    name: 'Луна',      price: 28, icon: '🌙' }
+    ],
+    heads: [
+      { id: 'hd-crown',  name: 'Корона',    price: 30, icon: '👑' },
+      { id: 'hd-cap',    name: 'Кепка',     price: 15, icon: '🧢' },
+      { id: 'hd-helm',   name: 'Шлем',      price: 20, icon: '⛑' },
+      { id: 'hd-wiz',    name: 'Колпак',    price: 18, icon: '🎩' },
+      { id: 'hd-grad',   name: 'Выпускной', price: 22, icon: '🎓' },
+      { id: 'hd-santa',  name: 'Дед Мороз', price: 25, icon: '🎅' },
+      { id: 'hd-pirate', name: 'Пират',     price: 28, icon: '🏴' },
+      { id: 'hd-alien',  name: 'Пришелец',  price: 40, icon: '👽' }
+    ]
+  };
+
+  var CATS = [
+    { id: 'bg',       icon: '🖼', label: 'Фоны профиля' },
+    { id: 'frames',   icon: '✨', label: 'Рамки аватара' },
+    { id: 'themes',   icon: '🎨', label: 'Темы профиля' },
+    { id: 'badges',   icon: '🏅', label: 'Бейджи' },
+    { id: 'showcase', icon: '💎', label: 'Витрины' },
+    { id: 'heads',    icon: '🎩', label: 'Оформление шапки' }
+  ];
+  var CAT_SUB = {
+    bg: 'Фон применяется к баннеру профиля.',
+    frames: 'Рамка вокруг аватара — её видят все.',
+    themes: 'Цветовая палитра баннера профиля.',
+    badges: 'Плашка возле твоего ника.',
+    showcase: 'Купленные предметы появляются в витрине.',
+    heads: 'Элемент поверх баннера профиля.'
+  };
+  var KIND = { bg: 'Фон профиля', frames: 'Рамка аватара', themes: 'Тема профиля', badges: 'Бейдж', showcase: 'Витрина', heads: 'Шапка' };
+
+  function itemOf(cat, id) {
+    var arr = DATA[cat] || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+
+  /* ---------- РАЗМЕТКА МАГАЗИНА ---------- */
+  function ensureSection() {
+    var sec = document.getElementById('customization');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.id = 'customization';
+      sec.className = 'page';
+      var main = document.querySelector('main');
+      if (main) main.appendChild(sec); else document.body.appendChild(sec);
+    }
+    return sec;
+  }
+
+  function cardHTML(it, cat) {
+    var prev = '';
+    if (cat === 'frames') {
+      prev = '<img class="nxs-avimg" style="border:' + it.border + ';box-shadow:' + (it.glow || 'none') + '" src="https://minotar.net/helm/Steve/96.png" alt="">';
+    } else if (cat === 'themes') {
+      prev = '<div style="width:100%;height:100%;background:' + it.grad + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">' +
+        '<div class="nxs-mock"><span class="av"></span><span class="nm">' + esc(readNick() || 'Steve') + '</span></div>' +
+        '<div class="nxs-dots">' + it.colors.map(function (c) { return '<span class="nxs-dot" style="background:' + c + '"></span>'; }).join('') + '</div></div>';
+    } else if (cat === 'badges') {
+      prev = '<span class="nxs-bpill" style="background:' + it.bg + ';color:' + it.color + ';box-shadow:0 0 16px ' + it.bg + '88">' + esc(it.name) + '</span>';
+    } else if (cat === 'showcase' || cat === 'heads') {
+      prev = '<span class="nxs-emoji">' + it.icon + '</span>';
+    } else {
+      prev = '<div style="width:100%;height:100%;background:' + it.css + '"></div>';
+    }
+    var foot = isOwned(it.id)
+      ? '<span class="nxs-owned">У вас есть</span>'
+      : '<span class="nxs-price"><span class="nxs-coin-badge">KL</span>' + it.price + '</span>';
+    return '<div class="nxs-card" data-cat="' + cat + '" data-id="' + it.id + '">' +
+      '<div class="nxs-prev">' + prev + '</div>' +
+      '<div class="nxs-body"><span class="nxs-k">' + KIND[cat] + '</span>' +
+      '<span class="nxs-name">' + esc(it.name) + '</span>' +
+      '<div class="nxs-foot">' + foot + '<span class="nxs-arr">→</span></div></div></div>';
+  }
+
+  function filtered(cat) {
+    var arr = (DATA[cat] || []).slice();
+    var q = st.q.toLowerCase();
+    if (q) arr = arr.filter(function (x) { return x.name.toLowerCase().indexOf(q) >= 0; });
+    if (st.onlyNew) arr = arr.filter(function (x) { return !isOwned(x.id); });
+    if (st.sort === 'cheap') arr.sort(function (a, b) { return a.price - b.price; });
+    if (st.sort === 'exp') arr.sort(function (a, b) { return b.price - a.price; });
+    return arr;
+  }
+
+  function render() {
+    var sec = ensureSection();
+    var cat = st.cat;
+    var html = '<div class="nxs-wrap">';
+    html += '<div class="nxs-head"><div><h1 class="nxs-title">Магазин</h1>' +
+      '<p class="nxs-sub">Твой персонаж. Твой профиль. Твой стиль.</p></div>' +
+      '<div style="display:flex;gap:10px;align-items:center">' +
+      '<span class="nxs-coin-pill"><span class="nxs-coin-badge">KL</span><span id="nxs-coins">' + coins + '</span></span>' +
+      '<button class="nxs-top-btn" id="nxs-topup">Пополнить</button></div></div>';
+
+    html += '<div class="nxs-cats">';
+    CATS.forEach(function (c) {
+      html += '<button class="nxs-cat' + (st.cat === c.id ? ' active' : '') + '" data-cat="' + c.id + '">' +
+        '<span class="ic">' + c.icon + '</span><span class="lb">' + c.label + '</span><span class="cnt">' + DATA[c.id].length + '</span></button>';
+    });
+    html += '</div>';
+
+    var label = '';
+    CATS.forEach(function (c) { if (c.id === cat) label = c.label; });
+    html += '<div class="nxs-tools">' +
+      '<div style="flex:1;min-width:220px"><div style="font-size:12px;color:#8f8aa8;margin-bottom:4px">Поиск по названию</div>' +
+      '<input class="nxs-search" id="nxs-q" placeholder="Название товара" value="' + esc(st.q) + '"></div>' +
+      '<div><div style="font-size:12px;color:#8f8aa8;margin-bottom:4px">Сортировка</div>' +
+      '<select class="nxs-sort" id="nxs-sort">' +
+      '<option value="rec"' + (st.sort === 'rec' ? ' selected' : '') + '>Рекомендуемые</option>' +
+      '<option value="cheap"' + (st.sort === 'cheap' ? ' selected' : '') + '>Сначала дешевле</option>' +
+      '<option value="exp"' + (st.sort === 'exp' ? ' selected' : '') + '>Сначала дороже</option>' +
+      '</select></div></div>';
+    html += '<div class="nxs-count"><label style="display:flex;gap:6px;align-items:center;cursor:pointer">' +
+      '<input type="checkbox" id="nxs-new"' + (st.onlyNew ? ' checked' : '') + '> Не куплено</label></div>';
+    html += '<h2 class="nxs-h2">' + label + '</h2><p class="nxs-h2sub">' + CAT_SUB[cat] + '</p>';
+    html += '<div class="nxs-grid">';
+    filtered(cat).forEach(function (it) { html += cardHTML(it, cat); });
+    html += '</div></div>';
+    sec.innerHTML = html;
+    bind();
+    updCoins();
+  }
+
+  /* ---------- ПРИМЕНЕНИЕ ПОКУПОК ---------- */
+  function applyFrame(it) {
+    var av = document.getElementById('kl-avatar');
+    if (!av) return;
+    av.style.border = it.border;
+    av.style.boxShadow = it.glow || '';
+    if (!it.glow) av.style.background = '#2a2550';
+    S('nxs2_frame', it.id);
+  }
+  function applyBgOrTheme(it, kind) {
+    var el = document.getElementById('profile-bg');
+    if (el) el.style.background = it.css || it.grad;
+    S(kind === 'themes' ? 'nxs2_theme' : 'nxs2_bg', it.id);
+  }
+  function applyBadge(it) {
+    var idRow = document.getElementById('kl-id');
+    if (!idRow) return;
+    var old = document.getElementById('nxs-badge-el');
+    if (old) old.remove();
+    if (!it) return;
+    var e = document.createElement('span');
+    e.id = 'nxs-badge-el';
+    e.style.cssText = 'display:inline-flex;align-items:center;background:' + it.bg + ';color:' + it.color +
+      ';border-radius:20px;padding:2px 12px;font-size:12px;font-weight:800;margin-right:8px;vertical-align:middle;box-shadow:0 0 12px ' + it.bg + '88';
+    e.textContent = it.name;
+    idRow.parentNode.insertBefore(e, idRow);
+    S('nxs2_badge', it.id);
+  }
+  function applyHead(it) {
+    var hero = document.querySelector('.kl-hero');
+    if (!hero) return;
+    var old = document.getElementById('nxs-head-el');
+    if (old) old.remove();
+    if (!it) return;
+    hero.style.position = 'relative';
+    var e = document.createElement('div');
+    e.id = 'nxs-head-el';
+    e.textContent = it.icon;
+    e.style.cssText = 'position:absolute;top:-8px;right:24px;font-size:36px;transform:rotate(-12deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));z-index:2;';
+    hero.appendChild(e);
+    S('nxs2_head', it.id);
+  }
+  function renderShowcase() {
+    var host = document.querySelector('.kl-profile');
+    if (!host) return;
+    var old = document.getElementById('nxs-showcase-row');
+    if (old) old.remove();
+    var items = owned.filter(function (id) { return id.indexOf('sc-') === 0; })
+      .map(function (id) { return itemOf('showcase', id); })
+      .filter(function (x) { return x; }).slice(0, 8);
+    if (!items.length) return;
+    var w = document.createElement('div');
+    w.id = 'nxs-showcase-row';
+    w.className = 'nx-rename';
+    w.style.marginTop = '20px';
+    w.innerHTML = '<div class="nx-title">— ВИТРИНА —</div>' +
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
+      items.map(function (x) {
+        return '<div title="' + esc(x.name) + '" style="width:56px;height:56px;border-radius:10px;background:#221f30;border:1px solid #34304a;display:flex;align-items:center;justify-content:center;font-size:28px">' + x.icon + '</div>';
+      }).join('') + '</div>';
+    var hero = host.querySelector('.kl-hero');
+    if (hero && hero.nextSibling) host.insertBefore(w, hero.nextSibling); else host.appendChild(w);
+  }
+
+  function equip(cat, it) {
+    if (cat === 'frames') applyFrame(it);
+    else if (cat === 'bg') applyBgOrTheme(it, 'bg');
+    else if (cat === 'themes') applyBgOrTheme(it, 'themes');
+    else if (cat === 'badges') applyBadge(it);
+    else if (cat === 'heads') applyHead(it);
+    else if (cat === 'showcase') renderShowcase();
+    render();
+  }
+
+  function handleCard(cat, id) {
+    var it = itemOf(cat, id);
+    if (!it) return;
+    if (isOwned(id)) { equip(cat, it); return; }
+    if (coins < it.price) { alert('Не хватает KL: нужно ' + it.price + ', у тебя ' + coins + '. Нажми «Пополнить».'); return; }
+    if (!confirm('Купить «' + it.name + '» за ' + it.price + ' KL?')) return;
+    coins -= it.price;
+    S('nxs_coins', String(coins));
+    addOwned(id);
+    equip(cat, it);
+  }
+
+  /* ---------- ПАНЕЛЬ СМЕНЫ ИМЕНИ ---------- */
+  function buildRenamePanel() {
+    var prof = document.querySelector('#profile .kl-profile');
+    if (!prof) return;
+    if (prof.querySelector('#nx-rename-panel')) return;
+    var p = document.createElement('div');
+    p.className = 'nx-rename';
+    p.id = 'nx-rename-panel';
+    p.innerHTML = '<div class="nx-title">— АККАУНТ —</div>' +
+      '<div class="nx-row"><span class="nx-name" id="nx-name-now">' + esc(readNick() || 'Гость') + '</span>' +
+      '<input id="nx-new-nick" class="nx-input" placeholder="Новое имя (3–16, A-Z, 0-9, _)" maxlength="16">' +
+      '<button class="nx-btn" id="nx-rename-btn">Сменить имя (' + RENAME_COST + ' KL)</button></div>' +
+      '<div class="nx-note">Имя появится на профиле и в меню аккаунта — жирным шрифтом.</div>' +
+      '<div class="nx-note">Баланс: <b id="nx-coins2">' + coins + ' KL</b></div>';
+    var hero = prof.querySelector('.kl-hero');
+    if (hero && hero.nextSibling) prof.insertBefore(p, hero.nextSibling); else prof.appendChild(p);
+    document.getElementById('nx-rename-btn').onclick = doRename;
+  }
+  function doRename() {
+    var inp = document.getElementById('nx-new-nick');
+    var v = (inp.value || '').trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(v)) { alert('Имя: 3–16 символов, латиница, цифры и _'); return; }
+    if (RENAME_COST > 0 && coins < RENAME_COST) { alert('Не хватает KL: нужно ' + RENAME_COST + ', у тебя ' + coins + '. Пополни баланс в магазине.'); return; }
+    if (RENAME_COST > 0 && !confirm('Сменить имя на «' + v + '» за ' + RENAME_COST + ' KL?')) return;
+    coins -= RENAME_COST;
+    S('nxs_coins', String(coins));
+    S('nx_nick', v);
+    applyNick();
+    buildRenamePanel();
+    updCoins();
+    render();
+    alert('Готово! Ты теперь ' + v);
+  }
+
+  /* ---------- СОБЫТИЯ МАГАЗИНА ---------- */
+  function bind() {
+    var sec = ensureSection();
+    sec.querySelectorAll('.nxs-cat').forEach(function (b) {
+      b.onclick = function () { st.cat = b.getAttribute('data-cat'); render(); };
+    });
+    var q = document.getElementById('nxs-q');
+    if (q) q.oninput = function () { st.q = q.value; render(); var nq = document.getElementById('nxs-q'); if (nq) nq.focus(); };
+    var so = document.getElementById('nxs-sort');
+    if (so) so.onchange = function () { st.sort = so.value; render(); };
+    var nw = document.getElementById('nxs-new');
+    if (nw) nw.onchange = function () { st.onlyNew = nw.checked; render(); };
+    var top = document.getElementById('nxs-topup');
+    if (top) top.onclick = function () {
+      coins += 500;
+      S('nxs_coins', String(coins));
+      updCoins();
+      buildRenamePanel();
+      alert('+500 KL зачислено (демо-режим)');
+    };
+    sec.querySelectorAll('.nxs-card').forEach(function (c) {
+      c.onclick = function () { handleCard(c.getAttribute('data-cat'), c.getAttribute('data-id')); };
+    });
+  }
+
+  /* ---------- ВОССТАНОВЛЕНИЕ ПРИ ЗАГРУЗКЕ ---------- */
+  function restore() {
+    var fid = L('nxs2_frame', 'fr-none');
+    var f = itemOf('frames', fid);
+    if (f) applyFrame(f);
+    var bid = L('nxs2_badge', '');
+    if (bid && isOwned(bid)) { var b = itemOf('badges', bid); if (b) applyBadge(b); }
+    var hid = L('nxs2_head', '');
+    if (hid && isOwned(hid)) { var h = itemOf('heads', hid); if (h) applyHead(h); }
+    var tid = L('nxs2_theme', '');
+    if (tid && isOwned(tid)) { var t = itemOf('themes', tid); if (t) applyBgOrTheme(t, 'themes'); }
+    var bgid = L('nxs2_bg', '');
+    if (bgid && !tid && isOwned(bgid)) { var g = itemOf('bg', bgid); if (g) applyBgOrTheme(g, 'bg'); }
+    renderShowcase();
+  }
+
+  /* ---------- СТАРТ ---------- */
+  function boot() {
+    document.querySelectorAll('.bg-panel').forEach(function (p) { p.remove(); });
+    applyNick();
+    buildRenamePanel();
+    restore();
+    render();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
