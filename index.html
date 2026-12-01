@@ -3,537 +3,1426 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NexiWorld</title>
+<title>NexiWorld v2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%237c3aed'/%3E%3Ctext x='50' y='63' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ENX%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
-<div class="container header-inner">
-<a class="logo" href="#home" data-page="home"><span class="logo-dot">NX</span><span class="logo-text"><b>NEXI</b>WORLD</span></a>
-<nav class="main-nav">
-<a href="#shop" data-page="shop">Магазин</a>
-<a href="#server" data-page="server">NexiWorld</a>
-<a href="#play" data-page="play">Начать играть</a>
-<a href="#rules" data-page="rules">Правила</a>
-<a href="#punish" data-page="punish">Наказания</a>
-<a href="#faq" data-page="faq">FAQ</a>
-</nav>
-<div class="header-actions">
-<a class="btn btn-outline" href="#shop" data-page="shop">🛒 Магазин</a>
-<div class="account-wrap">
-<button class="btn btn-primary" id="account-btn">👤 Войти</button>
-<div class="account-menu" id="account-menu">
-<div class="acc-head">
-<span class="acc-avatar" id="acc-avatar">NX</span>
-<div><b id="acc-name">Гость</b><div class="muted" style="font-size:.8em" id="acc-status">не выполнен вход</div></div>
-</div>
-<a href="#" onclick="return showPage('priv')">👑 Мои привилегии</a>
-<a href="#" onclick="return showPage('purchased')">📦 Куплено</a>
-<a href="#" onclick="return showPage('profile')">👤 Профиль</a>
-<a href="#" onclick="return showPage('customization')">🎨 Оформление профиля</a>
-<a href="#" onclick="return showPage('contacts')">📞 Контакты и Telegram</a>
-<a href="#" onclick="openHelp(); return false;">💬 Помощь (чат)</a>
-<a href="#" class="acc-exit" onclick="return doLogout()">🚪 Выйти</a>
-</div>
-</div>
-<button class="btn btn-outline" id="help-btn" title="Помощь">💬</button>
-</div>
-</div>
+  <div class="container header-inner">
+    <a class="logo" href="#home" data-page="home"><span class="logo-dot">NX</span><span class="logo-text"><b>NEXI</b>WORLD</span></a>
+    <nav class="main-nav">
+      <a href="#shop"   data-page="shop">Магазин</a>
+      <a href="#server" data-page="server">NexiWorld</a>
+      <a href="#play"   data-page="play">Начать играть</a>
+      <a href="#rules"  data-page="rules">Правила</a>
+      <a href="#punish" data-page="punish">Наказания</a>
+      <a href="#faq"    data-page="faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-outline" href="#shop" data-page="shop">🛒 Магазин</a>
+      <div class="account-wrap">
+        <button class="btn btn-primary" id="account-btn">👤 Войти</button>
+        <div class="account-menu" id="account-menu">
+          <div class="acc-head">
+            <span class="acc-avatar" id="acc-avatar">NX</span>
+            <div><b id="acc-name">Гость</b><div class="muted" style="font-size:.8em" id="acc-status">не выполнен вход</div></div>
+          </div>
+          <a href="#" onclick="return showPage('priv')">👑 Мои привилегии</a>
+          <a href="#" onclick="return showPage('purchased')">📦 Куплено</a>
+          <a href="#" onclick="return showPage('contacts')">📞 Контакты и Telegram</a>
+          <a href="#" onclick="openHelp(); return false;">💬 Помощь (чат)</a>
+          <a href="#" class="acc-exit" onclick="return doLogout()">🚪 Выйти</a>
+        </div>
+      </div>
+      <button class="btn btn-outline" id="help-btn" title="Помощь">💬</button>
+    </div>
+  </div>
 </header>
 
 <main>
-<section id="home" class="page">
-<div class="hero">
-<div class="hero-bg"></div>
-<div class="container">
-<div class="hero-tag">● Версия от 1.16</div>
-<h1>Добро пожаловать<br>в <span class="grad">NexiWorld</span></h1>
-<p class="hero-sub">Выживание, ивенты и магазин привилегий. Заходи через KLauncher — быстрый старт и активное сообщество.</p>
-<div class="hero-actions">
-<a class="btn btn-primary btn-lg" href="#play" data-page="play">▶ Начать играть</a>
-<a class="btn btn-outline btn-lg" href="#shop" data-page="shop">👑 Привилегии →</a>
-</div>
-<div class="stats-row">
-<div class="stat-card"><div class="stat-label">ИГРАЮТ СЕЙЧАС</div><div class="stat-value" id="online-num">— / 10</div></div>
-<div class="stat-card"><div class="stat-label">IP СЕРВЕРА</div><div class="stat-value stat-code" onclick="copyIP()" style="cursor:pointer">nexiworld.mc.klauncher.gg ⧉</div></div>
-</div>
-</div>
-</div>
-</section>
+  <section id="home" class="page">
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="container">
+        <div class="hero-tag">● Версия от 1.16</div>
+        <h1>Добро пожаловать<br>в <span class="grad">NexiWorld</span></h1>
+        <p class="hero-sub">Выживание, ивенты и магазин привилегий. Заходи через KLauncher — быстрый старт и активное сообщество.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#play" data-page="play">▶ Начать играть</a>
+          <a class="btn btn-outline btn-lg" href="#shop" data-page="shop">👑 Привилегии →</a>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">ИГРАЮТ СЕЙЧАС</div><div class="stat-value" id="online-num">— / 10</div></div>
+          <div class="stat-card"><div class="stat-label">IP СЕРВЕРА</div><div class="stat-value stat-code" onclick="copyIP()" style="cursor:pointer">nexiworld.mc.klauncher.gg ⧉</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section id="shop" class="page">
-<div class="container">
-<div class="sec-head">
-<div class="kicker">— МАГАЗИН</div>
-<h2>Привилегии и <span class="grad">NexiPremium</span></h2>
-<p class="sec-sub">Доступные цены. Покупки сразу появляются на аккаунте.</p>
-</div>
-<div class="char-block">
-<div class="char-stage" id="char-stage"><div class="char-hint muted">↻ покрути меня мышкой</div></div>
-</div>
+  <section id="shop" class="page">
+    <div class="container">
+      <div class="sec-head">
+        <div class="kicker">— МАГАЗИН</div>
+        <h2>Привилегии и <span class="grad">NexiPremium</span></h2>
+        <p class="sec-sub">Доступные цены. Покупки сразу появляются на аккаунте.</p>
+      </div>
+      <div class="char-block">
+        <div class="char-stage" id="char-stage"><div class="char-hint muted">↻ покрути меня мышкой</div></div>
+      </div>
 
-<div class="nw-panel">
-<div class="nw-title">— КАСТОМИЗАЦИЯ ПЕРСОНАЖА —</div>
-<div class="nw-grid">
-<button class="nw-btn nw-light" id="btn-halo">😇 Нимб / Рога</button>
-<button class="nw-btn nw-blue" id="btn-wings">🪽 Крылья</button>
-<button class="nw-btn nw-brown" id="btn-back">🎒 Спина</button>
-</div>
-<div class="nw-grid-3">
-<button class="nw-btn nw-red" id="btn-heart">❤️ +2 HP</button>
-<button class="nw-btn nw-violet" id="btn-grad">🌈 Градиент чата</button>
-<button class="nw-btn nw-dark" id="btn-reset">🔄 Сбросить всё</button>
-</div>
-<div class="nw-color-row">
-<span>Цвет крыльев: <b id="wing-color-display">#87CEEB</b></span>
-<input type="color" id="wing-color-picker" value="#87CEEB">
-</div>
-<div class="nw-color-row">
-<span>Цвет нимба/рогов: <b id="head-color-display">#FFD76E</b></span>
-<input type="color" id="head-color-picker" value="#FFD76E">
-</div>
-<div class="nw-color-row">
-<span>Цвет сумки: <b id="back-color-display">#8B5A2B</b></span>
-<input type="color" id="back-color-picker" value="#8B5A2B">
-</div>
-<div id="hp-counter" class="nw-hp"></div>
-<div id="addon-status" class="nw-status"></div>
+      <div class="nw-panel">
+        <div class="nw-title">— КАСТОМИЗАЦИЯ ПЕРСОНАЖА —</div>
+        <div class="nw-grid">
+          <button class="nw-btn nw-light" id="btn-halo">😇 Нимб / Рога</button>
+          <button class="nw-btn nw-blue" id="btn-wings">🪽 Крылья</button>
+          <button class="nw-btn nw-brown" id="btn-back">🎒 Спина</button>
+        </div>
+        <div class="nw-grid-3">
+          <button class="nw-btn nw-red" id="btn-heart">❤️ +2 HP</button>
+          <button class="nw-btn nw-violet" id="btn-grad">🌈 Градиент чата</button>
+          <button class="nw-btn nw-dark" id="btn-reset">🔄 Сбросить всё</button>
+        </div>
+        <div class="nw-color-row">
+          <span>Цвет крыльев: <b id="wing-color-display">#87CEEB</b></span>
+          <input type="color" id="wing-color-picker" value="#87CEEB">
+        </div>
+        <div class="nw-color-row">
+          <span>Цвет нимба/рогов: <b id="head-color-display">#FFD76E</b></span>
+          <input type="color" id="head-color-picker" value="#FFD76E">
+        </div>
+        <div class="nw-color-row">
+          <span>Цвет сумки: <b id="back-color-display">#8B5A2B</b></span>
+          <input type="color" id="back-color-picker" value="#8B5A2B">
+        </div>
+        <div id="hp-counter" class="nw-hp"></div>
+        <div id="addon-status" class="nw-status"></div>
 
-<div id="grad-panel" class="nw-grad-panel">
-<div class="gp-grid">
-<div class="gp-col">
-<div class="nw-label">Пресет цветов</div>
-<select id="grad-preset" class="nw-input">
-<option value="закат">Закат</option>
-<option value="океан">Океан</option>
-<option value="неон">Неон</option>
-<option value="огонь">Огонь</option>
-<option value="лёд">Лёд</option>
-<option value="радуга">Радуга</option>
-<option value="фиолет">Фиолет NexiWorld</option>
-</select>
-<div class="nw-label">Количество цветов</div>
-<div class="gp-count">
-<button id="grad-minus" type="button">−</button>
-<input id="grad-count" value="2" readonly>
-<button id="grad-plus" type="button">+</button>
-</div>
-<div class="nw-label">Цвета градиента</div>
-<div id="grad-colors-list"></div>
-</div>
-<div class="gp-col">
-<div class="nw-label">Текст сообщения</div>
-<input type="text" id="grad-text" class="nw-input" value="NexiWorld" maxlength="40">
-<div class="nw-label">Форматирование</div>
-<div class="gp-fmt">
-<label><input type="checkbox" id="fmt-b"> Жирный</label>
-<label><input type="checkbox" id="fmt-i"> Курсив</label>
-<label><input type="checkbox" id="fmt-u"> Подчёрк.</label>
-<label><input type="checkbox" id="fmt-s"> Зачёрк.</label>
-</div>
-<div class="nw-label">Префикс (для команды)</div>
-<input type="text" id="grad-prefix" class="nw-input" placeholder="Пример: /nick " value="">
-<button class="nw-btn nw-violet nw-wide" id="grad-gen">Сгенерировать и скопировать</button>
-<div class="nw-label">Превью — как в игре</div>
-<div id="grad-preview" class="nw-grad-preview">Нажми «Сгенерировать»</div>
-<div class="nw-label">Код</div>
-<div class="nw-grad-result" id="grad-output">—</div>
-</div>
-</div>
-</div>
-</div>
+        <div id="grad-panel" class="nw-grad-panel">
+          <div class="gp-grid">
+            <div class="gp-col">
+              <div class="nw-label">Пресет цветов</div>
+              <select id="grad-preset" class="nw-input">
+                <option value="закат">Закат</option>
+                <option value="океан">Океан</option>
+                <option value="неон">Неон</option>
+                <option value="огонь">Огонь</option>
+                <option value="лёд">Лёд</option>
+                <option value="радуга">Радуга</option>
+                <option value="фиолет">Фиолет NexiWorld</option>
+              </select>
+              <div class="nw-label">Количество цветов</div>
+              <div class="gp-count">
+                <button id="grad-minus" type="button">−</button>
+                <input id="grad-count" value="2" readonly>
+                <button id="grad-plus" type="button">+</button>
+              </div>
+              <div class="nw-label">Цвета градиента</div>
+              <div id="grad-colors-list"></div>
+            </div>
+            <div class="gp-col">
+              <div class="nw-label">Текст сообщения</div>
+              <input type="text" id="grad-text" class="nw-input" value="NexiWorld" maxlength="40">
+              <div class="nw-label">Форматирование</div>
+              <div class="gp-fmt">
+                <label><input type="checkbox" id="fmt-b"> Жирный</label>
+                <label><input type="checkbox" id="fmt-i"> Курсив</label>
+                <label><input type="checkbox" id="fmt-u"> Подчёрк.</label>
+                <label><input type="checkbox" id="fmt-s"> Зачёрк.</label>
+              </div>
+              <div class="nw-label">Префикс (для команды)</div>
+              <input type="text" id="grad-prefix" class="nw-input" placeholder="Пример: /nick " value="">
+              <button class="nw-btn nw-violet nw-wide" id="grad-gen">Сгенерировать и скопировать</button>
+              <div class="nw-label">Превью — как в игре</div>
+              <div id="grad-preview" class="nw-grad-preview">Нажми «Сгенерировать»</div>
+              <div class="nw-label">Код</div>
+              <div class="nw-grad-result" id="grad-output">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-<div class="online-card" style="max-width:420px;margin:0 auto 40px">
-<div class="online-head">
-<span class="online-ico">▦</span>
-<div><div class="online-label">ОНЛАЙН NEXIWORLD <span class="badge" id="badge">● …</span></div><h3>Онлайн сервера</h3></div>
-</div>
-<div id="players-list"></div>
-<div class="ip-row" onclick="copyIP()">
-<span class="ip-copy">⧉</span>
-<div><div class="ip-label">IP СЕРВЕРА</div><code>nexiworld.mc.klauncher.gg</code></div>
-</div>
-</div>
-<div id="cards-grid" class="cards-grid"></div>
-</div>
-</section>
+      <div class="online-card" style="max-width:420px;margin:0 auto 40px">
+        <div class="online-head">
+          <span class="online-ico">▦</span>
+          <div><div class="online-label">ОНЛАЙН NEXIWORLD <span class="badge" id="badge">● …</span></div><h3>Онлайн сервера</h3></div>
+        </div>
+        <div id="players-list"></div>
+        <div class="ip-row" onclick="copyIP()">
+          <span class="ip-copy">⧉</span>
+          <div><div class="ip-label">IP СЕРВЕРА</div><code>nexiworld.mc.klauncher.gg</code></div>
+        </div>
+      </div>
+      <div id="cards-grid" class="cards-grid"></div>
+    </div>
+  </section>
 
-<section id="server" class="page">
-<div class="container">
-<div class="sec-head">
-<div class="kicker">— О СЕРВЕРЕ</div>
-<h2>Nexi<span class="grad">World</span></h2>
-<p class="sec-sub">Выживание без гриферов, ивенты каждую неделю, честная экономика.</p>
-</div>
-<div class="info-grid">
-<div class="catalog-panel"><div class="catalog-label">РЕЖИМ</div><h3>Выживание</h3><p class="muted">Классика с приватами, экономикой и магазинами игроков.</p></div>
-<div class="catalog-panel"><div class="catalog-label">ВЕРСИЯ</div><h3>1.16 — последняя</h3><p class="muted">Заходи с любой актуальной версии через KLauncher.</p></div>
-<div class="catalog-panel"><div class="catalog-label">СЛОТЫ</div><h3>10 игроков</h3><p class="muted">Онлайн сейчас: <b id="server-online">—</b></p></div>
-</div>
-</div>
-</section>
+  <section id="server" class="page">
+    <div class="container">
+      <div class="sec-head">
+        <div class="kicker">— О СЕРВЕРЕ</div>
+        <h2>Nexi<span class="grad">World</span></h2>
+        <p class="sec-sub">Выживание без гриферов, ивенты каждую неделю, честная экономика.</p>
+      </div>
+      <div class="info-grid">
+        <div class="catalog-panel"><div class="catalog-label">РЕЖИМ</div><h3>Выживание</h3><p class="muted">Классика с приватами, экономикой и магазинами игроков.</p></div>
+        <div class="catalog-panel"><div class="catalog-label">ВЕРСИЯ</div><h3>1.16 — последняя</h3><p class="muted">Заходи с любой актуальной версии через KLauncher.</p></div>
+        <div class="catalog-panel"><div class="catalog-label">СЛОТЫ</div><h3>10 игроков</h3><p class="muted">Онлайн сейчас: <b id="server-online">—</b></p></div>
+      </div>
+    </div>
+  </section>
 
-<section id="play" class="page">
-<div class="container">
-<div class="sec-head">
-<div class="kicker">— НАЧАТЬ ИГРАТЬ</div>
-<h2>Вход в <span class="grad">NexiWorld</span> через KLauncher</h2>
-<p class="sec-sub">Установи KLauncher, добавь IP и играй.</p>
-</div>
-<div class="ip-center" onclick="copyIP()">
-<div class="ip-label">IP СЕРВЕРА</div>
-<div class="ip-big">nexiworld.mc.klauncher.gg <span class="ip-copy">⧉</span></div>
-</div>
-<div class="launcher-card">
-<div class="kl-logo">KL:</div>
-<div class="kicker red">РЕКОМЕНДУЕМЫЙ ЛАУНЧЕР</div>
-<h3>KLauncher + KLVoice</h3>
-<p class="muted">Этот вариант даёт корректный вход в проект и сохраняет полный клиентский опыт NexiWorld.</p>
-<a class="btn btn-red" href="https://klauncher.gg" target="_blank" rel="noopener">Открыть klauncher.gg ↗</a>
-</div>
-</div>
-</section>
+  <section id="play" class="page">
+    <div class="container">
+      <div class="sec-head">
+        <div class="kicker">— НАЧАТЬ ИГРАТЬ</div>
+        <h2>Вход в <span class="grad">NexiWorld</span> через KLauncher</h2>
+        <p class="sec-sub">Установи KLauncher, добавь IP и играй.</p>
+      </div>
+      <div class="ip-center" onclick="copyIP()">
+        <div class="ip-label">IP СЕРВЕРА</div>
+        <div class="ip-big">nexiworld.mc.klauncher.gg <span class="ip-copy">⧉</span></div>
+      </div>
+      <div class="launcher-card">
+        <div class="kl-logo">KL:</div>
+        <div class="kicker red">РЕКОМЕНДУЕМЫЙ ЛАУНЧЕР</div>
+        <h3>KLauncher + KLVoice</h3>
+        <p class="muted">Этот вариант даёт корректный вход в проект и сохраняет полный клиентский опыт NexiWorld.</p>
+        <a class="btn btn-red" href="https://klauncher.gg" target="_blank" rel="noopener">Открыть klauncher.gg ↗</a>
+      </div>
+    </div>
+  </section>
 
-<section id="rules" class="page">
-<div class="container rules-page" style="max-width:860px">
-<div class="sec-head"><div class="kicker">— ПРАВИЛА</div><h2>Правила <span class="grad">сервера</span></h2></div>
+  <section id="rules" class="page">
+    <div class="container rules-page" style="max-width:860px">
+      <div class="sec-head"><div class="kicker">— ПРАВИЛА</div><h2>Правила <span class="grad">сервера</span></h2></div>
 
-<div class="rules-card">
-<div class="rules-title">💬 Чат</div>
-<div class="rules-body">
-<p><b class="rn">1.1</b> Запрещается флуд, капс и неинформативная лексика в публичных чатах.<br><span class="pun">Наказание: мут от 20 минут до 2 часов.</span></p>
-<p><b class="rn">1.2</b> Запрещаются оскорбления игроков и персонала, дискриминация и переходы на личности.<br><span class="pun">Наказание: мут от 30 минут до перманентного; за оскорбления персонала — бан от 3 часов до перманентного.</span></p>
-<p><b class="rn">1.3</b> Запрещается обман игроков, выдача себя за персонал сервера и реклама сторонних проектов.<br><span class="pun">Наказание: мут от 30 минут до 12 часов; за рекламу — бан до перманентного.</span></p>
-<p><b class="rn">1.4</b> Запрещается обсуждение политики, пропаганда и обсуждение читов в чатах.<br><span class="pun">Наказание: мут от 1 часа до 3 дней.</span></p>
-</div>
-</div>
+      <div class="rules-card">
+        <div class="rules-title">💬 Чат</div>
+        <div class="rules-body">
+          <p><b class="rn">1.1</b> Запрещается флуд, капс и неинформативная лексика в публичных чатах.<br><span class="pun">Наказание: мут от 20 минут до 2 часов.</span></p>
+          <p><b class="rn">1.2</b> Запрещаются оскорбления игроков и персонала, дискриминация и переходы на личности.<br><span class="pun">Наказание: мут от 30 минут до перманентного; за оскорбления персонала — бан от 3 часов до перманентного.</span></p>
+          <p><b class="rn">1.3</b> Запрещается обман игроков, выдача себя за персонал сервера и реклама сторонних проектов.<br><span class="pun">Наказание: мут от 30 минут до 12 часов; за рекламу — бан до перманентного.</span></p>
+          <p><b class="rn">1.4</b> Запрещается обсуждение политики, пропаганда и обсуждение читов в чатах.<br><span class="pun">Наказание: мут от 1 часа до 3 дней.</span></p>
+        </div>
+      </div>
 
-<div class="rules-card">
-<div class="rules-title">🎮 Игровой процесс</div>
-<div class="rules-body">
-<p><b class="rn">2.1</b> Запрещаются читы, скрипты, моды и любое ПО, дающее преимущество над другими игроками.<br><span class="pun">Наказание: бан от 30 дней до перманентного.</span></p>
-<p><b class="rn">2.2</b> Запрещается использование багов, дюпов и уязвимостей, а также их сокрытие от администрации.<br><span class="pun">Наказание: по усмотрению персонала, с изъятием добытых ресурсов.</span></p>
-<p><b class="rn">2.3</b> Запрещаются гриферство, кража и вандализм чужого имущества.<br><span class="pun">Наказание: от предупреждения до бана от 7 дней до перманентного.</span></p>
-<p><b class="rn">2.4</b> Запрещается убийство игроков без причины и без их согласия.<br><span class="pun">Наказание: штраф или бан от 7 до 30 дней.</span></p>
-<p><b class="rn">2.5</b> Запрещается взлом аккаунтов игроков, взлом сервера и DDoS-атаки.<br><span class="pun">Наказание: перманентный бан.</span></p>
-<p><b class="rn">2.6</b> Запрещаются действия, целенаправленно мешающие игре других игроков.<br><span class="pun">Наказание: предупреждение, бан до 3 дней.</span></p>
-<p><b class="rn">2.7</b> Запрещается вычисление и распространение сидов мира.<br><span class="pun">Наказание: бан.</span></p>
-</div>
-</div>
+      <div class="rules-card">
+        <div class="rules-title">🎮 Игровой процесс</div>
+        <div class="rules-body">
+          <p><b class="rn">2.1</b> Запрещаются читы, скрипты, моды и любое ПО, дающее преимущество над другими игроками.<br><span class="pun">Наказание: бан от 30 дней до перманентного.</span></p>
+          <p><b class="rn">2.2</b> Запрещается использование багов, дюпов и уязвимостей, а также их сокрытие от администрации.<br><span class="pun">Наказание: по усмотрению персонала, с изъятием добытых ресурсов.</span></p>
+          <p><b class="rn">2.3</b> Запрещаются гриферство, кража и вандализм чужого имущества.<br><span class="pun">Наказание: от предупреждения до бана от 7 дней до перманентного.</span></p>
+          <p><b class="rn">2.4</b> Запрещается убийство игроков без причины и без их согласия.<br><span class="pun">Наказание: штраф или бан от 7 до 30 дней.</span></p>
+          <p><b class="rn">2.5</b> Запрещается взлом аккаунтов игроков, взлом сервера и DDoS-атаки.<br><span class="pun">Наказание: перманентный бан.</span></p>
+          <p><b class="rn">2.6</b> Запрещаются действия, целенаправленно мешающие игре других игроков.<br><span class="pun">Наказание: предупреждение, бан до 3 дней.</span></p>
+          <p><b class="rn">2.7</b> Запрещается вычисление и распространение сидов мира.<br><span class="pun">Наказание: бан.</span></p>
+        </div>
+      </div>
 
-<div class="rules-card">
-<div class="rules-title">👤 Аккаунт</div>
-<div class="rules-body">
-<p><b class="rn">3.1</b> Игрок несёт полную ответственность за свой аккаунт. Ссылка на взлом аккаунта не принимается в качестве оправдания.</p>
-<p><b class="rn">3.2</b> Ники и скины должны быть приличными: без оскорблений, нецензурщины и сходства со скинами персонала.<br><span class="pun">Наказание: предупреждение; при отказе сменить ник или скин — бан на 3 дня.</span></p>
-<p><b class="rn">3.3</b> Запрещается передавать аккаунт третьим лицам, продавать его и выкупать ресурсы за реальные деньги.<br><span class="pun">Наказание: бан на 5 дней; за продажу аккаунта — перманентный бан.</span></p>
-<p><b class="rn">3.4</b> Запрещается создание дополнительных аккаунтов для обхода наказания.<br><span class="pun">Наказание: перманентный бан всех аккаунтов.</span></p>
-</div>
-</div>
+      <div class="rules-card">
+        <div class="rules-title">👤 Аккаунт</div>
+        <div class="rules-body">
+          <p><b class="rn">3.1</b> Игрок несёт полную ответственность за свой аккаунт. Ссылка на взлом аккаунта не принимается в качестве оправдания.</p>
+          <p><b class="rn">3.2</b> Ники и скины должны быть приличными: без оскорблений, нецензурщины и сходства со скинами персонала.<br><span class="pun">Наказание: предупреждение; при отказе сменить ник или скин — бан на 3 дня.</span></p>
+          <p><b class="rn">3.3</b> Запрещается передавать аккаунт третьим лицам, продавать его и выкупать ресурсы за реальные деньги.<br><span class="pun">Наказание: бан на 5 дней; за продажу аккаунта — перманентный бан.</span></p>
+          <p><b class="rn">3.4</b> Запрещается создание дополнительных аккаунтов для обхода наказания.<br><span class="pun">Наказание: перманентный бан всех аккаунтов.</span></p>
+        </div>
+      </div>
 
-<div class="rules-card">
-<div class="rules-title">🛡 Администрация</div>
-<div class="rules-body">
-<p><b class="rn">4.1</b> Начиная игру на сервере, игрок автоматически соглашается со всеми правилами. Незнание правил не освобождает от ответственности.</p>
-<p><b class="rn">4.2</b> Администрация вправе изменить правила, изъять имущество, полученное с нарушением правил, и применять наказания по собственному усмотрению.</p>
-<p><b class="rn">4.3</b> Персонал обязан уважительно общаться с игроками, оперативно реагировать на нарушения и быть беспристрастным.</p>
-<p><b class="rn">4.4</b> Персоналу запрещается злоупотребление правами: дублировать ресурсы, применять наказания без оснований, разглашать информацию об игроках.<br><span class="pun">Наказание для персонала: вплоть до снятия с должности.</span></p>
-</div>
-</div>
+      <div class="rules-card">
+        <div class="rules-title">🛡 Администрация</div>
+        <div class="rules-body">
+          <p><b class="rn">4.1</b> Начиная игру на сервере, игрок автоматически соглашается со всеми правилами. Незнание правил не освобождает от ответственности.</p>
+          <p><b class="rn">4.2</b> Администрация вправе изменить правила, изъять имущество, полученное с нарушением правил, и применять наказания по собственному усмотрению.</p>
+          <p><b class="rn">4.3</b> Персонал обязан уважительно общаться с игроками, оперативно реагировать на нарушения и быть беспристрастным.</p>
+          <p><b class="rn">4.4</b> Персоналу запрещается злоупотребление правами: дублировать ресурсы, применять наказания без оснований, разглашать информацию об игроках.<br><span class="pun">Наказание для персонала: вплоть до снятия с должности.</span></p>
+        </div>
+      </div>
 
-<div class="rules-card quiz-card">
-<div class="rules-title">🎯 Мини-игра: выучи правила</div>
-<div class="quiz-top">
-<button class="qmode" id="q-mode-num">Пункт → текст</button>
-<button class="qmode" id="q-mode-txt">Текст → пункт</button>
-<button class="qmode qexam" id="q-mode-exam">🎓 Экзамен</button>
-</div>
-<div id="q-question" class="q-question">Выбери режим выше — и проверим, как ты знаешь правила 😏</div>
-<div id="q-options" class="q-options"></div>
-<div id="q-feedback" class="q-feedback"></div>
-<div class="q-bottom">
-<div id="q-score" class="q-score"></div>
-<button id="q-next" class="nw-btn nw-violet" style="display:none">Следующий вопрос →</button>
-</div>
-</div>
-</div>
-</section>
+      <div class="rules-card quiz-card">
+        <div class="rules-title">🎯 Мини-игра: выучи правила</div>
+        <div class="quiz-top">
+          <button class="qmode" id="q-mode-num">Пункт → текст</button>
+          <button class="qmode" id="q-mode-txt">Текст → пункт</button>
+          <button class="qmode qexam" id="q-mode-exam">🎓 Экзамен</button>
+        </div>
+        <div id="q-question" class="q-question">Выбери режим выше — и проверим, как ты знаешь правила 😏</div>
+        <div id="q-options" class="q-options"></div>
+        <div id="q-feedback" class="q-feedback"></div>
+        <div class="q-bottom">
+          <div id="q-score" class="q-score"></div>
+          <button id="q-next" class="nw-btn nw-violet" style="display:none">Следующий вопрос →</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section id="punish" class="page">
-<div class="container">
-<div class="sec-head"><div class="kicker">— САНКЦИИ</div><h2>Наказания</h2><p class="sec-sub">Баны, муты и освобождения — открыто.</p></div>
-<div class="toolbar">
-<div class="tabs">
-<button class="tab active" data-filter="Бан">⛔ Баны</button>
-<button class="tab" data-filter="Мут">🔇 Муты</button>
-<button class="tab" data-filter="Освобождён">✅ Освобождены</button>
-<button class="tab" data-filter="all">☰ Все</button>
-</div>
-<input class="search" id="punish-search" placeholder="🔍 Ник, причина, выдал...">
-</div>
-<div class="table-wrap">
-<table class="punish-table">
-<thead><tr><th>ИГРОК</th><th>ПРИЧИНА</th><th>ТИП</th><th>ДАТА</th><th>КЕМ</th><th>СТАТУС</th></tr></thead>
-<tbody id="punish-body"></tbody>
-</table>
-</div>
-</div>
-</section>
+  <section id="punish" class="page">
+    <div class="container">
+      <div class="sec-head"><div class="kicker">— САНКЦИИ</div><h2>Наказания</h2><p class="sec-sub">Баны, муты и освобождения — открыто.</p></div>
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active" data-filter="Бан">⛔ Баны</button>
+          <button class="tab" data-filter="Мут">🔇 Муты</button>
+          <button class="tab" data-filter="Освобождён">✅ Освобождены</button>
+          <button class="tab" data-filter="all">☰ Все</button>
+        </div>
+        <input class="search" id="punish-search" placeholder="🔍 Ник, причина, выдал...">
+      </div>
+      <div class="table-wrap">
+        <table class="punish-table">
+          <thead><tr><th>ИГРОК</th><th>ПРИЧИНА</th><th>ТИП</th><th>ДАТА</th><th>КЕМ</th><th>СТАТУС</th></tr></thead>
+          <tbody id="punish-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-<section id="faq" class="page">
-<div class="container">
-<div class="sec-head"><div class="kicker">— FAQ</div><h2>Частые <span class="grad">вопросы</span></h2></div>
-<div class="faq">
-<details><summary>Как зайти на сервер?</summary><p>Установи KLauncher, добавь IP nexiworld.mc.klauncher.gg и запусти игру от 1.16.</p></details>
-<details><summary>Как быстро выдаётся привилегия?</summary><p>Бесплатная — мгновенно по кнопке «Получить». Платная — сразу после оплаты. Покупка сразу видна в аккаунте.</p></details>
-<details><summary>Что делать при ошибке оплаты?</summary><p>Открой чат помощи в правом верхнем углу или напиши в Telegram.</p></details>
-</div>
-</div>
-</section>
+  <section id="faq" class="page">
+    <div class="container">
+      <div class="sec-head"><div class="kicker">— FAQ</div><h2>Частые <span class="grad">вопросы</span></h2></div>
+      <div class="faq">
+        <details><summary>Как зайти на сервер?</summary><p>Установи KLauncher, добавь IP nexiworld.mc.klauncher.gg и запусти игру от 1.16.</p></details>
+        <details><summary>Как быстро выдаётся привилегия?</summary><p>Бесплатная — мгновенно по кнопке «Получить». Платная — сразу после оплаты. Покупка сразу видна в аккаунте.</p></details>
+        <details><summary>Что делать при ошибке оплаты?</summary><p>Открой чат помощи в правом верхнем углу или напиши в Telegram.</p></details>
+      </div>
+    </div>
+  </section>
 
-<section id="priv" class="page">
-<div class="container">
-<div class="sec-head"><div class="kicker">— АККАУНТ</div><h2>Мои <span class="grad">привилегии</span></h2></div>
-<div class="catalog-panel" style="max-width:640px;margin:0 auto" id="priv-panel"></div>
-</div>
-</section>
+  <section id="priv" class="page">
+    <div class="container">
+      <div class="sec-head"><div class="kicker">— АККАУНТ</div><h2>Мои <span class="grad">привилегии</span></h2></div>
+      <div class="catalog-panel" style="max-width:640px;margin:0 auto" id="priv-panel"></div>
+    </div>
+  </section>
 
-<!-- ПРОФИЛЬ (стиль KLauncher) -->
-<section id="profile" class="page">
-<div class="container kl-profile">
+  <section id="purchased" class="page">
+    <div class="container">
+      <div class="sec-head"><div class="kicker">— АККАУНТ</div><h2>Купленное</h2></div>
+      <div class="catalog-panel" style="max-width:640px;margin:0 auto" id="purchased-panel"></div>
+    </div>
+  </section>
 
-<div class="kl-card kl-hero">
-<div class="profile-bg kl-hero-bg" id="profile-bg"></div>
-<div class="kl-hero-row">
-<div class="kl-avatar" id="kl-avatar">NX</div>
-<div>
-<div class="kl-nick" id="kl-nick">Гость</div>
-<div class="kl-id" id="kl-id">#0000000</div>
-</div>
-<div class="kl-lvl"><span id="kl-lvl">1</span></div>
-</div>
-</div>
-
-<div class="kl-card" style="padding:0;">
-<div class="kl-tabs">
-<button class="on" onclick="klTab('about', this)">Профиль</button>
-<button onclick="klTab('posts', this)">Посты <span style="opacity:.6" id="kl-posts-count">3</span></button>
-</div>
-
-<div id="kl-tab-about" style="padding:0 20px 20px;">
-<div class="kl-cols">
-
-<div>
-<div class="kl-card kl-panel" style="margin-top:16px;">
-<h3>О себе</h3>
-<div class="kl-muted2">Пользователь ещё не добавил информацию о себе</div>
-<div style="margin-top:10px; font-size:13px;" id="kl-nick2">Гость</div>
-</div>
-
-<div class="kl-card kl-panel" style="margin-top:16px;">
-<h3>Ваш скин</h3>
-<div class="kl-skin-row">
-<div class="kl-skin-box" id="kl-skin-box"></div>
-<div>
-<div id="kl-skin-name" style="font-size:20px; font-weight:bold;">Дефолтный скин</div>
-<div class="kl-id" id="kl-skin-id" style="margin-bottom:10px;">#0000000</div>
-<div style="display:grid; grid-template-columns:auto auto; gap:6px 20px; font-size:13px;">
-<span style="color:#9a8fd0;">Модель</span><span>Steve (классическая)</span>
-<span style="color:#9a8fd0;">Категория</span><span>Для мужчин</span>
-<span style="color:#9a8fd0;">Плащ</span><span>Нет</span>
-</div>
-</div>
-</div>
-</div>
-
-<div class="kl-card kl-panel" style="margin-top:16px;">
-<h3>Последние достижения <span style="color:#9a8fd0; font-size:13px;" id="kl-ach-count">0 / 9</span></h3>
-<div id="kl-ach-preview">
-<div class="kl-ach">
-<div class="ico">🚪</div>
-<div style="flex:1;">
-<div><b>Первый шаг</b> <span class="kl-tag">ВЫПОЛНЕНО</span></div>
-<div class="kl-ach-sub">Открыть сайт первый раз</div>
-</div>
-<div class="kl-ach-sub">🏆</div>
-</div>
-</div>
-</div>
-</div>
-
-<div>
-<div class="kl-card kl-panel" style="margin-top:16px;">
-<h3>Информация</h3>
-<div class="kl-info-row">
-<div>
-<div class="kl-info-lbl">Активность</div>
-<div class="kl-info-sub" style="color:#4ade80;">● В сети</div>
-</div>
-</div>
-<div class="kl-info-row">
-<div>
-<div class="kl-info-lbl">Часов на сайте</div>
-<div class="kl-info-val" id="kl-hours">0 мин</div>
-<div class="kl-info-sub" style="color:#f87171;">Считается автоматически</div>
-</div>
-</div>
-<div class="kl-info-row">
-<div>
-<div class="kl-info-lbl">На сайте с</div>
-<div class="kl-info-val" style="font-size:16px;" id="kl-since">—</div>
-<div class="kl-info-sub" id="kl-since-sub"></div>
-</div>
-</div>
-<div class="kl-info-row" style="justify-content:space-between;">
-<div class="kl-info-lbl" style="text-transform:none; font-size:14px;">Достижения</div>
-<div><b id="kl-ach-done">0</b> <span style="color:#9a8fd0;">/ 9</span></div>
-</div>
-<div class="kl-info-row" style="justify-content:space-between;">
-<div class="kl-info-lbl" style="text-transform:none; font-size:14px;">Друзья</div>
-<div><b>2</b></div>
-</div>
-</div>
-</div>
-
-</div>
-</div>
-
-<div id="kl-tab-posts" style="padding:0 20px 20px; display:none;">
-<div class="kl-card kl-panel" style="margin-top:16px;">
-<h3>Посты и комментарии</h3>
-<div class="kl-muted2">Единое оформление твоих сообщений и публикаций.</div>
-<div class="kl-posts-grid" id="kl-posts-grid"></div>
-</div>
-</div>
-</div>
-
-<!-- Панель фона -->
-<div class="bg-panel">
-<div class="nw-title">— ФОН ПРОФИЛЯ —</div>
-
-<div class="nw-label">Пресеты</div>
-<div class="bg-presets" id="bg-presets"></div>
-
-<div class="nw-label">Свой градиент (2 цвета)</div>
-<div class="bg-color-row">
-<input type="color" id="bg-c1" value="#7C3AED">
-<input type="color" id="bg-c2" value="#F0ABFC">
-<button class="nw-btn nw-violet" id="bg-grad-apply">Применить</button>
-</div>
-
-<div class="nw-label">Сплошной цвет</div>
-<div class="bg-color-row">
-<input type="color" id="bg-solid" value="#1e1a38">
-<button class="nw-btn nw-blue" id="bg-solid-apply">Применить</button>
-</div>
-
-<div class="nw-label">Картинка по ссылке</div>
-<div class="bg-color-row">
-<input type="text" id="bg-url" class="nw-input" placeholder="https://... .jpg или .png" style="flex:1">
-<button class="nw-btn nw-blue" id="bg-url-apply">Применить</button>
-</div>
-
-<div class="nw-label">Файл с компьютера (до 4 МБ)</div>
-<div class="bg-color-row">
-<input type="file" id="bg-file" accept="image/*">
-</div>
-
-<button class="nw-btn nw-dark nw-wide" id="bg-reset">🔄 Вернуть стандартный фон</button>
-</div>
-
-</div>
-</section>
-<!-- КОНЕЦ ПРОФИЛЯ -->
-
-<section id="purchased" class="page">
-<div class="container">
-<div class="sec-head"><div class="kicker">— АККАУНТ</div><h2>Купленное</h2></div>
-<div class="catalog-panel" style="max-width:640px;margin:0 auto" id="purchased-panel"></div>
-</div>
-</section>
-
-<section id="contacts" class="page">
-<div class="container">
-<div class="sec-head"><div class="kicker">— СВЯЗЬ</div><h2>Контакты и <span class="grad">Telegram</span></h2></div>
-<div class="info-grid">
-<div class="catalog-panel"><div class="catalog-label">TELEGRAM</div><h3>@nexiworld</h3><p class="muted">Официальный канал и чат проекта.</p><a class="btn btn-outline" href="https://t.me/nexiworld" target="_blank" rel="noopener">Открыть Telegram ↗</a></div>
-<div class="catalog-panel"><div class="catalog-label">ПОДДЕРЖКА</div><h3>Чат на сайте</h3><p class="muted">Кнопка 💬 в правом верхнем углу — отвечает поддержка.</p><button class="btn btn-primary" onclick="openHelp()">Открыть чат</button></div>
-</div>
-</div>
-</section>
+  <section id="contacts" class="page">
+    <div class="container">
+      <div class="sec-head"><div class="kicker">— СВЯЗЬ</div><h2>Контакты и <span class="grad">Telegram</span></h2></div>
+      <div class="info-grid">
+        <div class="catalog-panel"><div class="catalog-label">TELEGRAM</div><h3>@nexiworld</h3><p class="muted">Официальный канал и чат проекта.</p><a class="btn btn-outline" href="https://t.me/nexiworld" target="_blank" rel="noopener">Открыть Telegram ↗</a></div>
+        <div class="catalog-panel"><div class="catalog-label">ПОДДЕРЖКА</div><h3>Чат на сайте</h3><p class="muted">Кнопка 💬 в правом верхнем углу — отвечает поддержка.</p><button class="btn btn-primary" onclick="openHelp()">Открыть чат</button></div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
-<div class="container footer-inner">
-<div class="footer-col">
-<a class="logo" href="#home" data-page="home"><span class="logo-dot">NX</span><span class="logo-text"><b>NEXI</b>WORLD</span></a>
-<p class="footer-text">Премиальный Minecraft-сервер с уникальными режимами и активным сообществом.</p>
-<div class="footer-links"><a href="https://t.me/nexiworld" target="_blank" rel="noopener">✈ Telegram</a></div>
-</div>
-<div class="footer-col"><h4>НАВИГАЦИЯ</h4><a href="#shop" data-page="shop">Магазин</a><a href="#server" data-page="server">NexiWorld</a><a href="#play" data-page="play">Начать играть</a><a href="#faq" data-page="faq">FAQ</a></div>
-<div class="footer-col"><h4>СООБЩЕСТВО</h4><a href="#rules" data-page="rules">Правила проекта</a><a href="#punish" data-page="punish">Наказания</a><a href="#contacts" data-page="contacts">Контакты</a></div>
-<div class="footer-col">
-<h4>СЕРВЕР</h4>
-<div class="online-line"><span class="dot"></span> Онлайн <b id="footer-online">—</b></div>
-<div class="f-label">IP СЕРВЕРА</div><a class="f-ip" href="#">nexiworld.mc.klauncher.gg</a>
-<div class="f-label">ВЕРСИЯ</div><div class="muted">от 1.16 до последней</div>
-</div>
-</div>
-<div class="footer-bottom container">
-<span>© 2026 NexiWorld. Все права защищены.</span>
-<span>NexiWorld не является официальным продуктом Minecraft, Mojang или Microsoft и не связан с ними.</span>
-</div>
+  <div class="container footer-inner">
+    <div class="footer-col">
+      <a class="logo" href="#home" data-page="home"><span class="logo-dot">NX</span><span class="logo-text"><b>NEXI</b>WORLD</span></a>
+      <p class="footer-text">Премиальный Minecraft-сервер с уникальными режимами и активным сообществом.</p>
+      <div class="footer-links"><a href="https://t.me/nexiworld" target="_blank" rel="noopener">✈ Telegram</a></div>
+    </div>
+    <div class="footer-col"><h4>НАВИГАЦИЯ</h4><a href="#shop" data-page="shop">Магазин</a><a href="#server" data-page="server">NexiWorld</a><a href="#play" data-page="play">Начать играть</a><a href="#faq" data-page="faq">FAQ</a></div>
+    <div class="footer-col"><h4>СООБЩЕСТВО</h4><a href="#rules" data-page="rules">Правила проекта</a><a href="#punish" data-page="punish">Наказания</a><a href="#contacts" data-page="contacts">Контакты</a></div>
+    <div class="footer-col">
+      <h4>СЕРВЕР</h4>
+      <div class="online-line"><span class="dot"></span> Онлайн <b id="footer-online">—</b></div>
+      <div class="f-label">IP СЕРВЕРА</div><a class="f-ip" href="#">nexiworld.mc.klauncher.gg</a>
+      <div class="f-label">ВЕРСИЯ</div><div class="muted">от 1.16 до последней</div>
+    </div>
+  </div>
+  <div class="footer-bottom container">
+    <span>© 2026 NexiWorld. Все права защищены.</span>
+    <span>NexiWorld не является официальным продуктом Minecraft, Mojang или Microsoft и не связан с ними.</span>
+  </div>
 </footer>
 
 <div class="chat-widget" id="chat-widget">
-<div class="chat-head">
-<span>💬 Помощь NexiWorld</span>
-<button onclick="closeHelp()">×</button>
-</div>
-<div class="chat-body">
-<div class="chat-list" id="chat-list"></div>
-<div class="chat-window">
-<div class="chat-title" id="chat-title">Выбери чат</div>
-<div class="chat-messages" id="chat-messages"><div class="chat-empty muted">Выбери диалог слева, чтобы написать.</div></div>
-<div class="chat-input-row">
-<input id="chat-input" placeholder="Написать сообщение...">
-<button onclick="sendMsg()">➤</button>
-</div>
-</div>
-</div>
+  <div class="chat-head">
+    <span>💬 Помощь NexiWorld</span>
+    <button onclick="closeHelp()">×</button>
+  </div>
+  <div class="chat-body">
+    <div class="chat-list" id="chat-list"></div>
+    <div class="chat-window">
+      <div class="chat-title" id="chat-title">Выбери чат</div>
+      <div class="chat-messages" id="chat-messages"><div class="chat-empty muted">Выбери диалог слева, чтобы написать.</div></div>
+      <div class="chat-input-row">
+        <input id="chat-input" placeholder="Написать сообщение...">
+        <button onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="auth-overlay" class="modal-overlay">
-<div class="modal">
-<button class="close-btn" onclick="closeAuth()">×</button>
-<div class="modal-icon" id="auth-icon">🔐</div>
-<h3 id="auth-title">Вход в аккаунт</h3>
-<p id="auth-note" class="modal-note" style="display:block">Войди, чтобы покупать привилегии и видеть их на аккаунте.</p>
-<input id="auth-nick" class="input-field" placeholder="Ник в игре (A-Z, 0-9, _)" maxlength="16">
-<input id="auth-pass" class="input-field" type="password" placeholder="Пароль (минимум 4 символа)">
-<button id="auth-btn" class="btn btn-primary wide" onclick="doAuth()">Войти</button>
-<p class="muted" style="margin-top:12px;font-size:.88em">
-<span id="auth-switch-text">Нет аккаунта?</span>
-<a href="#" style="color:var(--violet2)" onclick="switchAuth();return false" id="auth-switch-link">Зарегистрируйся</a>
-</p>
-</div>
+  <div class="modal">
+    <button class="close-btn" onclick="closeAuth()">×</button>
+    <div class="modal-icon" id="auth-icon">🔐</div>
+    <h3 id="auth-title">Вход в аккаунт</h3>
+    <p id="auth-note" class="modal-note" style="display:block">Войди, чтобы покупать привилегии и видеть их на аккаунте.</p>
+    <input id="auth-nick" class="input-field" placeholder="Ник в игре (A-Z, 0-9, _)" maxlength="16">
+    <input id="auth-pass" class="input-field" type="password" placeholder="Пароль (минимум 4 символа)">
+    <button id="auth-btn" class="btn btn-primary wide" onclick="doAuth()">Войти</button>
+    <p class="muted" style="margin-top:12px;font-size:.88em">
+      <span id="auth-switch-text">Нет аккаунта?</span>
+      <a href="#" style="color:var(--violet2)" onclick="switchAuth();return false" id="auth-switch-link">Зарегистрируйся</a>
+    </p>
+  </div>
 </div>
 
 <div id="pay-overlay" class="modal-overlay">
-<div class="modal">
-<button class="close-btn" onclick="closePay()">×</button>
-<div class="modal-icon" id="pay-icon">💳</div>
-<h3 id="pay-title">Оплата</h3>
-<p>Цена: <b id="pay-price" class="grad">0 ₽</b></p>
-<p id="pay-note" class="modal-note" style="display:none"></p>
-<input id="pay-nick" class="input-field" placeholder="Ник в игре (заполнен из аккаунта)" maxlength="16">
-<button id="pay-btn" class="btn btn-primary wide" onclick="doPay()">Перейти к оплате</button>
-<div id="result-block" class="result-block"></div>
+  <div class="modal">
+    <button class="close-btn" onclick="closePay()">×</button>
+    <div class="modal-icon" id="pay-icon">💳</div>
+    <h3 id="pay-title">Оплата</h3>
+    <p>Цена: <b id="pay-price" class="grad">0 ₽</b></p>
+    <p id="pay-note" class="modal-note" style="display:none"></p>
+    <input id="pay-nick" class="input-field" placeholder="Ник в игре (заполнен из аккаунта)" maxlength="16">
+    <button id="pay-btn" class="btn btn-primary wide" onclick="doPay()">Перейти к оплате</button>
+    <div id="result-block" class="result-block"></div>
+  </div>
 </div>
-</div>
-    
-<script src="customization.js"></script>
-</body>
-</html>
+
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
+
+<script>
+(function () {
+  if (!window.skinview3d) return;
+  var SV = skinview3d.SkinViewer;
+  function Wrapped(opts) {
+    var v = new SV(opts);
+    if (!window.__nw_viewers) window.__nw_viewers = [];
+    window.__nw_viewers.push(v);
+    return v;
+  }
+  Wrapped.prototype = SV.prototype;
+  skinview3d.SkinViewer = Wrapped;
+})();
+
+/* Персонаж встроен прямо сюда — отдельный char3d.js больше не нужен */
+(function () {
+  'use strict';
+
+  var stage = document.getElementById('char-stage');
+  if (!stage) return;
+
+  function setStatus(msg) {
+    var el = document.getElementById('addon-status');
+    if (el) el.textContent = msg;
+  }
+  function showStageError(text) {
+    var old = stage.querySelector('.char-error');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.className = 'char-hint muted char-error';
+    el.style.color = '#ff8fa3';
+    el.textContent = text;
+    stage.appendChild(el);
+  }
+
+  var DEFAULT_SKINS = [
+    'https://cdn.jsdelivr.net/gh/bs-community/skinview3d@master/examples/img/1_8_texturemap_redux.png',
+    'https://raw.githubusercontent.com/bs-community/skinview3d/master/examples/img/1_8_texturemap_redux.png'
+  ];
+
+  function boot(lib) {
+    if (window.__nw_viewers && window.__nw_viewers.length) return;
+
+    var canvas = document.createElement('canvas');
+    canvas.id = 'char-canvas';
+    stage.appendChild(canvas);
+
+    var w = Math.max(260, stage.clientWidth || 600);
+    var h = Math.max(300, stage.clientHeight || 420);
+
+    var viewer;
+    try {
+      viewer = new lib.SkinViewer({ canvas: canvas, width: w, height: h });
+    } catch (e) {
+      showStageError('Не удалось запустить 3D-сцену: ' + e.message);
+      return;
+    }
+
+    if (!window.__nw_viewers) window.__nw_viewers = [];
+    if (window.__nw_viewers.indexOf(viewer) === -1) window.__nw_viewers.push(viewer);
+    window.nexiViewer = viewer;
+
+    viewer.loadSkin(DEFAULT_SKINS[0]).catch(function () {
+      viewer.loadSkin(DEFAULT_SKINS[1]).catch(function () {
+        setStatus('Скин не загрузился — проверь интернет');
+      });
+    });
+
+    viewer.autoRotate = true;
+    viewer.autoRotateSpeed = 1.2;
+    viewer.zoom = 0.9;
+    viewer.animation = new lib.WalkingAnimation();
+    viewer.animation.speed = 1;
+
+    window.addEventListener('resize', function () {
+      viewer.width = stage.clientWidth;
+      viewer.height = stage.clientHeight;
+    });
+
+    if (!document.getElementById('nw-skin-upload')) {
+      var up = document.createElement('button');
+      up.id = 'nw-skin-upload';
+      up.className = 'btn btn-outline';
+      up.style.cssText = 'display:block;margin:14px auto 0;';
+      up.textContent = '⬆ Загрузить свой скин';
+      up.onclick = function () {
+        var inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/png';
+        inp.onchange = function () {
+          if (inp.files && inp.files[0]) {
+            viewer.loadSkin(URL.createObjectURL(inp.files[0]))
+              .then(function () { setStatus('Скин загружен ✅'); })
+              .catch(function () { setStatus('Скин не загрузился 😕'); });
+          }
+        };
+        inp.click();
+      };
+      stage.parentNode.appendChild(up);
+    }
+  }
+
+  function injectFallback() {
+    if (document.getElementById('sv3d-fallback')) return;
+    var s = document.createElement('script');
+    s.id = 'sv3d-fallback';
+    s.src = 'https://unpkg.com/skinview3d@3.0.1/bundles/skinview3d.bundle.js';
+    document.head.appendChild(s);
+  }
+
+  var tries = 0, fallbackTried = false;
+  (function wait() {
+    if (window.skinview3d && window.skinview3d.SkinViewer) {
+      boot(window.skinview3d);
+      return;
+    }
+    tries++;
+    if (tries === 15 && !fallbackTried) { fallbackTried = true; injectFallback(); }
+    if (tries > 50) {
+      showStageError('Библиотека 3D не загрузилась. Отключи AdBlock или проверь интернет.');
+      return;
+    }
+    setTimeout(wait, 200);
+  })();
+})();
+</script>
+
+<script src="script.js"></script>
+
+<script>
+if (typeof window.copyIP !== 'function') {
+  window.copyIP = function () {
+    var ip = 'nexiworld.mc.klauncher.gg';
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = ip;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); alert('IP скопирован: ' + ip); }
+      catch (e) { alert('IP: ' + ip); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ip).then(
+        function () { alert('IP скопирован: ' + ip); },
+        fallback
+      );
+    } else { fallback(); }
+  };
+}
+if (typeof window.showPage !== 'function') {
+  window.showPage = function (id) {
+    var pages = document.querySelectorAll('.page');
+    for (var i = 0; i < pages.length; i++) pages[i].style.display = 'none';
+    var t = document.getElementById(id);
+    if (t) { t.style.display = 'block'; window.scrollTo(0, 0); }
+    return false;
+  };
+}
+if (typeof window.openHelp !== 'function') {
+  window.openHelp = function () {
+    var b = document.getElementById('help-btn');
+    if (b) b.click();
+  };
+}
+if (typeof window.closeHelp !== 'function') { window.closeHelp = function () {}; }
+if (typeof window.doLogout !== 'function') { window.doLogout = function () { return false; }; }
+if (typeof window.doAuth !== 'function') { window.doAuth = function () {}; }
+if (typeof window.switchAuth !== 'function') { window.switchAuth = function () { return false; }; }
+if (typeof window.closeAuth !== 'function') { window.closeAuth = function () {}; }
+if (typeof window.closePay !== 'function') { window.closePay = function () {}; }
+if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
+</script>
+
+<style>
+  .nw-panel { max-width:520px; margin:18px auto 0; background:rgba(20,18,38,.95); border:1px solid rgba(160,120,255,.35); border-radius:16px; padding:14px; color:#e8e2ff; text-align:center; }
+  .nw-title { font-size:12px; letter-spacing:2px; color:#a68ce0; }
+  .nw-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px; }
+  .nw-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }
+  .nw-btn { padding:9px 6px; border:none; border-radius:10px; font-weight:bold; font-size:13px; cursor:pointer; color:#fff; }
+  .nw-light { background:linear-gradient(135deg,#ffd76e,#fff3b0); color:#4a3800; }
+  .nw-blue { background:linear-gradient(135deg,#5eb0f0,#3d7bd0); }
+  .nw-brown { background:linear-gradient(135deg,#a06a3a,#c98f52); color:#2b1808; }
+  .nw-red { background:linear-gradient(135deg,#e0455e,#ff6b81); }
+  .nw-violet { background:linear-gradient(135deg,#7b5cff,#a68ce0); }
+  .nw-dark { background:rgba(30,25,55,.8); border:1px solid rgba(160,120,255,.3); color:#cfc6f5; }
+  .nw-wide { width:100%; margin-top:8px; }
+  .nw-color-row { margin-top:10px; font-size:13px; color:#8a7fb0; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .nw-color-row input { width:36px; height:28px; padding:0; border:2px solid #fff; border-radius:8px; background:none; cursor:pointer; }
+  .nw-hp { margin-top:8px; font-size:13px; color:#ff8fa3; min-height:16px; }
+  .nw-status { margin-top:4px; font-size:12px; color:#7dffb0; min-height:16px; }
+  .nw-grad-panel { display:none; margin-top:14px; text-align:left; background:rgba(10,8,22,.85); border:1px solid rgba(160,120,255,.25); border-radius:12px; padding:12px; }
+  .nw-grad-panel.open { display:block; }
+  .gp-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .gp-col { min-width:0; }
+  .gp-count { display:flex; gap:6px; align-items:center; }
+  .gp-count button { width:30px; height:30px; border:none; border-radius:8px; background:rgba(123,92,255,.4); color:#fff; font-size:16px; font-weight:bold; cursor:pointer; }
+  .gp-count input { width:44px; height:30px; text-align:center; background:rgba(0,0,0,.35); color:#fff; border:1px solid #443f66; border-radius:8px; }
+  .gp-color-row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+  .gp-color-row input[type=color] { width:26px; height:26px; padding:0; border:2px solid #fff; border-radius:6px; background:none; cursor:pointer; flex:none; }
+  .gp-color-row input[type=text] { flex:1; min-width:0; background:rgba(0,0,0,.35); color:#fff; border:1px solid #443f66; border-radius:8px; padding:5px 8px; font-family:monospace; font-size:12px; }
+  .gp-fmt { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; color:#cfc6f5; }
+  .gp-fmt label { display:flex; align-items:center; gap:4px; cursor:pointer; }
+  .nw-label { font-size:11px; color:#a68ce0; margin:8px 0 4px; }
+  .nw-input { width:100%; box-sizing:border-box; background:rgba(0,0,0,.35); color:#fff; border:1px solid #443f66; border-radius:8px; padding:7px; font-size:12px; }
+  .nw-grad-preview { background:#0d0b1a; border:1px solid #443f66; border-radius:8px; padding:10px; text-align:center; font-size:18px; letter-spacing:1px; min-height:26px; word-break:break-all; }
+  .nw-grad-result { margin-top:4px; background:#000; color:#ffd700; padding:8px; border-radius:8px; font-family:monospace; font-size:11px; word-break:break-all; min-height:34px; max-height:90px; overflow:auto; border:1px solid #443f66; }
+  @media (max-width:560px){ .gp-grid { grid-template-columns:1fr; } }
+
+  .rules-page { padding-top:20px; }
+  .rules-card { background:rgba(18,15,34,.9); border:1px solid rgba(160,120,255,.25); border-radius:14px; margin-top:22px; overflow:hidden; }
+  .rules-title { font-size:22px; font-weight:bold; color:#c9b6ff; padding:16px 20px 12px; border-bottom:1px solid rgba(160,120,255,.2); }
+  .rules-body { padding:16px 20px; }
+  .rules-body p { margin:0 0 14px; font-size:14px; line-height:1.55; color:#dcd6f7; }
+  .rn { display:inline-block; background:rgba(123,92,255,.35); color:#c9b6ff; border-radius:5px; padding:1px 7px; margin-right:6px; font-family:monospace; font-size:13px; }
+  .pun { display:block; margin-top:4px; color:#a68ce0; font-size:13px; }
+
+  .quiz-card { margin-top:26px; }
+  .quiz-top { display:flex; gap:8px; padding:0 20px; flex-wrap:wrap; }
+  .qmode { padding:7px 14px; border-radius:8px; border:1px solid rgba(160,120,255,.35); background:rgba(30,25,55,.7); color:#cfc6f5; font-size:12px; font-weight:bold; cursor:pointer; transition:0.15s; }
+  .qmode:hover { border-color:#a68ce0; }
+  .qmode.active { background:linear-gradient(135deg,#7b5cff,#a68ce0); color:#fff; border-color:transparent; }
+  .q-question { margin:14px 20px 10px; background:rgba(10,8,22,.8); border-left:3px solid #a68ce0; border-radius:8px; padding:12px 14px; font-size:14px; color:#e8e2ff; line-height:1.5; }
+  .q-text { color:#a68ce0; }
+  .q-options { padding:0 20px; }
+  .q-opt { display:block; width:100%; text-align:left; box-sizing:border-box; margin-bottom:8px; padding:10px 12px; border-radius:10px; border:1px solid rgba(160,120,255,.25); background:rgba(26,22,48,.85); color:#dcd6f7; font-size:13px; cursor:pointer; transition:0.15s; }
+  .q-opt:hover { border-color:#a68ce0; }
+  .q-opt.correct { border-color:#4ade80; background:rgba(74,222,128,.15); }
+  .q-opt.wrong { border-color:#ff4d6d; background:rgba(255,77,109,.15); }
+  .q-opt:disabled { cursor:default; }
+  .q-feedback { padding:0 20px; font-size:13px; min-height:18px; margin-top:6px; }
+  .q-feedback.good { color:#7dffb0; }
+  .q-feedback.bad { color:#ff8fa3; }
+  .q-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 20px 16px; flex-wrap:wrap; }
+  .q-score { font-size:13px; color:#a68ce0; }
+</style>
+
+<script>
+(function () {
+
+  /* ---------- 3D: доступ к персонажу ---------- */
+  function getViewer() {
+    if (window.__nw_viewers && window.__nw_viewers.length) return window.__nw_viewers[0];
+    return null;
+  }
+  function getHead() {
+    var p = getViewer() && getViewer().playerObject;
+    if (!p) return null;
+    return (p.skin && p.skin.head) || p.head || null;
+  }
+  function getBody() {
+    var p = getViewer() && getViewer().playerObject;
+    if (!p) return null;
+    return (p.skin && p.skin.body) || p.body || null;
+  }
+  function findFirstMesh(o) {
+    if (!o) return null;
+    if (o.isMesh) return o;
+    var k = o.children || [];
+    for (var i = 0; i < k.length; i++) {
+      var m = findFirstMesh(k[i]);
+      if (m) return m;
+    }
+    return null;
+  }
+  var MeshCtor = null, BoxGeo = null, MatCtor = null;
+  function ensureClasses() {
+    if (MeshCtor) return true;
+    var head = getHead();
+    if (!head) return false;
+    var mesh = findFirstMesh(head);
+    if (!mesh) return false;
+    MeshCtor = mesh.constructor;
+    BoxGeo = mesh.geometry.constructor;
+    MatCtor = mesh.material.constructor;
+    return true;
+  }
+  function box(parent, w, h, d, x, y, z, color) {
+    var m = new MeshCtor(new BoxGeo(w, h, d), new MatCtor({ color: color }));
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+  function anchor(parent, x, y, z, color) {
+    var m = new MeshCtor(new BoxGeo(0.2, 0.2, 0.2), new MatCtor({ color: color || 0xffffff }));
+    m.material.transparent = true;
+    m.material.opacity = 0;
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+  function headTopY(head) {
+    var top = 4;
+    head.traverse(function (o) {
+      if (o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.height) {
+        top = Math.max(top, o.position.y + o.geometry.parameters.height / 2);
+      }
+    });
+    return top;
+  }
+  function updateStatus(msg) {
+    var el = document.getElementById('addon-status');
+    if (el) { el.textContent = msg; }
+  }
+  function hexRGB(h) {
+    return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  }
+  function shadeHex(h, f) {
+    var c = hexRGB(h), out = [];
+    for (var i = 0; i < 3; i++) {
+      var v = (f <= 1) ? Math.round(c[i] * f) : Math.round(c[i] + (255 - c[i]) * (f - 1));
+      out.push(Math.max(0, Math.min(255, v)));
+    }
+    return (out[0] << 16) + (out[1] << 8) + out[2];
+  }
+  function hexToInt(h) { return parseInt(h.slice(1), 16); }
+
+  try { localStorage.removeItem('nexi_crown'); } catch (e) {}
+
+  /* ---------- НИМБ / РОГА ---------- */
+  var halo = null, horns = null, headMode = 'none', headColor = '#FFD76E';
+  try {
+    headMode = localStorage.getItem('nexi_head') || 'none';
+    headColor = localStorage.getItem('nexi_head_color') || '#FFD76E';
+  } catch (e) {}
+  var headPick = document.getElementById('head-color-picker');
+  var headLabel = document.getElementById('head-color-display');
+  if (headPick) {
+    headPick.value = headColor;
+    if (headLabel) headLabel.textContent = headColor;
+    headPick.addEventListener('input', function () {
+      headColor = headPick.value;
+      if (headLabel) headLabel.textContent = headColor;
+      recolorHeadDecor();
+      try { localStorage.setItem('nexi_head_color', headColor); } catch (e) {}
+    });
+  }
+  function clearHeadDecor() {
+    if (halo && halo.parent) { halo.parent.remove(halo); halo = null; }
+    if (horns && horns.parent) { horns.parent.remove(horns); horns = null; }
+  }
+  function buildHalo(head) {
+    var topY = headTopY(head);
+    var h = anchor(head, 0, topY + 1.5, 0, hexToInt(headColor));
+    h.userData.baseY = topY + 1.5;
+    h.userData.bobA = 0.35;
+    var r = 4.0;
+    for (var i = 0; i < 14; i++) {
+      var a = (i / 14) * Math.PI * 2;
+      var m = box(h, 2.0, 0.5, 0.5, Math.sin(a) * r, 0, Math.cos(a) * r, (i % 2 === 0) ? hexToInt(headColor) : shadeHex(headColor, 1.4));
+      m.rotation.y = a;
+      m.userData.role = (i % 2 === 0) ? 'main' : 'glow';
+    }
+    halo = h;
+  }
+  function buildHornSide(head, dir) {
+    var h = anchor(head, 0, 0, 0, hexToInt(headColor));
+    var segs = [
+      [1.6, 1.6, 1.6, 2.4, 0.2, 0.10],
+      [1.3, 1.3, 1.3, 3.4, 1.5, 0.30],
+      [1.0, 1.0, 1.0, 4.2, 3.0, 0.55],
+      [0.7, 0.7, 0.7, 4.7, 4.6, 0.85]
+    ];
+    for (var i = 0; i < segs.length; i++) {
+      var s = segs[i];
+      var m = box(h, s[0], s[1], s[2], dir * s[3], s[4], 0, shadeHex(headColor, 0.7));
+      m.rotation.z = dir * s[5];
+      m.userData.role = (i === 3) ? 'tip' : 'main';
+    }
+    return h;
+  }
+  function buildHorns(head) {
+    var topY = headTopY(head);
+    var h = anchor(head, 0, topY, 0, hexToInt(headColor));
+    h.add(buildHornSide(head, -1));
+    h.add(buildHornSide(head, 1));
+    horns = h;
+  }
+  function applyHeadMode() {
+    var head = getHead();
+    if (!head || !ensureClasses()) return false;
+    clearHeadDecor();
+    if (headMode === 'halo') buildHalo(head);
+    if (headMode === 'horns') buildHorns(head);
+    try { localStorage.setItem('nexi_head', headMode); } catch (e) {}
+    var names = { none: 'Ничего не надето', halo: 'Нимб левитирует 😇', horns: 'Рога надеты 😈' };
+    var btn = document.getElementById('btn-halo');
+    if (btn) btn.textContent = headMode === 'none' ? '😇 Нимб / Рога' : headMode === 'halo' ? '😇 Нимб ➜ Рога' : '😈 Рога ➜ Снять';
+    updateStatus(names[headMode]);
+    return true;
+  }
+  function recolorHeadDecor() {
+    var main = hexToInt(headColor);
+    var glow = shadeHex(headColor, 1.4);
+    var dark = shadeHex(headColor, 0.7);
+    var tip = shadeHex(headColor, 0.4);
+    if (halo) halo.traverse(function (o) {
+      if (o.isMesh && o.material.opacity !== 0) o.material.color.setHex(o.userData.role === 'glow' ? glow : main);
+    });
+    if (horns) horns.traverse(function (o) {
+      if (o.isMesh && o.material.opacity !== 0) o.material.color.setHex(o.userData.role === 'tip' ? tip : dark);
+    });
+    if (halo || horns) updateStatus('Цвет: ' + headColor);
+  }
+
+  /* ---------- СПИНА: сумка-дафл ---------- */
+  var backItem = null, backMode = 'none', backColor = '#8B5A2B', backParts = [];
+  try {
+    backMode = localStorage.getItem('nexi_back') || 'none';
+    if (backMode === 'gun') backMode = 'none';
+    backColor = localStorage.getItem('nexi_back_color') || '#8B5A2B';
+  } catch (e) {}
+  var backPick = document.getElementById('back-color-picker');
+  var backLabel = document.getElementById('back-color-display');
+  if (backPick) {
+    backPick.value = backColor;
+    if (backLabel) backLabel.textContent = backColor;
+    backPick.addEventListener('input', function () {
+      backColor = backPick.value;
+      if (backLabel) backLabel.textContent = backColor;
+      recolorBack();
+      try { localStorage.setItem('nexi_back_color', backColor); } catch (e) {}
+    });
+  }
+  function clearBack() {
+    if (backItem && backItem.parent) backItem.parent.remove(backItem);
+    backItem = null;
+    backParts = [];
+  }
+  function buildBag(body) {
+    var b = anchor(body, 0, 0, 0, hexToInt(backColor));
+    var base = hexToInt(backColor);
+    var dark = shadeHex(backColor, 0.55);
+    var light = shadeHex(backColor, 1.35);
+    var CASH = 0x2ee87a;
+    var strap = box(b, 13.0, 1.0, 1.1, 0, 0.3, 2.35, dark);
+    strap.rotation.z = -0.78;
+    strap.userData.role = 'dark'; backParts.push(strap);
+    var b1 = box(b, 1.4, 1.4, 1.3, -4.8, 4.4, 2.35, light);
+    b1.rotation.z = -0.78;
+    b1.userData.role = 'light'; backParts.push(b1);
+    var b2 = box(b, 1.4, 1.4, 1.3, 4.4, -4.0, 2.35, light);
+    b2.rotation.z = -0.78;
+    b2.userData.role = 'light'; backParts.push(b2);
+    var bag = box(b, 10.5, 4.6, 4.0, 0.6, -2.4, -3.6, base);
+    bag.rotation.z = 0.03;
+    bag.userData.role = 'base'; backParts.push(bag);
+    var e1 = box(b, 1.0, 4.2, 3.8, -4.6, -2.6, -3.6, dark);
+    e1.userData.role = 'dark'; backParts.push(e1);
+    var e2 = box(b, 1.0, 4.2, 3.8, 5.8, -2.2, -3.6, dark);
+    e2.userData.role = 'dark'; backParts.push(e2);
+    var zip = box(b, 10.8, 0.5, 0.8, 0.6, -0.05, -3.5, light);
+    zip.userData.role = 'light'; backParts.push(zip);
+    var handle = box(b, 3.2, 0.7, 0.8, 0.6, 0.7, -3.4, dark);
+    handle.userData.role = 'dark'; backParts.push(handle);
+    var c1 = box(b, 2.0, 1.2, 1.5, -0.5, 0.9, -3.4, CASH);
+    c1.rotation.z = -0.12;
+    c1.userData.role = 'cash'; backParts.push(c1);
+    var c2 = box(b, 1.8, 1.1, 1.4, 1.5, 1.0, -3.4, 0x7dffb0);
+    c2.rotation.z = 0.18;
+    c2.userData.role = 'cash'; backParts.push(c2);
+    backItem = b;
+  }
+  function applyBack() {
+    var body = getBody() || getHead();
+    if (!body || !ensureClasses()) return false;
+    clearBack();
+    if (backMode === 'bag') buildBag(body);
+    try { localStorage.setItem('nexi_back', backMode); } catch (e) {}
+    var btn = document.getElementById('btn-back');
+    if (btn) btn.textContent = backMode === 'none' ? '🎒 Спина' : '💰 Сумка ➜ Снять';
+    updateStatus(backMode === 'bag' ? 'Сумка-дафл с деньгами на спине 💰' : 'На спине ничего');
+    return true;
+  }
+  function recolorBack() {
+    if (!backParts.length) return;
+    var base = hexToInt(backColor);
+    var dark = shadeHex(backColor, 0.55);
+    var light = shadeHex(backColor, 1.35);
+    for (var i = 0; i < backParts.length; i++) {
+      var role = backParts[i].userData.role;
+      if (role === 'cash') continue;
+      backParts[i].material.color.setHex(role === 'dark' ? dark : role === 'light' ? light : base);
+    }
+    if (backItem) updateStatus('Цвет сумки: ' + backColor);
+  }
+
+  /* ---------- КРЫЛЬЯ ---------- */
+  var wingPivots = [], wingMeshes = [], wingsWanted = false, wingColor = '#87CEEB';
+  try {
+    wingsWanted = localStorage.getItem('nexi_wings') === '1';
+    wingColor = localStorage.getItem('nexi_wing_color') || '#87CEEB';
+  } catch (e) {}
+  var pickEl = document.getElementById('wing-color-picker');
+  var pickLabel = document.getElementById('wing-color-display');
+  if (pickEl) {
+    pickEl.value = wingColor;
+    if (pickLabel) pickLabel.textContent = wingColor;
+    pickEl.addEventListener('input', function () {
+      wingColor = pickEl.value;
+      if (pickLabel) pickLabel.textContent = wingColor;
+      recolorWings();
+      try { localStorage.setItem('nexi_wing_color', wingColor); } catch (e) {}
+    });
+  }
+  function buildWing(parent, dir) {
+    var base = parseInt(wingColor.slice(1), 16);
+    var dark = shadeHex(wingColor, 0.55);
+    var light = shadeHex(wingColor, 1.45);
+    var pivot = anchor(parent, dir * 0.6, 4.2, -2.2, base);
+    var N = 9;
+    for (var i = 0; i < N; i++) {
+      var t = i / (N - 1);
+      var a = 0.12 + t * 1.05;
+      var L = 5.5 + Math.sin(t * Math.PI) * 9.5;
+      var col = (t < 0.3) ? dark : (t > 0.72) ? light : base;
+      var cx = dir * (2.0 + Math.cos(a) * L / 2);
+      var cy = Math.sin(a) * L / 2 + 0.5;
+      var m = box(pivot, L, 0.42, 1.35, cx, cy, 0, col);
+      m.rotation.z = dir * a;
+      m.rotation.y = dir * 0.12;
+      m.userData.role = (t < 0.3) ? 'dark' : (t > 0.72) ? 'light' : 'base';
+      wingMeshes.push(m);
+    }
+    wingPivots.push(pivot);
+  }
+  function setWings(on) {
+    var body = getBody() || getHead();
+    if (!body || !ensureClasses()) return false;
+    if (on && wingPivots.length === 0) {
+      buildWing(body, -1);
+      buildWing(body, 1);
+    }
+    if (!on && wingPivots.length) {
+      for (var i = 0; i < wingPivots.length; i++) {
+        if (wingPivots[i].parent) wingPivots[i].parent.remove(wingPivots[i]);
+      }
+      wingPivots = [];
+      wingMeshes = [];
+    }
+    wingsWanted = on;
+    try { localStorage.setItem('nexi_wings', on ? '1' : '0'); } catch (e) {}
+    updateStatus(on ? 'Крылья расправлены 🪽' : 'Крылья убраны');
+    return true;
+  }
+  function recolorWings() {
+    if (!wingMeshes.length) return;
+    var base = parseInt(wingColor.slice(1), 16);
+    var dark = shadeHex(wingColor, 0.55);
+    var light = shadeHex(wingColor, 1.45);
+    for (var i = 0; i < wingMeshes.length; i++) {
+      var r = wingMeshes[i].userData.role;
+      wingMeshes[i].material.color.setHex(r === 'dark' ? dark : r === 'light' ? light : base);
+    }
+    updateStatus('Цвет крыльев: ' + wingColor);
+  }
+
+  /* ---------- Анимации ---------- */
+  var animT = 0;
+  (function decoLoop() {
+    requestAnimationFrame(decoLoop);
+    animT += 0.045;
+    for (var i = 0; i < wingPivots.length; i++) {
+      var dir = (i === 0) ? -1 : 1;
+      wingPivots[i].rotation.z = dir * Math.sin(animT) * 0.16;
+      wingPivots[i].rotation.y = dir * (0.12 + Math.cos(animT * 0.6) * 0.04);
+    }
+    if (halo) {
+      halo.position.y = halo.userData.baseY + Math.sin(animT * 1.4) * (halo.userData.bobA || 0.35);
+      halo.rotation.y += 0.012;
+    }
+  })();
+
+  /* ---------- СЕРДЦЕ + HP ---------- */
+  var hp = 0, hearts = [];
+  try { hp = parseInt(localStorage.getItem('nexi_hp') || '0', 10) || 0; } catch (e) {}
+  var hpEl = document.getElementById('hp-counter');
+  function showHp() { if (hpEl) hpEl.textContent = hp > 0 ? '❤ Здоровье: +' + hp + ' HP' : ''; }
+  showHp();
+  function addHeart() {
+    var head = getHead();
+    if (!head || !ensureClasses()) { alert('Персонаж ещё грузится — подожди секунду'); return; }
+    var RED = 0xff4d6d;
+    var heart = new MeshCtor(new BoxGeo(4.0, 3.0, 2.0), new MatCtor({ color: RED }));
+    heart.material.transparent = true;
+    heart.position.set(0, headTopY(head) + 2.5, 0);
+    heart.userData = { life: 0 };
+    box(heart, 2.4, 2.4, 2.0, -1.3, 2.0, 0, RED).material.transparent = true;
+    box(heart, 2.4, 2.4, 2.0,  1.3, 2.0, 0, RED).material.transparent = true;
+    box(heart, 2.0, 1.8, 2.0,  0, -2.2, 0, RED).material.transparent = true;
+    head.add(heart);
+    hearts.push(heart);
+    hp += 2;
+    try { localStorage.setItem('nexi_hp', String(hp)); } catch (e) {}
+    showHp();
+    var stage = document.getElementById('char-stage');
+    if (stage) {
+      if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+      var pop = document.createElement('div');
+      pop.textContent = '❤ +2 HP';
+      pop.style.cssText = 'position:absolute;left:50%;top:30%;transform:translateX(-50%);color:#ff6b81;font-size:24px;font-weight:bold;pointer-events:none;text-shadow:0 0 12px rgba(255,80,120,.8);animation:nw-pop 1.4s ease-out forwards;';
+      stage.appendChild(pop);
+      setTimeout(function () { pop.remove(); }, 1500);
+    }
+  }
+
+  /* ---------- ГРАДИЕНТ ---------- */
+  var PRESETS = {
+    'закат':   ['#F09819', '#EDDE5D'],
+    'океан':   ['#00C6FF', '#0072FF'],
+    'неон':    ['#FF00C8', '#00FFF7'],
+    'огонь':   ['#FF0000', '#FF7A00', '#FFD700'],
+    'лёд':     ['#8AE6FF', '#FFFFFF'],
+    'радуга':  ['#FF0000', '#FFA500', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF'],
+    'фиолет':  ['#7C3AED', '#A78BFA', '#F0ABFC']
+  };
+  var gradCount = 2;
+  var colorList = document.getElementById('grad-colors-list');
+
+  function buildColorRows(n, initial) {
+    if (!colorList) return;
+    colorList.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var row = document.createElement('div');
+      row.className = 'gp-color-row';
+      var sw = document.createElement('input');
+      var tx = document.createElement('input');
+      sw.type = 'color';
+      tx.type = 'text';
+      tx.maxLength = 7;
+      sw.value = (initial && initial[i]) ? initial[i] : '#7C3AED';
+      tx.value = sw.value.toUpperCase();
+      (function (sw, tx) {
+        sw.addEventListener('input', function () {
+          tx.value = sw.value.toUpperCase();
+          refreshPreview();
+        });
+        tx.addEventListener('input', function () {
+          var v = tx.value.trim();
+          if (/^#[0-9a-fA-F]{6}$/.test(v)) sw.value = v;
+          refreshPreview();
+        });
+      })(sw, tx);
+      row.appendChild(sw);
+      row.appendChild(tx);
+      colorList.appendChild(row);
+    }
+  }
+  function currentColors() {
+    var out = [];
+    if (!colorList) return out;
+    var rows = colorList.querySelectorAll('input[type=text]');
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i].value.trim().replace('#', '').toUpperCase();
+      if (/^[0-9A-F]{6}$/.test(v)) out.push(v);
+    }
+    return out;
+  }
+  function setCount(n, keepColors) {
+    n = Math.max(2, Math.min(8, n));
+    gradCount = n;
+    var cnt = document.getElementById('grad-count');
+    if (cnt) cnt.value = n;
+    var prev = keepColors ? currentColors() : null;
+    buildColorRows(n, prev);
+    refreshPreview();
+  }
+  var presetSel = document.getElementById('grad-preset');
+  if (presetSel) presetSel.addEventListener('change', function () {
+    var p = PRESETS[presetSel.value] || PRESETS['закат'];
+    setCount(p.length, false);
+    if (colorList) {
+      var swatches = colorList.querySelectorAll('input[type=color]');
+      var texts = colorList.querySelectorAll('input[type=text]');
+      for (var i = 0; i < swatches.length; i++) {
+        swatches[i].value = p[i] || '#7C3AED';
+        texts[i].value = p[i] || '#7C3AED';
+      }
+    }
+    refreshPreview();
+  });
+  var gMinus = document.getElementById('grad-minus');
+  var gPlus = document.getElementById('grad-plus');
+  if (gMinus) gMinus.onclick = function () { setCount(gradCount - 1, true); };
+  if (gPlus) gPlus.onclick = function () { setCount(gradCount + 1, true); };
+  buildColorRows(2, ['#F09819', '#EDDE5D']);
+
+  function copyText(t, okMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        updateStatus(okMsg);
+      } catch (e) {
+        updateStatus('Скопируй вручную из окошка «Код»');
+      }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { updateStatus(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function fmtFlags() {
+    var s = '';
+    if (document.getElementById('fmt-b') && document.getElementById('fmt-b').checked) s += '&l';
+    if (document.getElementById('fmt-i') && document.getElementById('fmt-i').checked) s += '&o';
+    if (document.getElementById('fmt-u') && document.getElementById('fmt-u').checked) s += '&n';
+    if (document.getElementById('fmt-s') && document.getElementById('fmt-s').checked) s += '&m';
+    return s;
+  }
+  function refreshPreview() {
+    var textEl = document.getElementById('grad-text');
+    var pv = document.getElementById('grad-preview');
+    var out = document.getElementById('grad-output');
+    if (!textEl || !pv || !out) return;
+    var text = textEl.value;
+    var colors = currentColors();
+    if (!text || colors.length < 2) {
+      pv.innerHTML = '<span style="color:#5d5580">Нужно минимум 2 корректных цвета</span>';
+      out.textContent = '—';
+      return;
+    }
+    function ch(hex, i) { return parseInt(hex.slice(i, i + 2), 16); }
+    function lerp(a, b, t) { return Math.round(a + (b - a) * t); }
+    function colorAt(t) {
+      var seg = t * (colors.length - 1);
+      var i = Math.min(colors.length - 2, Math.floor(seg));
+      var f = seg - i;
+      var A = colors[i], B = colors[i + 1];
+      return [lerp(ch(A, 0), ch(B, 0), f), lerp(ch(A, 2), ch(B, 2), f), lerp(ch(A, 4), ch(B, 4), f)];
+    }
+    var flags = fmtFlags();
+    var result = '', preview = '';
+    for (var i = 0; i < text.length; i++) {
+      var t = (text.length > 1) ? i / (text.length - 1) : 0;
+      var rgb = colorAt(t);
+      var hex = ((1 << 24) + (rgb[0] << 16) + (rgb[1] << 8) + rgb[2]).toString(16).slice(1).toUpperCase();
+      result += '&#' + hex + flags + text.charAt(i);
+      var style = 'color:rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+      if (flags.indexOf('&l') !== -1) style += ';font-weight:bold';
+      if (flags.indexOf('&o') !== -1) style += ';font-style:italic';
+      if (flags.indexOf('&n') !== -1) style += ';text-decoration:underline';
+      if (flags.indexOf('&m') !== -1) style += ';text-decoration:line-through';
+      preview += '<span style="' + style + '">' + esc(text.charAt(i)) + '</span>';
+    }
+    var prefix = document.getElementById('grad-prefix') ? document.getElementById('grad-prefix').value : '';
+    if (prefix) result = prefix + result;
+    out.textContent = result;
+    pv.innerHTML = preview;
+  }
+  var genBtn = document.getElementById('grad-gen');
+  if (genBtn) genBtn.onclick = function () {
+    var out = document.getElementById('grad-output');
+    if (!out || out.textContent === '—' || !out.textContent) {
+      refreshPreview();
+      updateStatus('Сначала введи текст — код появится ниже');
+      return;
+    }
+    copyText(out.textContent, 'Градиент скопирован ✅ — смотри превью, так это будет в игре');
+  };
+  var gt = document.getElementById('grad-text');
+  if (gt) gt.addEventListener('input', refreshPreview);
+  ['fmt-b','fmt-i','fmt-u','fmt-s','grad-prefix'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', refreshPreview);
+    if (el) el.addEventListener('input', refreshPreview);
+  });
+
+  /* ---------- СБРОС ---------- */
+  function resetAll() {
+    headMode = 'none';
+    applyHeadMode();
+    backMode = 'none';
+    applyBack();
+    setWings(false);
+    hp = 0;
+    try { localStorage.setItem('nexi_hp', '0'); } catch (e) {}
+    showHp();
+    updateStatus('Сброшено 🔄');
+  }
+
+  /* ---------- Кнопки ---------- */
+  function on(id, fn) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', fn);
+  }
+  on('btn-halo', function () {
+    headMode = (headMode === 'none') ? 'halo' : (headMode === 'halo') ? 'horns' : 'none';
+    if (!applyHeadMode()) alert('Персонаж ещё грузится — подожди секунду');
+  });
+  on('btn-back', function () {
+    backMode = (backMode === 'none') ? 'bag' : 'none';
+    if (!applyBack()) alert('Персонаж ещё грузится — подожди секунду');
+  });
+  on('btn-wings', function () {
+    if (!setWings(!wingsWanted)) alert('Персонаж ещё грузится — подожди секунду');
+  });
+  on('btn-heart', addHeart);
+  on('btn-grad', function () {
+    var p = document.getElementById('grad-panel');
+    if (p) p.classList.toggle('open');
+  });
+  on('btn-reset', resetAll);
+
+  /* ---------- Автонадевание после загрузки ---------- */
+  var tries = 0;
+  var bootTimer = setInterval(function () {
+    tries++;
+    var done = true;
+    if (headMode !== 'none' && !halo && !horns) { applyHeadMode(); done = false; }
+    if (backMode !== 'none' && !backItem) { applyBack(); done = false; }
+    if (wingsWanted && wingPivots.length === 0) { setWings(true); done = false; }
+    if (done || tries > 20) clearInterval(bootTimer);
+  }, 300);
+
+  /* ---------- Полёт сердец ---------- */
+  (function fx() {
+    requestAnimationFrame(fx);
+    for (var i = hearts.length - 1; i >= 0; i--) {
+      var h = hearts[i];
+      h.userData.life += 0.016;
+      h.position.y += 0.09;
+      h.rotation.y += 0.02;
+      var fade = 1 - h.userData.life / 1.6;
+      h.material.opacity = Math.max(0, fade);
+      var k = h.children || [];
+      for (var j = 0; j < k.length; j++) k[j].material.opacity = Math.max(0, fade);
+      if (fade <= 0) {
+        if (h.parent) h.parent.remove(h);
+        hearts.splice(i, 1);
+      }
+    }
+  })();
+
+  var st = document.createElement('style');
+  st.textContent = '@keyframes nw-pop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px) scale(1.15)}}';
+  document.head.appendChild(st);
+
+  /* ---------- Онлайн ---------- */
+  try {
+    fetch('https://api.mcsrvstat.us/3/nexiworld.mc.klauncher.gg')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.online && d.players) {
+          var n = d.players.online;
+          var el1 = document.getElementById('online-num');
+          if (el1) el1.textContent = n + ' / ' + (d.players.max || 10);
+          var el2 = document.getElementById('server-online');
+          if (el2) el2.textContent = n;
+          var el3 = document.getElementById('footer-online');
+          if (el3) el3.textContent = n;
+        }
+      })
+      .catch(function () {});
+  } catch (e) {}
+
+})();
+</script>
+
+<script>
+(function () {
+
+  var RULES = [
+    { n:'1.1', t:'Запрещается флуд, капс и неинформативная лексика в публичных чатах.', p:'мут от 20 минут до 2 часов.' },
+    { n:'1.2', t:'Запрещаются оскорбления игроков и персонала, дискриминация и переходы на личности.', p:'мут от 30 минут до перманентного; за оскорбления персонала — бан от 3 часов до перманентного.' },
+    { n:'1.3', t:'Запрещается обман игроков, выдача себя за персонал сервера и реклама сторонних проектов.', p:'мут от 30 минут до 12 часов; за рекламу — бан до перманентного.' },
+    { n:'1.4', t:'Запрещается обсуждение политики, пропаганда и обсуждение читов в чатах.', p:'мут от 1 часа до 3 дней.' },
+    { n:'2.1', t:'Запрещаются читы, скрипты, моды и любое ПО, дающее преимущество над другими игроками.', p:'бан от 30 дней до перманентного.' },
+    { n:'2.2', t:'Запрещается использование багов, дюпов и уязвимостей, а также их сокрытие от администрации.', p:'по усмотрению персонала, с изъятием добытых ресурсов.' },
+    { n:'2.3', t:'Запрещаются гриферство, кража и вандализм чужого имущества.', p:'от предупреждения до бана от 7 дней до перманентного.' },
+    { n:'2.4', t:'Запрещается убийство игроков без причины и без их согласия.', p:'штраф или бан от 7 до 30 дней.' },
+    { n:'2.5', t:'Запрещается взлом аккаунтов игроков, взлом сервера и DDoS-атаки.', p:'перманентный бан.' },
+    { n:'2.6', t:'Запрещаются действия, целенаправленно мешающие игре других игроков.', p:'предупреждение, бан до 3 дней.' },
+    { n:'2.7', t:'Запрещается вычисление и распространение сидов мира.', p:'бан.' },
+    { n:'3.1', t:'Игрок несёт полную ответственность за свой аккаунт. Ссылка на взлом не принимается в качестве оправдания.', p:'—' },
+    { n:'3.2', t:'Ники и скины должны быть приличными: без оскорблений, нецензурщины и сходства со скинами персонала.', p:'предупреждение; при отказе сменить ник или скин — бан на 3 дня.' },
+    { n:'3.3', t:'Запрещается передавать аккаунт третьим лицам, продавать его и выкупать ресурсы за реальные деньги.', p:'бан на 5 дней; за продажу аккаунта — перманентный бан.' },
+    { n:'3.4', t:'Запрещается создание дополнительных аккаунтов для обхода наказания.', p:'перманентный бан всех аккаунтов.' },
+    { n:'4.1', t:'Начиная игру на сервере, игрок автоматически соглашается со всеми правилами.', p:'—' },
+    { n:'4.2', t:'Администрация вправе изменить правила, изъять имущество, полученное с нарушением, и применять наказания по усмотрению.', p:'—' },
+    { n:'4.3', t:'Персонал обязан уважительно общаться с игроками, оперативно реагировать на нарушения и быть беспристрастным.', p:'—' },
+    { n:'4.4', t:'Персоналу запрещается злоупотребление правами: дублировать ресурсы, наказывать без оснований, разглашать информацию об игроках.', p:'вплоть до снятия с должности.' }
+  ];
+
+  var qMode = 'num';
+  var qCurrent = null, qAnswered = false;
+  var qTotal = 0, qRight = 0;
+  var examActive = false, examList = [], examPos = 0, examRight = 0;
+
+  var qQ = document.getElementById('q-question');
+  var qOpts = document.getElementById('q-options');
+  var qFb = document.getElementById('q-feedback');
+  var qScore = document.getElementById('q-score');
+  var qNextBtn = document.getElementById('q-next');
+  var btnNum = document.getElementById('q-mode-num');
+  var btnTxt = document.getElementById('q-mode-txt');
+  var btnEx = document.getElementById('q-mode-exam');
+
+  if (!qQ || !qOpts) return;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function escHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function distractors(r) {
+    var sameSec = RULES.filter(function (x) { return x.n.charAt(0) === r.n.charAt(0) && x !== r; });
+    if (sameSec.length < 3) sameSec = RULES.filter(function (x) { return x !== r; });
+    return shuffle(sameSec.slice()).slice(0, 3);
+  }
+
+  function setMode(m) {
+    qMode = m;
+    if (btnNum) btnNum.classList.toggle('active', m === 'num');
+    if (btnTxt) btnTxt.classList.toggle('active', m === 'txt');
+    if (btnEx) btnEx.classList.toggle('active', m === 'exam');
+    examActive = (m === 'exam');
+    if (examActive) {
+      examList = shuffle(RULES.slice()).slice(0, 10);
+      examPos = 0; examRight = 0;
+    }
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (examActive) {
+      if (examPos >= examList.length) return finishExam();
+      qCurrent = examList[examPos];
+      ask(qCurrent, (examPos % 2 === 0) ? 'num' : 'txt', 'Вопрос ' + (examPos + 1) + ' из 10 — ');
+    } else {
+      qCurrent = RULES[Math.floor(Math.random() * RULES.length)];
+      ask(qCurrent, qMode, '');
+    }
+  }
+
+  function ask(r, mode, prefix) {
+    qAnswered = false;
+    qFb.textContent = '';
+    qFb.className = 'q-feedback';
+    qNextBtn.style.display = 'none';
+    var opts = shuffle(distractors(r).concat([r]));
+    qOpts.innerHTML = '';
+    if (mode === 'num') {
+      qQ.innerHTML = prefix + 'Что означает пункт <b class="rn">' + r.n + '</b>?';
+      opts.forEach(function (o) {
+        var b = document.createElement('button');
+        b.className = 'q-opt';
+        b.textContent = o.t;
+        b.onclick = function () { answer(this, o === r, r); };
+        qOpts.appendChild(b);
+      });
+    } else {
+      qQ.innerHTML = prefix + 'Какой пункт описывает это правило?<br><span class="q-text">«' + escHtml(r.t) + '»</span>';
+      opts.forEach(function (o) {
+        var b = document.createElement('button');
+        b.className = 'q-opt';
+        b.innerHTML = '<b class="rn">' + o.n + '</b>';
+        b.onclick = function () { answer(this, o === r, r); };
+        qOpts.appendChild(b);
+      });
+    }
+  }
+
+  function answer(btn, ok, r) {
+    if (qAnswered) return;
+    qAnswered = true;
+    var kids = qOpts.querySelectorAll('.q-opt');
+    for (var i = 0; i < kids.length; i++) kids[i].disabled = true;
+    btn.classList.add(ok ? 'correct' : 'wrong');
+
+    if (!ok && !examActive) {
+      for (var k = 0; k < kids.length; k++) {
+        var el = kids[k];
+        var match = (qMode === 'num') ? (el.textContent === r.t) : (el.textContent.trim() === r.n);
+        if (match) el.classList.add('correct');
+      }
+    }
+    if (ok) {
+      qRight++;
+      qFb.textContent = 'Верно! ✅';
+      qFb.className = 'q-feedback good';
+    } else {
+      qFb.textContent = examActive ? 'Неверно. ✖ (результат узнаешь в конце)' : 'Неверно. Правильный ответ подсвечен зелёным.';
+      qFb.className = 'q-feedback bad';
+    }
+    if (!examActive && r.p && r.p !== '—') qFb.textContent += ' Наказание: ' + r.p;
+
+    if (examActive) {
+      if (ok) examRight++;
+      examPos++;
+      qScore.textContent = 'Экзамен: отвечено ' + examPos + ' из 10';
+      qNextBtn.textContent = (examPos >= examList.length) ? 'Результат →' : 'Следующий вопрос →';
+    } else {
+      qTotal++;
+      qScore.textContent = 'Счёт: ' + qRight + ' из ' + qTotal + ' (' + Math.round(qRight / qTotal * 100) + '%)';
+      qNextBtn.textContent = 'Следующий вопрос →';
+    }
+    qNextBtn.style.display = 'inline-block';
+  }
+
+  function finishExam() {
+    qQ.innerHTML = '🎓 Экзамен завершён!';
+    qOpts.innerHTML = '';
+    var passed = examRight >= 8;
+    qFb.textContent = passed
+      ? 'Сдано! ' + examRight + ' из 10 — ты отлично знаешь правила 🎉'
+      : 'Не сдано: ' + examRight + ' из 10. Перечитай правила и попробуй снова.';
+    qFb.className = 'q-feedback ' + (passed ? 'good' : 'bad');
+    qScore.textContent = 'Для сдачи нужно 8 из 10';
+    qNextBtn.textContent = 'Пройти заново';
+    qNextBtn.style.display = 'inline-block';
+  }
+
+  if (qNextBtn) qNextBtn.onclick = function () {
+    if (examActive && examPos >= examList.length) {
+      examList = shuffle(RULES.slice()).slice(0, 10);
+      examPos = 0; examRight = 0;
+    }
+    nextQuestion();
+  };
+  if (btnNum) btnNum.onclick = function () { setMode('num'); };
+  if (btnTxt) btnTxt.onclick = function () { setMode('txt'); };
+  if (btnEx) btnEx.onclick = function () { setMode('exam'); };
+
+})();
+
