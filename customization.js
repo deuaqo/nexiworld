@@ -2,8 +2,8 @@
 (function () {
   'use strict';
 
-  var RENAME_COST = 50; // цена смены имени (0 — если хочешь бесплатно)
-  var COIN = 'NX';      // название твоей валюты — меняется тут и подхватывается везде
+  var RENAME_COST = 50;
+  var COIN = 'NX';
 
   function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -300,7 +300,7 @@
   se2.textContent = animCSS;
   document.head.appendChild(se2);
 
-  /* ---------- ЛОТЕРЕЯ ---------- */
+  /* ---------- ЛОТЕРЕЯ (исправленная) ---------- */
   var LOTTO_COST = 20;
   var spinning = false;
   var LOTTO = [
@@ -321,8 +321,8 @@
     '.nxs-lotto-sub{color:#8f8aa8;font-size:12px;margin:6px 0 12px}',
     '.nxs-lotto-window{position:relative;width:420px;max-width:100%;height:80px;margin:0 auto;overflow:hidden;border-radius:12px;background:#0d0b1a;border:1px solid #34304a}',
     '.nxs-marker{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#7c3aed;box-shadow:0 0 10px #7c3aed;z-index:2}',
-    '.nxs-lotto-strip{display:flex;height:100%;align-items:center;will-change:transform}',
-    '.nxs-cell{flex:0 0 84px;height:60px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#0b0a12;box-sizing:border-box}',
+    '.nxs-lotto-strip{display:inline-flex;height:100%;align-items:center;width:max-content;will-change:transform}',
+    '.nxs-cell{flex:0 0 84px;width:84px;height:60px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#0b0a12;box-sizing:border-box}',
     '.nxs-spin-btn{margin-top:14px}'
   ].join('\n');
   var se3 = document.createElement('style');
@@ -354,12 +354,13 @@
     updCoins();
     spinning = true;
     var strip = document.getElementById('nxs-strip');
+    if (!strip) { spinning = false; return; }
     strip.style.transition = 'none';
     strip.style.transform = 'translateX(0)';
     void strip.offsetWidth;
     var prizeIdx = Math.floor(Math.random() * LOTTO.length);
     var pos = 10 * LOTTO.length + prizeIdx;
-    var cell = 84, win = 420;
+    var cell = 84, win = Math.min(420, strip.parentNode.clientWidth || 420);
     var offset = pos * cell + cell / 2 - win / 2;
     strip.style.transition = 'transform 4s cubic-bezier(.15,.85,.25,1)';
     strip.style.transform = 'translateX(-' + offset + 'px)';
@@ -388,9 +389,9 @@
     { id: 'heads',    icon: '🎩', label: 'Оформление шапки' }
   ];
   var CAT_SUB = {
-    bg: 'Фон применяется к баннеру профиля.',
+    bg: 'Фон применяется к баннеру профиля. Внизу — можно поставить СВОЮ картинку (файл или ссылка).',
     frames: 'Рамка вокруг аватара — её видят все.',
-    themes: 'Цветовая палитра баннера профиля.',
+    themes: 'Цветовая палитра. Внизу — можно собрать СВОЮ тему бесплатно.',
     badges: 'Плашка возле твоего ника.',
     showcase: 'Купленные предметы появляются в витрине.',
     heads: 'Элемент поверх баннера профиля.'
@@ -487,11 +488,13 @@
     html += '<div class="nxs-grid">';
     filtered(cat).forEach(function (it) { html += cardHTML(it, cat); });
     html += '</div>';
+    html += '<div id="nxs-custom-slot"></div>';
     html += LOTTERY_HTML();
     html += '</div>';
     sec.innerHTML = html;
     bind();
     updCoins();
+    if (window.NXCUSTOM && window.NXCUSTOM.mount) window.NXCUSTOM.mount();
   }
 
   /* ---------- ПРИМЕНЕНИЕ ПОКУПОК ---------- */
@@ -507,9 +510,16 @@
     S('nxs2_frame', it.id);
   }
   function applyBgOrTheme(it, kind) {
-    var el = document.getElementById('profile-bg');
-    if (el) el.style.background = it.css || it.grad;
-    S(kind === 'themes' ? 'nxs2_theme' : 'nxs2_bg', it.id);
+    if (kind === 'bg') { /* фоны перехватываются "своим фоном", если он задан */
+      var custom = L('nxw_custom_bg', '');
+      if (!custom) { var el = document.getElementById('profile-bg'); if (el) { el.style.backgroundImage = ''; el.style.background = it.css; } }
+      S('nxs2_bg', it.id);
+    } else {
+      S('nxs2_theme', it.id);
+      try { localStorage.removeItem('nxw_custom_theme'); } catch (e) {}
+      var el2 = document.getElementById('profile-bg');
+      if (el2) { el2.style.backgroundImage = ''; el2.style.background = it.grad; }
+    }
   }
   function applyBadge(it) {
     var idRow = document.getElementById('kl-id');
@@ -676,7 +686,7 @@
   else boot();
 })();
 
-/* ===== NEXIWORLD ADD-ON 4.0: бейджи, цены, колесо фортуны, аватарки, темы, админ-панель ===== */
+/* ===== NEXIWORLD ADD-ON 4.1: бейджи, цены, свой фон, своя тема, аватарки, админ ===== */
 (function () {
   'use strict';
 
@@ -726,190 +736,119 @@
     });
   });
 
-  /* ---------- КОЛЕСО ФОРТУНЫ ---------- */
-  var WHEEL_CSS = [
-    '@keyframes nxw-popin{0%{opacity:0;transform:translateY(20px) scale(.95)}100%{opacity:1;transform:none}}',
-    '@keyframes nxw-shine{0%{opacity:.25}50%{opacity:.6}100%{opacity:.25}}',
-    '@keyframes nxw-celebrate{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.5)}}',
-    '.nxw-wheel{max-width:720px;margin:50px auto 0;background:linear-gradient(160deg,rgba(40,30,80,.95),rgba(18,15,34,.95));border:2px solid rgba(160,120,255,.4);border-radius:24px;padding:26px;text-align:center;color:#e8e2ff;box-shadow:0 0 40px rgba(124,58,237,.25);animation:nxw-popin .6s ease}',
-    '.nxw-wheel-title{font-size:14px;letter-spacing:3px;color:#c9b6ff;font-weight:800}',
-    '.nxw-wheel-sub{color:#9a8fd0;font-size:13px;margin:8px 0 18px}',
-    '.nxw-arena{position:relative;width:440px;height:440px;max-width:100%;margin:0 auto}',
-    '.nxw-wheel-ring{position:absolute;inset:0;border-radius:50%;border:6px solid #2a2550;box-shadow:0 0 30px rgba(124,58,237,.5),inset 0 0 30px rgba(0,0,0,.6)}',
-    '.nxw-wheel-face{position:absolute;inset:0;border-radius:50%;transition:transform 5.2s cubic-bezier(.12,.75,.2,1)}',
-    '.nxw-wheel-glow{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.35),transparent 65%);animation:nxw-shine 2.2s ease infinite;pointer-events:none}',
-    '.nxw-seg{position:absolute;left:50%;top:50%;width:50%;height:50%;transform-origin:0 0;clip-path:polygon(0 0,100% 0,100% 100%);display:flex;align-items:flex-start;justify-content:center}',
-    '.nxw-seg-lbl{margin-top:34px;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);transform:rotate(9deg)}',
-    '.nxw-hub{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c026d3);border:4px solid #221a45;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:3;box-shadow:0 0 20px rgba(124,58,237,.7)}',
-    '.nxw-pointer{position:absolute;left:50%;top:-18px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #ffd700;z-index:4;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}',
-    '.nxw-prizes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}',
-    '.nxw-prize{background:rgba(255,255,255,.06);border:1px solid rgba(160,120,255,.3);border-radius:10px;padding:5px 12px;font-size:12px;font-weight:700}',
-    '.nxw-spin2{margin-top:16px;font-size:15px;padding:12px 28px;border-radius:14px;border:none;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-weight:800;box-shadow:0 0 18px rgba(124,58,237,.5)}',
-    '.nxw-spin2:disabled{opacity:.5;cursor:default}',
-    '.nxw-timer{margin-top:10px;color:#fbbf24;font-size:13px;font-weight:700}',
-    '.nxw-confetti{position:absolute;font-size:22px;pointer-events:none;animation:nxw-celebrate 1.6s ease-out forwards;z-index:5}',
-    '@media(max-width:520px){.nxw-arena{width:300px;height:300px}.nxw-hub{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:20px}}'
+  /* ---------- СВОЙ ФОН (файл или ссылка) + СВОЯ ТЕМА (бесплатно для всех) ---------- */
+  var CUSTOM_CSS = [
+    '.nxs-custom{max-width:640px;margin:30px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:18px;text-align:center;color:#e8e2ff}',
+    '.nxs-custom-title{font-size:12px;letter-spacing:2px;color:#a68ce0}',
+    '.nxs-custom-sub{color:#8f8aa8;font-size:12px;margin:6px 0 12px}',
+    '.nxs-cfile{display:inline-block;background:#7c3aed;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;cursor:pointer;margin:4px}',
+    '.nxs-cfile:hover{filter:brightness(1.1)}',
+    '.nxs-curl{flex:1;min-width:200px;max-width:320px;background:rgba(0,0,0,.35);border:1px solid #443f66;border-radius:10px;color:#fff;padding:9px 12px}',
+    '.nxs-cpick{width:38px;height:32px;padding:0;border:2px solid #fff;border-radius:8px;background:none;cursor:pointer}',
+    '.nxs-cbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:10px}'
   ].join('\n');
-  var st1 = document.createElement('style'); st1.textContent = WHEEL_CSS; document.head.appendChild(st1);
+  var st4 = document.createElement('style'); st4.textContent = CUSTOM_CSS; document.head.appendChild(st4);
 
-  var WHEEL_PRIZES = [
-    { label: '+50',            amount: 50,   color: '#22c55e' },
-    { label: '+10',            amount: 10,   color: '#334155' },
-    { label: '+200',           amount: 200,  color: '#f59e0b' },
-    { label: '+25',            amount: 25,   color: '#0ea5e9' },
-    { label: '+500',           amount: 500,  color: '#a855f7' },
-    { label: '+5',             amount: 5,    color: '#475569' },
-    { label: '+100',           amount: 100,  color: '#22d3ee' },
-    { label: 'Пусто',          amount: 0,    color: '#1f2937' },
-    { label: 'ДЖЕКПОТ +1000',  amount: 1000, color: '#ffd700' },
-    { label: '+75',            amount: 75,   color: '#ec4899' },
-    { label: '+150',           amount: 150,  color: '#34d399' },
-    { label: 'Пусто',          amount: 0,    color: '#1f2937' }
-  ];
-  var SEG = 360 / WHEEL_PRIZES.length;
-  var lastSpin = parseInt(L('nxw_wheel_last', '0'), 10) || 0;
-  var FREE_CD = 30 * 60 * 1000; // 30 минут
-  var wheelSpin = false;
-
-  function buildWheelFace() {
-    var f = document.createElement('div');
-    f.className = 'nxw-wheel-face';
-    var grads = [];
-    WHEEL_PRIZES.forEach(function (p, i) {
-      grads.push((p.color || '#333') + ' ' + (i * SEG) + 'deg,' + (p.color || '#333') + ' ' + ((i + 1) * SEG) + 'deg');
-    });
-    f.style.background = 'conic-gradient(' + grads.join(',') + ')';
-    WHEEL_PRIZES.forEach(function (p, i) {
-      var s = document.createElement('div');
-      s.className = 'nxw-seg';
-      s.style.transform = 'rotate(' + (i * SEG + SEG / 2) + 'deg)';
-      s.innerHTML = '<span class="nxw-seg-lbl">' + p.label + '</span>';
-      f.appendChild(s);
-    });
-    return f;
-  }
-  function canFreeSpin() { return (Date.now() - lastSpin) >= FREE_CD; }
-  function cdLeft() { return Math.max(0, FREE_CD - (Date.now() - lastSpin)); }
-  function fmtCd(ms) {
-    var s = Math.ceil(ms / 1000), m = Math.floor(s / 60);
-    return (m < 10 ? '0' : '') + m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
-  }
-  function coinsVal() { return parseInt(L('nxs_coins', '30'), 10) || 0; }
-  function setCoins(v) {
-    API.coins(v);
-    var a = document.getElementById('nxs-coins'); if (a) a.textContent = v;
-    var b = document.getElementById('nx-coins2'); if (b) b.textContent = v + ' NX';
-  }
-
-  function spinWheel(free) {
-    if (wheelSpin) return;
-    if (!free) {
-      if (coinsVal() < 50) { alert('Не хватает NX: крутка стоит 50 NX. Либо жди бесплатную крутку!'); return; }
-      if (!confirm('Крутить колесо за 50 NX?')) return;
-      setCoins(coinsVal() - 50);
-    }
-    lastSpin = Date.now(); S('nxw_wheel_last', String(lastSpin));
-    wheelSpin = true;
-    var btn = document.getElementById('nxw-wheel-btn');
-    if (btn) btn.disabled = true;
-    var face = document.getElementById('nxw-face');
-    if (!face) { wheelSpin = false; return; }
-    var base = parseInt(face.dataset.rot || '0', 10);
-    var prizeIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
-    var extra = 360 * 6 + (360 - (prizeIdx * SEG + SEG / 2)) - (base % 360);
-    if (extra < 0) extra += 360;
-    var rot = base + extra;
-    face.dataset.rot = String(rot);
-    face.style.transform = 'rotate(' + rot + 'deg)';
-    var res = document.getElementById('nxw-wheel-res');
-    res.textContent = 'Барабан крутится... 🎡';
-    setTimeout(function () {
-      var p = WHEEL_PRIZES[prizeIdx];
-      if (p.amount > 0) {
-        setCoins(coinsVal() + p.amount);
-        res.textContent = '🎉 Выпало: ' + p.label + ' NX!';
-        confettiBurst(p.color);
-      } else {
-        res.textContent = '😐 Пусто. Жди бесплатную крутку или крутись за NX!';
-      }
-      wheelSpin = false;
-      refreshWheelBtn();
-    }, 5300);
-  }
-  function confettiBurst(color) {
-    var arena = document.querySelector('.nxw-arena');
-    if (!arena) return;
-    var items = ['✨', '🎉', '⭐', '💥', '🪙'];
-    for (var i = 0; i < 10; i++) {
-      var c = document.createElement('div');
-      c.className = 'nxw-confetti';
-      c.textContent = items[i % items.length];
-      c.style.left = (20 + Math.random() * 60) + '%';
-      c.style.top = (10 + Math.random() * 40) + '%';
-      c.style.color = color;
-      c.style.animationDelay = (Math.random() * 0.4) + 's';
-      arena.appendChild(c);
-      (function (el) { setTimeout(function () { el.remove(); }, 2000); })(c);
+  function applyCustomBg() {
+    var src = L('nxw_custom_bg', '');
+    if (!src) return;
+    var el = document.getElementById('profile-bg');
+    if (el) {
+      el.style.background = 'url("' + src + '") center/cover no-repeat';
     }
   }
-  function refreshWheelBtn() {
-    var btn = document.getElementById('nxw-wheel-btn');
-    var t = document.getElementById('nxw-wheel-timer');
-    if (!btn) return;
-    if (canFreeSpin()) {
-      btn.disabled = wheelSpin;
-      btn.textContent = wheelSpin ? 'Крутится...' : '🎡 Крутить БЕСПЛАТНО';
-      if (t) t.textContent = 'Бесплатная крутка доступна!';
-    } else {
-      btn.disabled = wheelSpin;
-      btn.textContent = wheelSpin ? 'Крутится...' : '🎡 Крутить за 50 NX';
-      if (t) t.textContent = 'Бесплатная крутка через ' + fmtCd(cdLeft());
-    }
+  function applyCustomTheme() {
+    var raw = L('nxw_custom_theme', '');
+    if (!raw) return;
+    try {
+      var c = JSON.parse(raw);
+      var el = document.getElementById('profile-bg');
+      if (el) { el.style.backgroundImage = ''; el.style.background = 'linear-gradient(135deg,' + c.c1 + ',' + c.c2 + ')'; }
+      document.body.style.setProperty('--nxw-tbg1', c.c2);
+      document.body.style.setProperty('--nxw-tbg2', c.c1);
+      document.body.style.setProperty('--nxw-tacc1', c.c1);
+      document.body.style.setProperty('--nxw-tacc2', c.c2);
+      document.body.classList.add('nxw-theme');
+      document.querySelectorAll('.site-header,.site-footer,.btn-primary,#account-btn').forEach(function (e) { e.classList.add('nxw-theme'); });
+    } catch (e) {}
   }
-  setInterval(function () {
-    var t = document.getElementById('nxw-wheel-timer');
-    if (t && !wheelSpin) refreshWheelBtn();
-  }, 1000);
+  function clearCustomBg() {
+    try { localStorage.removeItem('nxw_custom_bg'); } catch (e) {}
+    var el = document.getElementById('profile-bg');
+    if (el) el.style.background = '';
+    if (API) API.render();
+  }
+  function clearCustomTheme() {
+    try { localStorage.removeItem('nxw_custom_theme'); } catch (e) {}
+    if (API) API.render();
+    location.reload();
+  }
 
-  function WHEEL_HTML() {
-    return '<div class="nxw-wheel" id="nxw-wheel">' +
-      '<div class="nxw-wheel-title">— КОЛЕСО ФОРТУНЫ —</div>' +
-      '<div class="nxw-wheel-sub">Каждые 30 минут — бесплатная крутка! Или крути за 50 NX когда хочешь.</div>' +
-      '<div class="nxw-arena">' +
-        '<div class="nxw-wheel-glow"></div>' +
-        '<div class="nxw-wheel-ring"></div>' +
-        '<div id="nxw-face-host"></div>' +
-        '<div class="nxw-pointer"></div>' +
-        '<div class="nxw-hub">🎰</div>' +
+  function CUSTOM_HTML() {
+    return '<div class="nxs-custom">' +
+      '<div class="nxs-custom-title">— СВОЙ ФОН (бесплатно) —</div>' +
+      '<div class="nxs-custom-sub">Загрузи картинку из файла или вставь ссылку — она станет фоном профиля.</div>' +
+      '<div class="nxs-cbtns">' +
+      '<label class="nxs-cfile">📁 Выбрать файл<input type="file" id="nxs-cfile-in" accept="image/*" style="display:none"></label>' +
+      '<input class="nxs-curl" id="nxs-curl-in" placeholder="Ссылка на картинку (https://...)">' +
+      '<button class="nx-btn" id="nxs-curl-ok">Применить ссылку</button>' +
+      '<button class="nx-btn" id="nxs-cbg-clear" style="background:rgba(30,25,55,.8)">Сбросить фон</button>' +
       '</div>' +
-      '<div class="nxw-prizes">' + WHEEL_PRIZES.map(function (p) { return '<span class="nxw-prize" style="border-color:' + p.color + '66;color:' + p.color + '">' + p.label + '</span>'; }).join('') + '</div>' +
-      '<button class="nxw-spin2" id="nxw-wheel-btn">🎡 Крутить БЕСПЛАТНО</button>' +
-      '<div class="nxw-timer" id="nxw-wheel-timer"></div>' +
-      '<div class="nxw-wheel-sub" id="nxw-wheel-res">Удачи!</div>' +
+      '<div class="nxs-custom-title" style="margin-top:16px">— СВОЯ ТЕМА (бесплатно, для всех) —</div>' +
+      '<div class="nxs-custom-sub">Два цвета: первый и второй. Весь сайт перекрасится под них.</div>' +
+      '<div class="nxs-cbtns">' +
+      '<span style="font-size:12px;color:#a68ce0">Цвет 1</span>' +
+      '<input type="color" class="nxs-cpick" id="nxs-tc1" value="' + (L('nxw_tc1', '#7c3aed')) + '">' +
+      '<span style="font-size:12px;color:#a68ce0">Цвет 2</span>' +
+      '<input type="color" class="nxs-cpick" id="nxs-tc2" value="' + (L('nxw_tc2', '#c026d3')) + '">' +
+      '<button class="nx-btn" id="nxs-tok">Применить тему</button>' +
+      '<button class="nx-btn" id="nxs-tclear" style="background:rgba(30,25,55,.8)">Сбросить тему</button>' +
+      '</div>' +
       '</div>';
   }
-  function mountWheel() {
-    var host = document.getElementById('nxw-face-host');
-    if (!host || host.dataset.mounted) return;
-    host.dataset.mounted = '1';
-    var face = buildWheelFace();
-    face.id = 'nxw-face';
-    host.appendChild(face);
-    var btn = document.getElementById('nxw-wheel-btn');
-    if (btn) btn.onclick = function () { spinWheel(canFreeSpin()); };
-    refreshWheelBtn();
+  function mountCustom() {
+    var slot = document.getElementById('nxs-custom-slot');
+    if (!slot || slot.dataset.mounted) return;
+    slot.dataset.mounted = '1';
+    slot.innerHTML = CUSTOM_HTML();
+    var fi = document.getElementById('nxs-cfile-in');
+    if (fi) fi.onchange = function () {
+      if (!fi.files || !fi.files[0]) return;
+      var r = new FileReader();
+      r.onload = function () {
+        S('nxw_custom_bg', String(r.result));
+        applyCustomBg();
+        alert('Фон установлен из файла!');
+      };
+      r.readAsDataURL(fi.files[0]);
+    };
+    var uo = document.getElementById('nxs-curl-ok');
+    if (uo) uo.onclick = function () {
+      var v = document.getElementById('nxs-curl-in').value.trim();
+      if (!/^https?:\/\//i.test(v)) { alert('Вставь ссылку, начинающуюся с https:// или http://'); return; }
+      S('nxw_custom_bg', v);
+      applyCustomBg();
+      alert('Фон установлен по ссылке!');
+    };
+    var bc = document.getElementById('nxs-cbg-clear');
+    if (bc) bc.onclick = clearCustomBg;
+    var to = document.getElementById('nxs-tok');
+    if (to) to.onclick = function () {
+      var c1 = document.getElementById('nxs-tc1').value;
+      var c2 = document.getElementById('nxs-tc2').value;
+      S('nxw_tc1', c1); S('nxw_tc2', c2);
+      S('nxw_custom_theme', JSON.stringify({ c1: c1, c2: c2 }));
+      try { localStorage.removeItem('nxs2_theme'); } catch (e) {}
+      applyCustomTheme();
+      alert('Своя тема применена — сайт перекрашен!');
+    };
+    var tc = document.getElementById('nxs-tclear');
+    if (tc) tc.onclick = clearCustomTheme;
   }
-  var shopSec = document.getElementById('customization');
-  function injectWheel() {
-    if (!shopSec) shopSec = document.getElementById('customization');
-    if (!shopSec) return;
-    if (!document.getElementById('nxw-wheel')) {
-      shopSec.insertAdjacentHTML('beforeend', WHEEL_HTML());
-    }
-    mountWheel();
-  }
-  setInterval(injectWheel, 1500);
-  injectWheel();
+  setInterval(function () {
+    mountCustom();
+    if (L('nxw_custom_bg', '')) applyCustomBg();
+  }, 1200);
 
   /* ---------- ВЫБОР АВАТАРКИ И УГЛА ФОНА ---------- */
   var PICK_CSS = [
@@ -945,7 +884,7 @@
     var e = document.createElement('div');
     e.id = 'nxw-corner-el';
     e.textContent = icon;
-    e.style.cssText = 'position:absolute;bottom:12px;right:20px;font-size:34px;transform:rotate(10deg);z-index:2;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));';
+    e.style.cssText = 'position:absolute;bottom:12px;right:64px;font-size:34px;transform:rotate(10deg);z-index:2;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));';
     hero.appendChild(e);
     S('nxw_corner', icon);
   }
@@ -1000,6 +939,7 @@
   ].join('\n');
   document.head.appendChild(THEME_CSS);
   function applyTheme() {
+    if (L('nxw_custom_theme', '')) return; /* своя тема в приоритете */
     var id = L('nxs2_theme', '');
     var t = null;
     if (id && API) t = API.itemOf('themes', id);
@@ -1045,6 +985,12 @@
   }
   function readNick2() {
     return L('nx_nick', '') || (function () { try { return (JSON.parse(L('nexi_user', 'null')) || {}).nick || ''; } catch (e) { return ''; } })();
+  }
+  function coinsVal() { return parseInt(L('nxs_coins', '30'), 10) || 0; }
+  function setCoins(v) {
+    API.coins(v);
+    var a = document.getElementById('nxs-coins'); if (a) a.textContent = v;
+    var b = document.getElementById('nx-coins2'); if (b) b.textContent = v + ' NX';
   }
   function applyAdminEffect(nick, eff) {
     var i = admins.findIndex(function (a) { return a.nick === nick; });
@@ -1153,9 +1099,10 @@
     if (L('nxw_avatar')) applyAvatar(L('nxw_avatar'));
     if (L('nxw_corner')) applyCorner(L('nxw_corner'));
     applyTheme();
+    if (L('nxw_custom_theme', '')) applyCustomTheme();
+    else if (L('nxw_custom_bg', '')) applyCustomBg();
     renderAdminVisual();
     injectAdminBtn();
-    injectWheel();
     if (API) API.render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot4);
