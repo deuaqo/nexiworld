@@ -1398,57 +1398,143 @@
     });
   }
 
-  /* ---------- ПАНЕЛЬ АДМИНА ---------- */
-  function adminPanel() {
-    var m = document.createElement('div');
-    m.className = 'nxw-modal';
-    var me = readNick2() || 'Гость';
-    m.innerHTML = '<div class="nxw-modal-box"><div class="nxw-modal-title">🛡 ПАНЕЛЬ АДМИНИСТРАТОРА</div>' +
-      '<div style="font-size:14px;margin-bottom:10px">Ты: <b>' + me + '</b> ' + (isAdmin ? '<span class="nxw-admin-tag">АДМИН</span>' : '') + '</div>' +
-      (isAdmin ?
-        '<div class="nx-note">✨ Двойной клик по нику — панель эффектов (3 раздела × 100: ник, рамка, лучи).</div>' +
-        '<div class="nx-note">🖼 Двойной клик по аватарке — своя картинка из файла.</div>' +
-        '<div class="nx-note">🏞 Двойной клик по баннеру профиля — свой фон из файла.</div>' +
-        '<div class="nxw-admin-row" style="margin-top:12px">' +
-        '<button class="nx-btn" id="nxw-admin-eff-btn">🎨 Открыть эффекты (300 шт)</button></div>' +
-        '<div style="margin-top:12px">Начислить NX:</div>' +
-        '<div class="nxw-admin-row">' +
-        '<input class="nx-input" id="nxw-admin-give" placeholder="Сумма (себе)">' +
-        '<button class="nx-btn" id="nxw-admin-give-btn" style="background:linear-gradient(135deg,#22c55e,#4ade80);color:#052e13">Начислить</button></div>' +
-        '<div class="nx-note">Выйти из админа:</div><button class="nx-btn" id="nxw-admin-out" style="background:rgba(30,25,55,.8)">Снять права</button>'
-        :
-        '<input class="nx-input" id="nxw-admin-pass" type="password" placeholder="Пароль администрации" style="flex:1;min-width:100%">' +
-        '<button class="nx-btn" id="nxw-admin-in" style="width:100%;margin-top:10px">Войти</button>') +
-      '<button class="nxw-gal-close" id="nxw-admin-close">Закрыть</button></div>';
-    document.body.appendChild(m);
-    m.querySelector('#nxw-admin-close').onclick = function () { m.remove(); };
-    m.onclick = function (e) { if (e.target === m) m.remove(); };
-    if (isAdmin) {
-      m.querySelector('#nxw-admin-eff-btn').onclick = function () { m.remove(); effectPanel(); };
-      var gb = m.querySelector('#nxw-admin-give-btn');
-      if (gb) gb.onclick = function () {
-        var n = parseInt(m.querySelector('#nxw-admin-give').value, 10) || 0;
-        setCoins(coinsVal() + n);
-        m.remove(); alert('Начислено ' + n + ' NX');
-      };
-      var out = m.querySelector('#nxw-admin-out');
-      if (out) out.onclick = function () { S('nxw_admin', '0'); m.remove(); location.reload(); };
-    } else {
-      m.querySelector('#nxw-admin-in').onclick = function () {
-        if (m.querySelector('#nxw-admin-pass').value === ADMIN_PASS) {
-          S('nxw_admin', '1'); m.remove(); location.reload();
-        } else { alert('Неверный пароль'); }
-      };
-    }
+   /* ---------- АДМИН: 100+100+100 ЭФФЕКТОВ + СВОЯ АВАТАРКА И ФОН ФАЙЛОМ ---------- */
+  var ADMIN_PASS = 'admin2026'; // ← СМЕНИ ПАРОЛЬ ТУТ
+  var ADMIN_CSS = [
+    '@keyframes nxw-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}',
+    '@keyframes nxw-hue-shadow{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}',
+    '.nxw-admin-btn{position:fixed;bottom:18px;left:18px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.9);color:#cfc9ea;font-size:22px;cursor:pointer;z-index:9998;filter:grayscale(1)}',
+    '.nxw-admin-btn:hover{filter:grayscale(0);border-color:#7c3aed}',
+    '.nxw-admin-tag{display:inline-flex;align-items:center;background:linear-gradient(135deg,#dc2626,#f59e0b);color:#fff;border-radius:20px;padding:2px 12px;font-size:11px;font-weight:800;margin-left:8px;box-shadow:0 0 12px rgba(220,38,38,.6)}',
+    '.nxw-admin-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}',
+    '.nxw-eff-tabs{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}',
+    '.nxw-eff-tab{padding:9px 16px;border-radius:10px;border:1px solid rgba(160,120,255,.35);background:rgba(30,25,55,.7);color:#cfc6f5;font-size:12px;font-weight:800;cursor:pointer}',
+    '.nxw-eff-tab.active{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;border-color:transparent}',
+    '.nxw-eff-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;max-height:240px;overflow:auto;padding:2px}',
+    '.nxw-eff-it{border-radius:10px;padding:12px 4px;font-size:11px;font-weight:800;color:#fff;text-align:center;cursor:pointer;border:2px solid transparent;text-shadow:0 1px 3px rgba(0,0,0,.6)}',
+    '.nxw-eff-it:hover{transform:scale(1.08);border-color:#fff}',
+    '.nxw-eff-cat{padding:5px 12px;border-radius:8px;border:1px solid rgba(160,120,255,.35);background:rgba(30,25,55,.7);color:#cfc6f5;font-size:11px;font-weight:700;cursor:pointer}',
+    '.nxw-eff-cat.active{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;border-color:transparent}',
+    '.nxw-eff-my{margin-top:10px;padding:10px;border-radius:10px;background:rgba(10,8,22,.6);border:1px solid rgba(160,120,255,.2);font-weight:800;font-size:18px;text-align:center}'
+  ].join('\n');
+  var st3 = document.createElement('style'); st3.textContent = ADMIN_CSS; document.head.appendChild(st3);
+
+  var isAdmin = L('nxw_admin', '0') === '1';
+  var admins = [];
+  try { admins = JSON.parse(L('nxw_admins', '[]')) || []; } catch (e) { admins = []; }
+
+  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+
+  var CATS10 = [
+    ['Радужные', ['#ff0000','#ff7a00','#ffd700','#7dff2e','#00fff7','#4da3ff','#7c3aed','#ff00c8','#ff2e63','#00e5c7'], true],
+    ['Огонь',    ['#ff4500','#ff6347','#ff7a1a','#ff8c00','#ffa500','#e0455e','#ff3d00','#d62929','#ff512f','#dd2476']],
+    ['Лёд',      ['#9be7ff','#8ae6ff','#7fe3ff','#bfe3ff','#eaf6ff','#00d4ff','#4da3ff','#7dd3fc','#a5d8ff','#00b4db']],
+    ['Золото',   ['#ffd700','#ffcc4d','#d4a017','#f1e5ac','#e8a53f','#ffb700','#c98f52','#ffdf80','#f9d423','#b8860b']],
+    ['Неон',     ['#ff00c8','#00fff7','#7dff2e','#ff2e63','#00e5ff','#c026d3','#39ff14','#ff00ff','#00ff9d','#ff2079']],
+    ['Космос',   ['#a26ea1','#693668','#4b4b8f','#8a2be2','#7c3aed','#2b1f5e','#9d50bb','#6e48aa','#c026d3','#1b1b3a']],
+    ['Изумруд',  ['#2ee87a','#38f9d7','#43e97b','#7dffb0','#00fa9a','#0f9b8e','#2f8f5b','#50c878','#98fb98','#0b6e4f']],
+    ['Кровь',    ['#c1123f','#ff2a2a','#b31212','#8b0000','#dc143c','#ff4d6d','#a93226','#ff1c47','#7f1d1d','#e0245e']],
+    ['Лаванда',  ['#c7b8ff','#9a86e8','#b39ddb','#9575cd','#7e57c2','#d1c4e9','#e6e6fa','#8b5cf6','#a78bfa','#6a5acd']],
+    ['Тень',     ['#111111','#2b2b2b','#4d4d4d','#696969','#808080','#a9a9a9','#c0c0c0','#1f1f1f','#36454f','#0f0f0f']]
+  ];
+  var NAME_EFFS = [], FRAME_EFFS = [], BEAM_EFFS = [];
+  var genCSS = '';
+  CATS10.forEach(function (cat) {
+    cat[1].forEach(function (c, i) {
+      var n1 = 'nxw-n' + i + hashStr(c + 'n');
+      NAME_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n1 });
+      genCSS += '@keyframes ' + n1 + '{0%,100%{text-shadow:0 0 10px ' + c + ';color:' + c + '}50%{text-shadow:0 0 24px ' + c + ',0 0 40px ' + c + ';color:#fff}}';
+      var n2 = 'nxw-f' + i + hashStr(c + 'f');
+      FRAME_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n2 });
+      genCSS += '@keyframes ' + n2 + '{0%,100%{border-color:' + c + ';box-shadow:0 0 12px ' + c + '40%,0 0 22px ' + c + '88}50%{border-color:#fff;box-shadow:0 0 24px ' + c + ',0 0 44px ' + c + '}}';
+      var n3 = 'nxw-b' + i + hashStr(c + 'b');
+      BEAM_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n3 });
+      genCSS += '@keyframes ' + n3 + '{0%,100%{box-shadow:0 0 6px ' + c + ',0 -8px 18px ' + c + 'aa,0 8px 18px ' + c + 'aa,-8px 0 18px ' + c + '88,8px 0 18px ' + c + '88}50%{box-shadow:0 0 14px #fff,-14px 0 26px ' + c + ',14px 0 26px ' + c + ',0 -14px 26px ' + c + ',0 14px 26px ' + c + '}}';
+    });
+  });
+  var genStyle = document.createElement('style');
+  genStyle.textContent = genCSS;
+  document.head.appendChild(genStyle);
+
+  function readNick2() {
+    return L('nx_nick', '') || (function () { try { return (JSON.parse(L('nexi_user', 'null')) || {}).nick || ''; } catch (e) { return ''; } })();
   }
-  function injectAdminBtn() {
-    if (document.getElementById('nxw-admin-btn2')) return;
-    var b = document.createElement('button');
-    b.id = 'nxw-admin-btn2'; b.className = 'nxw-admin-btn'; b.title = 'Администрация';
-    b.textContent = '🛡';
-    b.onclick = adminPanel;
-    document.body.appendChild(b);
+  function coinsVal() { return parseInt(L('nxs_coins', '30'), 10) || 0; }
+  function setCoins(v) {
+    API.coins(v);
+    var a = document.getElementById('nxs-coins'); if (a) a.textContent = v;
+    var b = document.getElementById('nx-coins2'); if (b) b.textContent = v + ' NX';
   }
+  function findByColor(list, color) {
+    if (!color) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].color.toLowerCase() === color.toLowerCase()) return list[i];
+    return null;
+  }
+
+  function applyNameVisual() {
+    var color = L('nxw_eff_name', ''), shim = L('nxw_eff_name_shim', '1') === '1';
+    var rainbow = L('nxw_eff_name_rainbow', '0') === '1';
+    var eff = findByColor(NAME_EFFS, color) || (color ? { color: color, hue: false } : null);
+    ['kl-nick', 'acc-name'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!eff) { el.style.textShadow = ''; el.style.color = ''; el.style.animation = ''; el.style.filter = ''; return; }
+      if (rainbow) {
+        el.style.animation = 'nxw-hue 6s linear infinite';
+        el.style.color = eff.color;
+        el.style.textShadow = '0 0 14px ' + eff.color;
+      } else if (shim && eff.anim) {
+        el.style.animation = eff.anim + ' 3s ease infinite';
+      } else {
+        el.style.animation = '';
+        el.style.color = eff.color;
+        el.style.textShadow = '0 0 12px ' + eff.color;
+      }
+    });
+  }
+  function applyFrameVisual() {
+    var color = L('nxw_eff_frame', ''), shim = L('nxw_eff_frame_shim', '1') === '1';
+    var rainbow = L('nxw_eff_frame_rainbow', '0') === '1';
+    var eff = findByColor(FRAME_EFFS, color) || (color ? { color: color, hue: false } : null);
+    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+      var av = document.getElementById(id);
+      if (!av) return;
+      if (!eff) { if (!L('nxs2_frame', '')) return; return; }
+      if (rainbow) {
+        av.style.borderColor = eff.color;
+        av.style.boxShadow = '0 0 18px ' + eff.color;
+        av.style.animation = 'nxw-hue 6s linear infinite';
+      } else if (shim && eff.anim) {
+        av.style.borderColor = eff.color;
+        av.style.animation = eff.anim + ' 4s ease infinite';
+      } else {
+        av.style.animation = '';
+        av.style.borderColor = eff.color;
+        av.style.boxShadow = '0 0 14px ' + eff.color;
+      }
+    });
+  }
+  function applyBeamVisual() {
+    var color = L('nxw_eff_beam', ''), shim = L('nxw_eff_beam_shim', '1') === '1';
+    var rainbow = L('nxw_eff_beam_rainbow', '0') === '1';
+    var eff = findByColor(BEAM_EFFS, color) || (color ? { color: color, hue: false } : null);
+    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+      var av = document.getElementById(id);
+      if (!av) return;
+      av.dataset.beam = eff ? eff.color : '';
+      if (!eff) return;
+      if (rainbow) {
+        av.style.boxShadow = '0 0 12px ' + eff.color + ',0 -10px 22px ' + eff.color + 'aa,0 10px 22px ' + eff.color + 'aa';
+        av.style.filter = 'hue-rotate(0deg)';
+        av.style.animation = (av.style.animation ? av.style.animation + ',' : '') + 'nxw-hue 5s linear infinite';
+      } else if (shim && eff.anim) {
+        av.style.animation = (av.style.animation ? av.style.animation + ',' : '') + eff.anim + ' 5s ease infinite';
+      } else {
+        av.style.boxShadow = '0 0 8px ' + eff.color + ',0 -8px 20px ' + eff.color + 'aa,0 8px 20px ' + eff.color + 'aa';
+      }
+    });
+  }
+  function applyAll()
 
   /* ---------- СТАРТ ДОПОЛНЕНИЯ ---------- */
   function boot4() {
