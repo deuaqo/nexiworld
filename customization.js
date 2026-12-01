@@ -356,9 +356,9 @@
     var strip = document.getElementById('nxs-strip');
     strip.style.transition = 'none';
     strip.style.transform = 'translateX(0)';
-    void strip.offsetWidth; /* сброс анимации */
+    void strip.offsetWidth;
     var prizeIdx = Math.floor(Math.random() * LOTTO.length);
-    var pos = 10 * LOTTO.length + prizeIdx; /* докручиваем в середину полосы */
+    var pos = 10 * LOTTO.length + prizeIdx;
     var cell = 84, win = 420;
     var offset = pos * cell + cell / 2 - win / 2;
     strip.style.transition = 'transform 4s cubic-bezier(.15,.85,.25,1)';
@@ -660,6 +660,9 @@
     renderShowcase();
   }
 
+  /* ---------- ЭКСПОРТ ДЛЯ ДОПОЛНЕНИЙ ---------- */
+  window.NXS = { DATA: DATA, render: render, itemOf: itemOf, CATS: CATS, coins: function (v) { if (v !== undefined) { coins = v; S('nxs_coins', String(coins)); } return coins; } };
+
   /* ---------- СТАРТ ---------- */
   function boot() {
     document.querySelectorAll('.bg-panel').forEach(function (p) { p.remove(); });
@@ -671,4 +674,490 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+/* ===== NEXIWORLD ADD-ON 4.0: бейджи, цены, колесо фортуны, аватарки, темы, админ-панель ===== */
+(function () {
+  'use strict';
+
+  var L = function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  var S = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var API = window.NXS;
+
+  /* ---------- 30 НОВЫХ БЕЙДЖЕЙ ---------- */
+  var EXTRA_BADGES = [
+    { id: 'bd-x-gigachad',  name: 'ГИГАЧАД',        price: 50, bg: '#4ade80', color: '#052e13' },
+    { id: 'bd-x-pon',       name: 'ПОН',            price: 50, bg: '#334155', color: '#e2e8f0' },
+    { id: 'bd-x-pupupu',    name: 'ПУПУПУ ···',     price: 50, bg: '#475569', color: '#f1f5f9' },
+    { id: 'bd-x-chill',     name: 'ЧИЛЛГАЙ',        price: 50, bg: '#22c55e', color: '#052e13' },
+    { id: 'bd-x-paws',      name: 'У МЕНЯ ЛАПКИ',   price: 50, bg: '#f9a8d4', color: '#4a1030' },
+    { id: 'bd-x-spent',     name: 'ПОТРАЧЕНО',      price: 50, bg: '#7f1d1d', color: '#fecaca' },
+    { id: 'bd-x-fiasco',    name: 'ЭТО ФИАСКО',     price: 50, bg: '#991b1b', color: '#fde8e8' },
+    { id: 'bd-x-lucky',     name: 'ПОВЕЗЛО-ПОВЕЗЛО',price: 50, bg: '#fde68a', color: '#713f12' },
+    { id: 'bd-x-aware',     name: 'ДЕРЖУ В КУРСЕ',  price: 50, bg: '#1d4ed8', color: '#dbeafe' },
+    { id: 'bd-x-tasher',    name: 'МАМКИН ТАЩЕР',   price: 50, bg: '#65a30d', color: '#1a2e05' },
+    { id: 'bd-x-burger',    name: 'КИБЕРКОТЛЕТА',   price: 50, bg: '#0ea5e9', color: '#082f49' },
+    { id: 'bd-x-legend',    name: 'ЛЕГЕНДА',        price: 50, bg: '#d97706', color: '#fffbeb' },
+    { id: 'bd-x-shadow',    name: 'ТЕНЬ',           price: 50, bg: '#0f172a', color: '#94a3b8' },
+    { id: 'bd-x-flame',     name: 'ПЛАМЯ',          price: 50, bg: '#ea580c', color: '#fff7ed' },
+    { id: 'bd-x-frost',     name: 'ВЕЧНАЯ МЕРЗЛОТА',price: 50, bg: '#0284c7', color: '#e0f2fe' },
+    { id: 'bd-x-void',      name: 'БЕЗДНА',         price: 50, bg: '#1e1b4b', color: '#c7d2fe' },
+    { id: 'bd-x-crown',     name: 'ВЕРШИНА',        price: 50, bg: '#b45309', color: '#fef3c7' },
+    { id: 'bd-x-ghost',     name: 'ПРИЗРАК',        price: 50, bg: '#64748b', color: '#f8fafc' },
+    { id: 'bd-x-sigma',     name: 'СИГМА',          price: 50, bg: '#111827', color: '#f9fafb' },
+    { id: 'bd-x-nyan',      name: 'НЕКО-НЕКО',      price: 50, bg: '#ec4899', color: '#500724' },
+    { id: 'bd-x-glitch',    name: 'ГЛИТЧ',          price: 50, bg: '#14b8a6', color: '#042f2e' },
+    { id: 'bd-x-dream',     name: 'СОН',            price: 50, bg: '#8b5cf6', color: '#f5f3ff' },
+    { id: 'bd-x-titan',     name: 'ТИТАН',          price: 50, bg: '#334155', color: '#cbd5e1' },
+    { id: 'bd-x-nova',      name: 'НОВА',           price: 50, bg: '#f43f5e', color: '#fff1f2' },
+    { id: 'bd-x-zen',       name: 'ДЗЕН',           price: 50, bg: '#a3a380', color: '#1c1c17' },
+    { id: 'bd-x-king',      name: 'КОРОЛЬ',         price: 50, bg: '#a16207', color: '#fffbeb' },
+    { id: 'bd-x-rogue',     name: 'ОДИНОЧКА',       price: 50, bg: '#292524', color: '#d6d3d1' },
+    { id: 'bd-x-magic',     name: 'МАГ',            price: 50, bg: '#7c3aed', color: '#ede9fe' },
+    { id: 'bd-x-rush',      name: 'НА СКОРОСТЯХ',   price: 50, bg: '#dc2626', color: '#fee2e2' },
+    { id: 'bd-x-happy',     name: 'ДОБРЫЙ',         price: 50, bg: '#f59e0b', color: '#451a03' }
+  ];
+  EXTRA_BADGES.forEach(function (b) { if (!API.itemOf('badges', b.id)) API.DATA.badges.push(b); });
+
+  /* ---------- ВСЕ ЦЕНЫ = 50 (кроме бесплатных с ценой 0) ---------- */
+  Object.keys(API.DATA).forEach(function (cat) {
+    API.DATA[cat].forEach(function (it) {
+      if (it.price > 0 && it.price !== 50) it.price = 50;
+    });
+  });
+
+  /* ---------- КОЛЕСО ФОРТУНЫ ---------- */
+  var WHEEL_CSS = [
+    '@keyframes nxw-popin{0%{opacity:0;transform:translateY(20px) scale(.95)}100%{opacity:1;transform:none}}',
+    '@keyframes nxw-shine{0%{opacity:.25}50%{opacity:.6}100%{opacity:.25}}',
+    '@keyframes nxw-celebrate{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.5)}}',
+    '.nxw-wheel{max-width:720px;margin:50px auto 0;background:linear-gradient(160deg,rgba(40,30,80,.95),rgba(18,15,34,.95));border:2px solid rgba(160,120,255,.4);border-radius:24px;padding:26px;text-align:center;color:#e8e2ff;box-shadow:0 0 40px rgba(124,58,237,.25);animation:nxw-popin .6s ease}',
+    '.nxw-wheel-title{font-size:14px;letter-spacing:3px;color:#c9b6ff;font-weight:800}',
+    '.nxw-wheel-sub{color:#9a8fd0;font-size:13px;margin:8px 0 18px}',
+    '.nxw-arena{position:relative;width:440px;height:440px;max-width:100%;margin:0 auto}',
+    '.nxw-wheel-ring{position:absolute;inset:0;border-radius:50%;border:6px solid #2a2550;box-shadow:0 0 30px rgba(124,58,237,.5),inset 0 0 30px rgba(0,0,0,.6)}',
+    '.nxw-wheel-face{position:absolute;inset:0;border-radius:50%;transition:transform 5.2s cubic-bezier(.12,.75,.2,1)}',
+    '.nxw-wheel-glow{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.35),transparent 65%);animation:nxw-shine 2.2s ease infinite;pointer-events:none}',
+    '.nxw-seg{position:absolute;left:50%;top:50%;width:50%;height:50%;transform-origin:0 0;clip-path:polygon(0 0,100% 0,100% 100%);display:flex;align-items:flex-start;justify-content:center}',
+    '.nxw-seg-lbl{margin-top:34px;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);transform:rotate(9deg)}',
+    '.nxw-hub{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c026d3);border:4px solid #221a45;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:3;box-shadow:0 0 20px rgba(124,58,237,.7)}',
+    '.nxw-pointer{position:absolute;left:50%;top:-18px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #ffd700;z-index:4;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}',
+    '.nxw-prizes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}',
+    '.nxw-prize{background:rgba(255,255,255,.06);border:1px solid rgba(160,120,255,.3);border-radius:10px;padding:5px 12px;font-size:12px;font-weight:700}',
+    '.nxw-spin2{margin-top:16px;font-size:15px;padding:12px 28px;border-radius:14px;border:none;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-weight:800;box-shadow:0 0 18px rgba(124,58,237,.5)}',
+    '.nxw-spin2:disabled{opacity:.5;cursor:default}',
+    '.nxw-timer{margin-top:10px;color:#fbbf24;font-size:13px;font-weight:700}',
+    '.nxw-confetti{position:absolute;font-size:22px;pointer-events:none;animation:nxw-celebrate 1.6s ease-out forwards;z-index:5}',
+    '@media(max-width:520px){.nxw-arena{width:300px;height:300px}.nxw-hub{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:20px}}'
+  ].join('\n');
+  var st1 = document.createElement('style'); st1.textContent = WHEEL_CSS; document.head.appendChild(st1);
+
+  var WHEEL_PRIZES = [
+    { label: '+50',            amount: 50,   color: '#22c55e' },
+    { label: '+10',            amount: 10,   color: '#334155' },
+    { label: '+200',           amount: 200,  color: '#f59e0b' },
+    { label: '+25',            amount: 25,   color: '#0ea5e9' },
+    { label: '+500',           amount: 500,  color: '#a855f7' },
+    { label: '+5',             amount: 5,    color: '#475569' },
+    { label: '+100',           amount: 100,  color: '#22d3ee' },
+    { label: 'Пусто',          amount: 0,    color: '#1f2937' },
+    { label: 'ДЖЕКПОТ +1000',  amount: 1000, color: '#ffd700' },
+    { label: '+75',            amount: 75,   color: '#ec4899' },
+    { label: '+150',           amount: 150,  color: '#34d399' },
+    { label: 'Пусто',          amount: 0,    color: '#1f2937' }
+  ];
+  var SEG = 360 / WHEEL_PRIZES.length;
+  var lastSpin = parseInt(L('nxw_wheel_last', '0'), 10) || 0;
+  var FREE_CD = 30 * 60 * 1000; // 30 минут
+  var wheelSpin = false;
+
+  function buildWheelFace() {
+    var f = document.createElement('div');
+    f.className = 'nxw-wheel-face';
+    var grads = [];
+    WHEEL_PRIZES.forEach(function (p, i) {
+      grads.push((p.color || '#333') + ' ' + (i * SEG) + 'deg,' + (p.color || '#333') + ' ' + ((i + 1) * SEG) + 'deg');
+    });
+    f.style.background = 'conic-gradient(' + grads.join(',') + ')';
+    WHEEL_PRIZES.forEach(function (p, i) {
+      var s = document.createElement('div');
+      s.className = 'nxw-seg';
+      s.style.transform = 'rotate(' + (i * SEG + SEG / 2) + 'deg)';
+      s.innerHTML = '<span class="nxw-seg-lbl">' + p.label + '</span>';
+      f.appendChild(s);
+    });
+    return f;
+  }
+  function canFreeSpin() { return (Date.now() - lastSpin) >= FREE_CD; }
+  function cdLeft() { return Math.max(0, FREE_CD - (Date.now() - lastSpin)); }
+  function fmtCd(ms) {
+    var s = Math.ceil(ms / 1000), m = Math.floor(s / 60);
+    return (m < 10 ? '0' : '') + m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+  }
+  function coinsVal() { return parseInt(L('nxs_coins', '30'), 10) || 0; }
+  function setCoins(v) {
+    API.coins(v);
+    var a = document.getElementById('nxs-coins'); if (a) a.textContent = v;
+    var b = document.getElementById('nx-coins2'); if (b) b.textContent = v + ' NX';
+  }
+
+  function spinWheel(free) {
+    if (wheelSpin) return;
+    if (!free) {
+      if (coinsVal() < 50) { alert('Не хватает NX: крутка стоит 50 NX. Либо жди бесплатную крутку!'); return; }
+      if (!confirm('Крутить колесо за 50 NX?')) return;
+      setCoins(coinsVal() - 50);
+    }
+    lastSpin = Date.now(); S('nxw_wheel_last', String(lastSpin));
+    wheelSpin = true;
+    var btn = document.getElementById('nxw-wheel-btn');
+    if (btn) btn.disabled = true;
+    var face = document.getElementById('nxw-face');
+    if (!face) { wheelSpin = false; return; }
+    var base = parseInt(face.dataset.rot || '0', 10);
+    var prizeIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
+    var extra = 360 * 6 + (360 - (prizeIdx * SEG + SEG / 2)) - (base % 360);
+    if (extra < 0) extra += 360;
+    var rot = base + extra;
+    face.dataset.rot = String(rot);
+    face.style.transform = 'rotate(' + rot + 'deg)';
+    var res = document.getElementById('nxw-wheel-res');
+    res.textContent = 'Барабан крутится... 🎡';
+    setTimeout(function () {
+      var p = WHEEL_PRIZES[prizeIdx];
+      if (p.amount > 0) {
+        setCoins(coinsVal() + p.amount);
+        res.textContent = '🎉 Выпало: ' + p.label + ' NX!';
+        confettiBurst(p.color);
+      } else {
+        res.textContent = '😐 Пусто. Жди бесплатную крутку или крутись за NX!';
+      }
+      wheelSpin = false;
+      refreshWheelBtn();
+    }, 5300);
+  }
+  function confettiBurst(color) {
+    var arena = document.querySelector('.nxw-arena');
+    if (!arena) return;
+    var items = ['✨', '🎉', '⭐', '💥', '🪙'];
+    for (var i = 0; i < 10; i++) {
+      var c = document.createElement('div');
+      c.className = 'nxw-confetti';
+      c.textContent = items[i % items.length];
+      c.style.left = (20 + Math.random() * 60) + '%';
+      c.style.top = (10 + Math.random() * 40) + '%';
+      c.style.color = color;
+      c.style.animationDelay = (Math.random() * 0.4) + 's';
+      arena.appendChild(c);
+      (function (el) { setTimeout(function () { el.remove(); }, 2000); })(c);
+    }
+  }
+  function refreshWheelBtn() {
+    var btn = document.getElementById('nxw-wheel-btn');
+    var t = document.getElementById('nxw-wheel-timer');
+    if (!btn) return;
+    if (canFreeSpin()) {
+      btn.disabled = wheelSpin;
+      btn.textContent = wheelSpin ? 'Крутится...' : '🎡 Крутить БЕСПЛАТНО';
+      if (t) t.textContent = 'Бесплатная крутка доступна!';
+    } else {
+      btn.disabled = wheelSpin;
+      btn.textContent = wheelSpin ? 'Крутится...' : '🎡 Крутить за 50 NX';
+      if (t) t.textContent = 'Бесплатная крутка через ' + fmtCd(cdLeft());
+    }
+  }
+  setInterval(function () {
+    var t = document.getElementById('nxw-wheel-timer');
+    if (t && !wheelSpin) refreshWheelBtn();
+  }, 1000);
+
+  function WHEEL_HTML() {
+    return '<div class="nxw-wheel" id="nxw-wheel">' +
+      '<div class="nxw-wheel-title">— КОЛЕСО ФОРТУНЫ —</div>' +
+      '<div class="nxw-wheel-sub">Каждые 30 минут — бесплатная крутка! Или крути за 50 NX когда хочешь.</div>' +
+      '<div class="nxw-arena">' +
+        '<div class="nxw-wheel-glow"></div>' +
+        '<div class="nxw-wheel-ring"></div>' +
+        '<div id="nxw-face-host"></div>' +
+        '<div class="nxw-pointer"></div>' +
+        '<div class="nxw-hub">🎰</div>' +
+      '</div>' +
+      '<div class="nxw-prizes">' + WHEEL_PRIZES.map(function (p) { return '<span class="nxw-prize" style="border-color:' + p.color + '66;color:' + p.color + '">' + p.label + '</span>'; }).join('') + '</div>' +
+      '<button class="nxw-spin2" id="nxw-wheel-btn">🎡 Крутить БЕСПЛАТНО</button>' +
+      '<div class="nxw-timer" id="nxw-wheel-timer"></div>' +
+      '<div class="nxw-wheel-sub" id="nxw-wheel-res">Удачи!</div>' +
+      '</div>';
+  }
+  function mountWheel() {
+    var host = document.getElementById('nxw-face-host');
+    if (!host || host.dataset.mounted) return;
+    host.dataset.mounted = '1';
+    var face = buildWheelFace();
+    face.id = 'nxw-face';
+    host.appendChild(face);
+    var btn = document.getElementById('nxw-wheel-btn');
+    if (btn) btn.onclick = function () { spinWheel(canFreeSpin()); };
+    refreshWheelBtn();
+  }
+  var shopSec = document.getElementById('customization');
+  function injectWheel() {
+    if (!shopSec) shopSec = document.getElementById('customization');
+    if (!shopSec) return;
+    if (!document.getElementById('nxw-wheel')) {
+      shopSec.insertAdjacentHTML('beforeend', WHEEL_HTML());
+    }
+    mountWheel();
+  }
+  setInterval(injectWheel, 1500);
+  injectWheel();
+
+  /* ---------- ВЫБОР АВАТАРКИ И УГЛА ФОНА ---------- */
+  var PICK_CSS = [
+    '.nxw-pick-btn{position:absolute;bottom:10px;right:10px;width:40px;height:40px;border-radius:10px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.85);color:#cfc9ea;font-size:18px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}',
+    '.nxw-pick-btn:hover{filter:brightness(1.2)}',
+    '.nxw-modal{position:fixed;inset:0;background:rgba(5,4,12,.8);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}',
+    '.nxw-modal-box{width:520px;max-width:92vw;max-height:80vh;overflow:auto;background:rgba(18,15,34,.97);border:1px solid rgba(160,120,255,.35);border-radius:18px;padding:20px;color:#e8e2ff}',
+    '.nxw-modal-title{font-size:12px;letter-spacing:2px;color:#a68ce0;margin-bottom:12px;text-align:center}',
+    '.nxw-gal{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}',
+    '.nxw-gal-it{aspect-ratio:1;border-radius:10px;background:#221f30;border:2px solid #34304a;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;filter:grayscale(1);transition:.15s}',
+    '.nxw-gal-it:hover{filter:grayscale(0);border-color:#7c3aed;transform:scale(1.06)}',
+    '.nxw-gal-close{margin-top:14px;width:100%;padding:9px;border:none;border-radius:10px;background:rgba(30,25,55,.8);color:#cfc9ea;font-weight:700;cursor:pointer}',
+    '.nxw-corner{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.85);color:#cfc9ea;font-size:16px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}'
+  ].join('\n');
+  var st2 = document.createElement('style'); st2.textContent = PICK_CSS; document.head.appendChild(st2);
+
+  var AVATARS = ['🐱', '🐺', '🦊', '🐻', '🐼', '🐸', '🦁', '🐯', '🐨', '🐵', '🦉', '🦅', '🐉', '🦖', '🦈', '🐙', '👾', '🤖', '🥷', '🧙', '🧛', '🦇', '💀', '👻', '⚔️', '🛡', '💎', '🔥', '⚡', '🌟', '🌙', '☄️', '🎮', '👑', '🍀', '🎯'];
+  var CORNERS = ['⚔️', '🛡', '👑', '💎', '🔥', '⚡', '🌟', '🌙', '🍀', '🎮', '🐉', '🦄', '💀', '🏹', '🗝', '🔮'];
+
+  function applyAvatar(icon) {
+    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = icon;
+    });
+    S('nxw_avatar', icon);
+  }
+  function applyCorner(icon) {
+    var hero = document.querySelector('.kl-hero');
+    if (!hero) return;
+    var old = document.getElementById('nxw-corner-el');
+    if (old) old.remove();
+    if (!icon) return;
+    var e = document.createElement('div');
+    e.id = 'nxw-corner-el';
+    e.textContent = icon;
+    e.style.cssText = 'position:absolute;bottom:12px;right:20px;font-size:34px;transform:rotate(10deg);z-index:2;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));';
+    hero.appendChild(e);
+    S('nxw_corner', icon);
+  }
+  function gallery(kind) {
+    var list = (kind === 'corner') ? CORNERS : AVATARS;
+    var m = document.createElement('div');
+    m.className = 'nxw-modal';
+    var html = '<div class="nxw-modal-box"><div class="nxw-modal-title">— ВЫБЕРИ ' + (kind === 'corner' ? 'УГОЛОК ФОНА' : 'АВАТАРКУ') + ' —</div><div class="nxw-gal">';
+    list.forEach(function (ic) {
+      html += '<div class="nxw-gal-it" data-ic="' + ic + '">' + ic + '</div>';
+    });
+    html += '</div><button class="nxw-gal-close">Закрыть</button></div>';
+    m.innerHTML = html;
+    document.body.appendChild(m);
+    m.querySelectorAll('.nxw-gal-it').forEach(function (it) {
+      it.onclick = function () {
+        var ic = it.getAttribute('data-ic');
+        if (kind === 'corner') applyCorner(ic); else applyAvatar(ic);
+        m.remove();
+      };
+    });
+    m.querySelector('.nxw-gal-close').onclick = function () { m.remove(); };
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+  }
+  setInterval(function () {
+    var hero = document.querySelector('.kl-hero');
+    if (!hero) return;
+    if (!document.getElementById('nxw-av-btn')) {
+      var b1 = document.createElement('button');
+      b1.className = 'nxw-pick-btn'; b1.id = 'nxw-av-btn'; b1.title = 'Выбрать аватарку';
+      b1.textContent = '🖼';
+      b1.onclick = function () { gallery('avatar'); };
+      hero.appendChild(b1);
+    }
+    if (!document.getElementById('nxw-corner-btn')) {
+      var b2 = document.createElement('button');
+      b2.className = 'nxw-corner'; b2.id = 'nxw-corner-btn'; b2.title = 'Выбрать угол фона';
+      b2.textContent = '✨';
+      b2.onclick = function () { gallery('corner'); };
+      hero.appendChild(b2);
+    }
+  }, 800);
+
+  /* ---------- ТЕМА: весь сайт перекрашивается ---------- */
+  var THEME_CSS = document.createElement('style');
+  THEME_CSS.textContent = [
+    'body.nxw-theme{background:linear-gradient(180deg,var(--nxw-tbg1),var(--nxw-tbg2))!important}',
+    '.site-header.nxw-theme{background:linear-gradient(90deg,var(--nxw-tacc1),var(--nxw-tacc2))!important}',
+    '.site-footer.nxw-theme{background:linear-gradient(180deg,var(--nxw-tacc2),var(--nxw-tbg1))!important}',
+    '.nxw-theme .btn-primary,.nxw-theme #account-btn{background:linear-gradient(135deg,var(--nxw-tacc1),var(--nxw-tacc2))!important}',
+    '.nxw-theme .grad{background:linear-gradient(135deg,var(--nxw-tacc1),var(--nxw-tacc2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}'
+  ].join('\n');
+  document.head.appendChild(THEME_CSS);
+  function applyTheme() {
+    var id = L('nxs2_theme', '');
+    var t = null;
+    if (id && API) t = API.itemOf('themes', id);
+    document.body.classList.remove('nxw-theme');
+    ['--nxw-tbg1', '--nxw-tbg2', '--nxw-tacc1', '--nxw-tacc2'].forEach(function (v) { document.body.style.removeProperty(v); });
+    document.querySelectorAll('.site-header,.site-footer').forEach(function (e) { e.classList.remove('nxw-theme'); });
+    if (t && t.colors) {
+      document.body.style.setProperty('--nxw-tbg1', t.colors[3] || t.colors[2]);
+      document.body.style.setProperty('--nxw-tbg2', t.colors[0]);
+      document.body.style.setProperty('--nxw-tacc1', t.colors[0]);
+      document.body.style.setProperty('--nxw-tacc2', t.colors[1] || t.colors[0]);
+      document.body.classList.add('nxw-theme');
+      document.querySelectorAll('.site-header,.site-footer,.btn-primary,#account-btn').forEach(function (e) { e.classList.add('nxw-theme'); });
+    }
+  }
+  setInterval(applyTheme, 2000);
+
+  /* ---------- АДМИН-ПАНЕЛЬ ---------- */
+  var ADMIN_PASS = 'admin2026'; // ← СМЕНИ ПАРОЛЬ ТУТ
+  var EFFECTS = ['радуга', 'золото', 'лёд', 'огонь', 'неон', 'мерцание', 'космос'];
+  var ADMIN_CSS = [
+    '@keyframes nxw-rainbow{0%{filter:hue-rotate(0deg) brightness(1.1)}100%{filter:hue-rotate(360deg) brightness(1.1)}}',
+    '@keyframes nxw-gold{0%,100%{box-shadow:0 0 12px #ffd700}50%{box-shadow:0 0 30px #ffd700}}',
+    '@keyframes nxw-ice{0%,100%{box-shadow:0 0 14px #9be7ff}50%{box-shadow:0 0 28px #ffffff}}',
+    '@keyframes nxw-fire{0%{box-shadow:0 0 14px #ff4500}50%{box-shadow:0 0 30px #ffd700}100%{box-shadow:0 0 14px #ff4500}}',
+    '@keyframes nxw-neon{0%,100%{box-shadow:0 0 10px #ff00c8}50%{box-shadow:0 0 26px #00fff7}}',
+    '@keyframes nxw-svet{0%,100%{opacity:1}50%{opacity:.7}}',
+    '@keyframes nxw-cosmos{0%,100%{box-shadow:0 0 12px #a26ea1}50%{box-shadow:0 0 28px #4da3ff}}',
+    '.nxw-admin-btn{position:fixed;bottom:18px;left:18px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.9);color:#cfc9ea;font-size:22px;cursor:pointer;z-index:9998;filter:grayscale(1)}',
+    '.nxw-admin-btn:hover{filter:grayscale(0);border-color:#7c3aed}',
+    '.nxw-admin-tag{display:inline-flex;align-items:center;background:linear-gradient(135deg,#dc2626,#f59e0b);color:#fff;border-radius:20px;padding:2px 12px;font-size:11px;font-weight:800;margin-left:8px;box-shadow:0 0 12px rgba(220,38,38,.6)}',
+    '.nxw-admin-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}',
+    '.nxw-admin-list{margin-top:14px;text-align:left;font-size:13px;color:#dcd6f7;border-top:1px solid rgba(160,120,255,.2);padding-top:10px}'
+  ].join('\n');
+  var st3 = document.createElement('style'); st3.textContent = ADMIN_CSS; document.head.appendChild(st3);
+
+  var isAdmin = L('nxw_admin', '0') === '1';
+  var admins = [];
+  try { admins = JSON.parse(L('nxw_admins', '[]')) || []; } catch (e) { admins = []; }
+
+  function effAnim(n) {
+    return ({ 'радуга': 'nxw-rainbow', 'золото': 'nxw-gold', 'лёд': 'nxw-ice', 'огонь': 'nxw-fire', 'неон': 'nxw-neon', 'мерцание': 'nxw-svet', 'космос': 'nxw-cosmos' })[n] || '';
+  }
+  function readNick2() {
+    return L('nx_nick', '') || (function () { try { return (JSON.parse(L('nexi_user', 'null')) || {}).nick || ''; } catch (e) { return ''; } })();
+  }
+  function applyAdminEffect(nick, eff) {
+    var i = admins.findIndex(function (a) { return a.nick === nick; });
+    if (i >= 0) admins[i].effect = eff;
+    else admins.push({ nick: nick, effect: eff });
+    S('nxw_admins', JSON.stringify(admins));
+    renderAdminVisual();
+  }
+  function renderAdminVisual() {
+    var me = readNick2();
+    var me2 = admins.find(function (a) { return a.nick === me; });
+    ['kl-nick', 'acc-name'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || !el.parentNode) return;
+      var tag = el.parentNode.querySelector('.nxw-admin-tag');
+      if (isAdmin && !tag) {
+        var t = document.createElement('span');
+        t.className = 'nxw-admin-tag'; t.textContent = 'АДМИН';
+        el.parentNode.appendChild(t);
+      } else if (!isAdmin && tag) tag.remove();
+      el.style.animation = (isAdmin && me2 && me2.effect) ? effAnim(me2.effect) : '';
+    });
+    var av = document.getElementById('kl-avatar');
+    if (av && isAdmin && me2 && me2.effect) av.style.animation = effAnim(me2.effect);
+    var prof = document.querySelector('.kl-profile');
+    if (prof && !document.getElementById('nxw-admin-list')) {
+      var d = document.createElement('div');
+      d.className = 'nx-rename'; d.id = 'nxw-admin-list';
+      prof.appendChild(d);
+    }
+    var dl = document.getElementById('nxw-admin-list');
+    if (dl) {
+      dl.innerHTML = '<div class="nx-title">— АДМИНИСТРАЦИЯ —</div>' +
+        (admins.length ? admins.map(function (a) {
+          return '<div class="nxw-admin-row"><span style="font-weight:800">' + a.nick + '</span>' +
+            '<span class="nxw-admin-tag">АДМИН</span>' +
+            (a.effect ? '<span style="color:#a68ce0;font-size:12px">эффект: ' + a.effect + '</span>' : '') + '</div>';
+        }).join('') : '<div style="color:#8f86b8">Список пока пуст</div>');
+    }
+  }
+  function adminPanel() {
+    var m = document.createElement('div');
+    m.className = 'nxw-modal';
+    var me = readNick2() || 'Гость';
+    m.innerHTML = '<div class="nxw-modal-box"><div class="nxw-modal-title">🛡 ПАНЕЛЬ АДМИНИСТРАТОРА</div>' +
+      '<div style="font-size:14px;margin-bottom:10px">Ты: <b>' + me + '</b> ' + (isAdmin ? '<span class="nxw-admin-tag">АДМИН</span>' : '') + '</div>' +
+      (isAdmin ?
+        '<div>Эффект для себя:</div>' +
+        '<div class="nxw-admin-row">' + EFFECTS.map(function (e) { return '<button class="nx-btn" data-eff="' + e + '">' + e + '</button>'; }).join('') +
+        '<button class="nx-btn" data-eff="" style="background:rgba(30,25,55,.8)">убрать</button></div>' +
+        '<div style="margin-top:12px">Эффект игроку:</div>' +
+        '<div class="nxw-admin-row">' +
+        '<input class="nx-input" id="nxw-admin-nick" placeholder="Ник игрока">' +
+        '<select class="nxs-sort" id="nxw-admin-eff">' + EFFECTS.map(function (e) { return '<option>' + e + '</option>'; }).join('') + '</select>' +
+        '<button class="nx-btn" id="nxw-admin-apply">Применить</button></div>' +
+        '<div style="margin-top:12px">Начислить NX:</div>' +
+        '<div class="nxw-admin-row">' +
+        '<input class="nx-input" id="nxw-admin-give" placeholder="Сумма (себе)">' +
+        '<button class="nx-btn" id="nxw-admin-give-btn" style="background:linear-gradient(135deg,#22c55e,#4ade80);color:#052e13">Начислить</button></div>' +
+        '<div class="nx-note">Выйти из админа:</div><button class="nx-btn" id="nxw-admin-out" style="background:rgba(30,25,55,.8)">Снять права</button>'
+        :
+        '<input class="nx-input" id="nxw-admin-pass" type="password" placeholder="Пароль администрации" style="flex:1;min-width:100%">' +
+        '<button class="nx-btn" id="nxw-admin-in" style="width:100%;margin-top:10px">Войти</button>') +
+      '<button class="nxw-gal-close" id="nxw-admin-close">Закрыть</button></div>';
+    document.body.appendChild(m);
+    m.querySelector('#nxw-admin-close').onclick = function () { m.remove(); };
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    if (isAdmin) {
+      m.querySelectorAll('[data-eff]').forEach(function (b) {
+        b.onclick = function () { applyAdminEffect(me, b.getAttribute('data-eff')); m.remove(); };
+      });
+      var ap = m.querySelector('#nxw-admin-apply');
+      if (ap) ap.onclick = function () {
+        var nick = m.querySelector('#nxw-admin-nick').value.trim();
+        if (!nick) { alert('Введи ник'); return; }
+        applyAdminEffect(nick, m.querySelector('#nxw-admin-eff').value);
+        m.remove(); alert('Эффект выдан игроку ' + nick + ' — он виден в списке администрации.');
+      };
+      var gb = m.querySelector('#nxw-admin-give-btn');
+      if (gb) gb.onclick = function () {
+        var n = parseInt(m.querySelector('#nxw-admin-give').value, 10) || 0;
+        setCoins(coinsVal() + n);
+        m.remove(); alert('Начислено ' + n + ' NX');
+      };
+      var out = m.querySelector('#nxw-admin-out');
+      if (out) out.onclick = function () { S('nxw_admin', '0'); m.remove(); location.reload(); };
+    } else {
+      m.querySelector('#nxw-admin-in').onclick = function () {
+        if (m.querySelector('#nxw-admin-pass').value === ADMIN_PASS) {
+          S('nxw_admin', '1'); m.remove(); location.reload();
+        } else { alert('Неверный пароль'); }
+      };
+    }
+  }
+  function injectAdminBtn() {
+    if (document.getElementById('nxw-admin-btn2')) return;
+    var b = document.createElement('button');
+    b.id = 'nxw-admin-btn2'; b.className = 'nxw-admin-btn'; b.title = 'Администрация';
+    b.textContent = '🛡';
+    b.onclick = adminPanel;
+    document.body.appendChild(b);
+  }
+
+  /* ---------- СТАРТ ДОПОЛНЕНИЯ ---------- */
+  function boot4() {
+    if (L('nxw_avatar')) applyAvatar(L('nxw_avatar'));
+    if (L('nxw_corner')) applyCorner(L('nxw_corner'));
+    applyTheme();
+    renderAdminVisual();
+    injectAdminBtn();
+    injectWheel();
+    if (API) API.render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot4);
+  else boot4();
 })();
