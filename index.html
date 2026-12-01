@@ -6,6 +6,44 @@
 <title>NexiWorld v2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%237c3aed'/%3E%3Ctext x='50' y='63' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ENX%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<style>
+/* ---------- СТИЛИ ПРОФИЛЯ (стиль KLauncher) ---------- */
+.kl-profile .kl-card { background:rgba(18,15,34,.92); border:1px solid rgba(160,120,255,.25); border-radius:16px; padding:20px; margin-top:20px; }
+.kl-hero { position:relative; overflow:hidden; padding:0; }
+.kl-hero-bg { position:absolute; inset:0; background:linear-gradient(135deg,#2b1f5e,#7c3aed,#c026d3); opacity:.55; }
+.kl-hero-row { position:relative; display:flex; align-items:center; gap:18px; padding:26px 22px; flex-wrap:wrap; }
+.kl-avatar { width:84px; height:84px; border-radius:18px; background:#2a2550; border:3px solid #7c3aed; box-shadow:0 0 16px rgba(124,58,237,.5); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:26px; color:#fff; overflow:hidden; flex:none; }
+.kl-avatar img { width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.kl-nick { font-size:26px; font-weight:800; color:#fff; }
+.kl-id { color:#9a8fd0; font-size:14px; }
+.kl-lvl { margin-left:auto; width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#7b5cff,#a68ce0); display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:20px; box-shadow:0 0 14px rgba(124,58,237,.6); }
+.kl-tabs { display:flex; gap:4px; border-bottom:1px solid rgba(160,120,255,.2); padding:0 12px; }
+.kl-tabs button { background:none; border:none; color:#9a8fd0; font-size:14px; font-weight:600; padding:14px 16px; cursor:pointer; border-bottom:2px solid transparent; }
+.kl-tabs button.on { color:#fff; border-bottom-color:#a68ce0; }
+.kl-cols { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+@media (max-width:760px){ .kl-cols { grid-template-columns:1fr; } }
+.kl-panel h3 { margin:0 0 8px; color:#c9b6ff; font-size:16px; }
+.kl-muted2 { color:#8f86b8; font-size:13px; }
+.kl-skin-row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.kl-skin-box { width:110px; height:140px; border-radius:12px; background:#221f30; border:1px solid #443f66; flex:none; }
+.kl-skin-box canvas { width:100%!important; height:100%!important; }
+.kl-ach { display:flex; gap:12px; align-items:center; background:rgba(30,25,55,.6); border:1px solid rgba(160,120,255,.2); border-radius:12px; padding:10px 12px; margin-top:8px; }
+.kl-ach .ico { font-size:26px; }
+.kl-tag { background:rgba(74,222,128,.15); color:#4ade80; border:1px solid rgba(74,222,128,.4); border-radius:10px; padding:1px 8px; font-size:11px; font-weight:700; }
+.kl-ach-sub { color:#8f86b8; font-size:12px; }
+.kl-info-row { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid rgba(160,120,255,.12); padding:10px 0; }
+.kl-info-lbl { color:#8f86b8; font-size:12px; letter-spacing:1px; text-transform:uppercase; }
+.kl-info-val { color:#fff; font-weight:700; font-size:14px; }
+.kl-info-sub { color:#8f86b8; font-size:11px; }
+.kl-posts-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
+.kl-post { background:rgba(30,25,55,.6); border:1px solid rgba(160,120,255,.2); border-radius:12px; padding:12px; font-size:13px; color:#dcd6f7; }
+.kl-post b { color:#c9b6ff; }
+.bg-panel { max-width:640px; margin:20px auto 0; background:rgba(18,15,34,.92); border:1px solid rgba(160,120,255,.25); border-radius:16px; padding:18px; text-align:center; }
+.bg-presets { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.bg-preset { width:54px; height:36px; border-radius:10px; border:2px solid rgba(160,120,255,.3); cursor:pointer; }
+.bg-preset:hover { border-color:#a68ce0; }
+.bg-color-row { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+</style>
 </head>
 <body>
 
@@ -31,6 +69,8 @@
           </div>
           <a href="#" onclick="return showPage('priv')">👑 Мои привилегии</a>
           <a href="#" onclick="return showPage('purchased')">📦 Куплено</a>
+          <a href="#" onclick="return showPage('profile')">👤 Профиль</a>
+          <a href="#" onclick="return showPage('customization')">🎨 Оформление профиля</a>
           <a href="#" onclick="return showPage('contacts')">📞 Контакты и Telegram</a>
           <a href="#" onclick="openHelp(); return false;">💬 Помощь (чат)</a>
           <a href="#" class="acc-exit" onclick="return doLogout()">🚪 Выйти</a>
@@ -298,6 +338,153 @@
     </div>
   </section>
 
+  <!-- ПРОФИЛЬ (стиль KLauncher) -->
+  <section id="profile" class="page">
+    <div class="container kl-profile">
+
+      <div class="kl-card kl-hero">
+        <div class="profile-bg kl-hero-bg" id="profile-bg"></div>
+        <div class="kl-hero-row">
+          <div class="kl-avatar" id="kl-avatar">NX</div>
+          <div>
+            <div class="kl-nick" id="kl-nick">Гость</div>
+            <div class="kl-id" id="kl-id">#0000000</div>
+          </div>
+          <div class="kl-lvl"><span id="kl-lvl">1</span></div>
+        </div>
+      </div>
+
+      <div class="kl-card" style="padding:0;">
+        <div class="kl-tabs">
+          <button class="on" onclick="klTab('about', this)">Профиль</button>
+          <button onclick="klTab('posts', this)">Посты <span style="opacity:.6" id="kl-posts-count">3</span></button>
+        </div>
+
+        <div id="kl-tab-about" style="padding:0 20px 20px;">
+          <div class="kl-cols">
+
+            <div>
+              <div class="kl-card kl-panel" style="margin-top:16px;">
+                <h3>О себе</h3>
+                <div class="kl-muted2">Пользователь ещё не добавил информацию о себе</div>
+                <div style="margin-top:10px; font-size:13px;" id="kl-nick2">Гость</div>
+              </div>
+
+              <div class="kl-card kl-panel" style="margin-top:16px;">
+                <h3>Ваш скин</h3>
+                <div class="kl-skin-row">
+                  <div class="kl-skin-box" id="kl-skin-box"></div>
+                  <div>
+                    <div id="kl-skin-name" style="font-size:20px; font-weight:bold;">Дефолтный скин</div>
+                    <div class="kl-id" id="kl-skin-id" style="margin-bottom:10px;">#0000000</div>
+                    <div style="display:grid; grid-template-columns:auto auto; gap:6px 20px; font-size:13px;">
+                      <span style="color:#9a8fd0;">Модель</span><span>Steve (классическая)</span>
+                      <span style="color:#9a8fd0;">Категория</span><span>Для мужчин</span>
+                      <span style="color:#9a8fd0;">Плащ</span><span>Нет</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kl-card kl-panel" style="margin-top:16px;">
+                <h3>Последние достижения <span style="color:#9a8fd0; font-size:13px;" id="kl-ach-count">0 / 9</span></h3>
+                <div id="kl-ach-preview">
+                  <div class="kl-ach">
+                    <div class="ico">🚪</div>
+                    <div style="flex:1;">
+                      <div><b>Первый шаг</b> <span class="kl-tag">ВЫПОЛНЕНО</span></div>
+                      <div class="kl-ach-sub">Открыть сайт первый раз</div>
+                    </div>
+                    <div class="kl-ach-sub">🏆</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="kl-card kl-panel" style="margin-top:16px;">
+                <h3>Информация</h3>
+                <div class="kl-info-row">
+                  <div>
+                    <div class="kl-info-lbl">Активность</div>
+                    <div class="kl-info-sub" style="color:#4ade80;">● В сети</div>
+                  </div>
+                </div>
+                <div class="kl-info-row">
+                  <div>
+                    <div class="kl-info-lbl">Часов на сайте</div>
+                    <div class="kl-info-val" id="kl-hours">0 мин</div>
+                    <div class="kl-info-sub" style="color:#f87171;">Считается автоматически</div>
+                  </div>
+                </div>
+                <div class="kl-info-row">
+                  <div>
+                    <div class="kl-info-lbl">На сайте с</div>
+                    <div class="kl-info-val" style="font-size:16px;" id="kl-since">—</div>
+                    <div class="kl-info-sub" id="kl-since-sub"></div>
+                  </div>
+                </div>
+                <div class="kl-info-row" style="justify-content:space-between;">
+                  <div class="kl-info-lbl" style="text-transform:none; font-size:14px;">Достижения</div>
+                  <div><b id="kl-ach-done">0</b> <span style="color:#9a8fd0;">/ 9</span></div>
+                </div>
+                <div class="kl-info-row" style="justify-content:space-between;">
+                  <div class="kl-info-lbl" style="text-transform:none; font-size:14px;">Друзья</div>
+                  <div><b>2</b></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div id="kl-tab-posts" style="padding:0 20px 20px; display:none;">
+          <div class="kl-card kl-panel" style="margin-top:16px;">
+            <h3>Посты и комментарии</h3>
+            <div class="kl-muted2">Единое оформление твоих сообщений и публикаций.</div>
+            <div class="kl-posts-grid" id="kl-posts-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Панель фона -->
+      <div class="bg-panel">
+        <div class="nw-title">— ФОН ПРОФИЛЯ —</div>
+
+        <div class="nw-label">Пресеты</div>
+        <div class="bg-presets" id="bg-presets"></div>
+
+        <div class="nw-label">Свой градиент (2 цвета)</div>
+        <div class="bg-color-row">
+          <input type="color" id="bg-c1" value="#7C3AED">
+          <input type="color" id="bg-c2" value="#F0ABFC">
+          <button class="nw-btn nw-violet" id="bg-grad-apply">Применить</button>
+        </div>
+
+        <div class="nw-label">Сплошной цвет</div>
+        <div class="bg-color-row">
+          <input type="color" id="bg-solid" value="#1e1a38">
+          <button class="nw-btn nw-blue" id="bg-solid-apply">Применить</button>
+        </div>
+
+        <div class="nw-label">Картинка по ссылке</div>
+        <div class="bg-color-row">
+          <input type="text" id="bg-url" class="nw-input" placeholder="https://... .jpg или .png" style="flex:1">
+          <button class="nw-btn nw-blue" id="bg-url-apply">Применить</button>
+        </div>
+
+        <div class="nw-label">Файл с компьютера (до 4 МБ)</div>
+        <div class="bg-color-row">
+          <input type="file" id="bg-file" accept="image/*">
+        </div>
+
+        <button class="nw-btn nw-dark nw-wide" id="bg-reset">🔄 Вернуть стандартный фон</button>
+      </div>
+
+    </div>
+  </section>
+  <!-- КОНЕЦ ПРОФИЛЯ -->
+
   <section id="purchased" class="page">
     <div class="container">
       <div class="sec-head"><div class="kicker">— АККАУНТ</div><h2>Купленное</h2></div>
@@ -401,7 +588,6 @@
   skinview3d.SkinViewer = Wrapped;
 })();
 
-/* Персонаж встроен прямо сюда — отдельный char3d.js больше не нужен */
 (function () {
   'use strict';
 
@@ -544,6 +730,18 @@ if (typeof window.showPage !== 'function') {
     var t = document.getElementById(id);
     if (t) { t.style.display = 'block'; window.scrollTo(0, 0); }
     return false;
+  };
+}
+if (typeof window.klTab !== 'function') {
+  window.klTab = function (name, btn) {
+    var tabs = btn.parentNode.querySelectorAll('button');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('on');
+    btn.classList.add('on');
+    var ids = ['about', 'posts'];
+    for (var j = 0; j < ids.length; j++) {
+      var el = document.getElementById('kl-tab-' + ids[j]);
+      if (el) el.style.display = (ids[j] === name) ? 'block' : 'none';
+    }
   };
 }
 if (typeof window.openHelp !== 'function') {
@@ -1425,4 +1623,9 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   if (btnEx) btnEx.onclick = function () { setMode('exam'); };
 
 })();
+</script>
 
+<!-- Магазин оформления (KL-STORE) — живёт в отдельном файле -->
+<script src="customization.js"></script>
+</body>
+</html>
