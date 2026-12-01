@@ -3,7 +3,7 @@
   'use strict';
 
   var RENAME_COST = 50;
-  var COIN = 'NX';
+  var COIN = 'NX'; // твоя валюта — меняется тут и подхватывается везде
 
   function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -510,7 +510,7 @@
     S('nxs2_frame', it.id);
   }
   function applyBgOrTheme(it, kind) {
-    if (kind === 'bg') { /* фоны перехватываются "своим фоном", если он задан */
+    if (kind === 'bg') {
       var custom = L('nxw_custom_bg', '');
       if (!custom) { var el = document.getElementById('profile-bg'); if (el) { el.style.backgroundImage = ''; el.style.background = it.css; } }
       S('nxs2_bg', it.id);
@@ -686,7 +686,7 @@
   else boot();
 })();
 
-/* ===== NEXIWORLD ADD-ON 4.1: бейджи, цены, свой фон, своя тема, аватарки, админ ===== */
+/* ===== NEXIWORLD ADD-ON 4.1: бейджи, цены, свой фон/тема, аватарки, 3×100 эффектов, админ ===== */
 (function () {
   'use strict';
 
@@ -727,14 +727,16 @@
     { id: 'bd-x-rush',      name: 'НА СКОРОСТЯХ',   price: 50, bg: '#dc2626', color: '#fee2e2' },
     { id: 'bd-x-happy',     name: 'ДОБРЫЙ',         price: 50, bg: '#f59e0b', color: '#451a03' }
   ];
-  EXTRA_BADGES.forEach(function (b) { if (!API.itemOf('badges', b.id)) API.DATA.badges.push(b); });
+  if (API) EXTRA_BADGES.forEach(function (b) { if (!API.itemOf('badges', b.id)) API.DATA.badges.push(b); });
 
   /* ---------- ВСЕ ЦЕНЫ = 50 (кроме бесплатных с ценой 0) ---------- */
-  Object.keys(API.DATA).forEach(function (cat) {
-    API.DATA[cat].forEach(function (it) {
-      if (it.price > 0 && it.price !== 50) it.price = 50;
+  if (API) {
+    Object.keys(API.DATA).forEach(function (cat) {
+      API.DATA[cat].forEach(function (it) {
+        if (it.price > 0 && it.price !== 50) it.price = 50;
+      });
     });
-  });
+  }
 
   /* ---------- СВОЙ ФОН (файл или ссылка) + СВОЯ ТЕМА (бесплатно для всех) ---------- */
   var CUSTOM_CSS = [
@@ -753,9 +755,7 @@
     var src = L('nxw_custom_bg', '');
     if (!src) return;
     var el = document.getElementById('profile-bg');
-    if (el) {
-      el.style.background = 'url("' + src + '") center/cover no-repeat';
-    }
+    if (el) el.style.background = 'url("' + src + '") center/cover no-repeat';
   }
   function applyCustomTheme() {
     var raw = L('nxw_custom_theme', '');
@@ -787,7 +787,7 @@
   function CUSTOM_HTML() {
     return '<div class="nxs-custom">' +
       '<div class="nxs-custom-title">— СВОЙ ФОН (бесплатно) —</div>' +
-      '<div class="nxs-custom-sub">Загрузи картинку из файла или вставь ссылку — она станет фоном профиля.</div>' +
+      '<div class="nxs-custom-sub">Загрузи картинку из файла или вставь ссылку — она станет фоном профиля. Ещё быстрее: двойной клик по баннеру профиля.</div>' +
       '<div class="nxs-cbtns">' +
       '<label class="nxs-cfile">📁 Выбрать файл<input type="file" id="nxs-cfile-in" accept="image/*" style="display:none"></label>' +
       '<input class="nxs-curl" id="nxs-curl-in" placeholder="Ссылка на картинку (https://...)">' +
@@ -798,9 +798,9 @@
       '<div class="nxs-custom-sub">Два цвета: первый и второй. Весь сайт перекрасится под них.</div>' +
       '<div class="nxs-cbtns">' +
       '<span style="font-size:12px;color:#a68ce0">Цвет 1</span>' +
-      '<input type="color" class="nxs-cpick" id="nxs-tc1" value="' + (L('nxw_tc1', '#7c3aed')) + '">' +
+      '<input type="color" class="nxs-cpick" id="nxs-tc1" value="' + L('nxw_tc1', '#7c3aed') + '">' +
       '<span style="font-size:12px;color:#a68ce0">Цвет 2</span>' +
-      '<input type="color" class="nxs-cpick" id="nxs-tc2" value="' + (L('nxw_tc2', '#c026d3')) + '">' +
+      '<input type="color" class="nxs-cpick" id="nxs-tc2" value="' + L('nxw_tc2', '#c026d3') + '">' +
       '<button class="nx-btn" id="nxs-tok">Применить тему</button>' +
       '<button class="nx-btn" id="nxs-tclear" style="background:rgba(30,25,55,.8)">Сбросить тему</button>' +
       '</div>' +
@@ -814,13 +814,11 @@
     var fi = document.getElementById('nxs-cfile-in');
     if (fi) fi.onchange = function () {
       if (!fi.files || !fi.files[0]) return;
-      var r = new FileReader();
-      r.onload = function () {
-        S('nxw_custom_bg', String(r.result));
+      fileToDataUrl(fi.files[0], 1400, 0.82, function (url) {
+        S('nxw_custom_bg', url);
         applyCustomBg();
         alert('Фон установлен из файла!');
-      };
-      r.readAsDataURL(fi.files[0]);
+      });
     };
     var uo = document.getElementById('nxs-curl-ok');
     if (uo) uo.onclick = function () {
@@ -845,6 +843,7 @@
     var tc = document.getElementById('nxs-tclear');
     if (tc) tc.onclick = clearCustomTheme;
   }
+  window.NXCUSTOM = { mount: mountCustom };
   setInterval(function () {
     mountCustom();
     if (L('nxw_custom_bg', '')) applyCustomBg();
@@ -939,7 +938,7 @@
   ].join('\n');
   document.head.appendChild(THEME_CSS);
   function applyTheme() {
-    if (L('nxw_custom_theme', '')) return; /* своя тема в приоритете */
+    if (L('nxw_custom_theme', '')) return;
     var id = L('nxs2_theme', '');
     var t = null;
     if (id && API) t = API.itemOf('themes', id);
@@ -957,11 +956,10 @@
   }
   setInterval(applyTheme, 2000);
 
- /* ---------- АДМИН: 100+100+100 ЭФФЕКТОВ + СВОЯ АВАТАРКА И ФОН ФАЙЛОМ ---------- */
-  var ADMIN_PASS = 'k9m2p7n4q8r3t6v5w1x9y2z8a3b'; // ← СМЕНИ ПАРОЛЬ ТУТ
+  /* ---------- АДМИН: 3×100 ЭФФЕКТОВ + СВОЯ АВАТАРКА И ФОН ФАЙЛОМ ---------- */
+  var ADMIN_PASS = 'k9m2p7n4q8r3t6v5w1x9y2z8a3b'; // ← пароль администрации (уже сменён, можешь поменять)
   var ADMIN_CSS = [
     '@keyframes nxw-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}',
-    '@keyframes nxw-hue-shadow{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}',
     '.nxw-admin-btn{position:fixed;bottom:18px;left:18px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.9);color:#cfc9ea;font-size:22px;cursor:pointer;z-index:9998;filter:grayscale(1)}',
     '.nxw-admin-btn:hover{filter:grayscale(0);border-color:#7c3aed}',
     '.nxw-admin-tag{display:inline-flex;align-items:center;background:linear-gradient(135deg,#dc2626,#f59e0b);color:#fff;border-radius:20px;padding:2px 12px;font-size:11px;font-weight:800;margin-left:8px;box-shadow:0 0 12px rgba(220,38,38,.6)}',
@@ -985,30 +983,27 @@
   function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
 
   var CATS10 = [
-    ['Радужные', ['#ff0000','#ff7a00','#ffd700','#7dff2e','#00fff7','#4da3ff','#7c3aed','#ff00c8','#ff2e63','#00e5c7'], true],
-    ['Огонь',    ['#ff4500','#ff6347','#ff7a1a','#ff8c00','#ffa500','#e0455e','#ff3d00','#d62929','#ff512f','#dd2476']],
-    ['Лёд',      ['#9be7ff','#8ae6ff','#7fe3ff','#bfe3ff','#eaf6ff','#00d4ff','#4da3ff','#7dd3fc','#a5d8ff','#00b4db']],
-    ['Золото',   ['#ffd700','#ffcc4d','#d4a017','#f1e5ac','#e8a53f','#ffb700','#c98f52','#ffdf80','#f9d423','#b8860b']],
-    ['Неон',     ['#ff00c8','#00fff7','#7dff2e','#ff2e63','#00e5ff','#c026d3','#39ff14','#ff00ff','#00ff9d','#ff2079']],
-    ['Космос',   ['#a26ea1','#693668','#4b4b8f','#8a2be2','#7c3aed','#2b1f5e','#9d50bb','#6e48aa','#c026d3','#1b1b3a']],
-    ['Изумруд',  ['#2ee87a','#38f9d7','#43e97b','#7dffb0','#00fa9a','#0f9b8e','#2f8f5b','#50c878','#98fb98','#0b6e4f']],
-    ['Кровь',    ['#c1123f','#ff2a2a','#b31212','#8b0000','#dc143c','#ff4d6d','#a93226','#ff1c47','#7f1d1d','#e0245e']],
-    ['Лаванда',  ['#c7b8ff','#9a86e8','#b39ddb','#9575cd','#7e57c2','#d1c4e9','#e6e6fa','#8b5cf6','#a78bfa','#6a5acd']],
-    ['Тень',     ['#111111','#2b2b2b','#4d4d4d','#696969','#808080','#a9a9a9','#c0c0c0','#1f1f1f','#36454f','#0f0f0f']]
+    ['Радужные', ['#ff0000', '#ff7a00', '#ffd700', '#7dff2e', '#00fff7', '#4da3ff', '#7c3aed', '#ff00c8', '#ff2e63', '#00e5c7'], true],
+    ['Огонь',    ['#ff4500', '#ff6347', '#ff7a1a', '#ff8c00', '#ffa500', '#e0455e', '#ff3d00', '#d62929', '#ff512f', '#dd2476']],
+    ['Лёд',      ['#9be7ff', '#8ae6ff', '#7fe3ff', '#bfe3ff', '#eaf6ff', '#00d4ff', '#4da3ff', '#7dd3fc', '#a5d8ff', '#00b4db']],
+    ['Золото',   ['#ffd700', '#ffcc4d', '#d4a017', '#f1e5ac', '#e8a53f', '#ffb700', '#c98f52', '#ffdf80', '#f9d423', '#b8860b']],
+    ['Неон',     ['#ff00c8', '#00fff7', '#7dff2e', '#ff2e63', '#00e5ff', '#c026d3', '#39ff14', '#ff00ff', '#00ff9d', '#ff2079']],
+    ['Космос',   ['#a26ea1', '#693668', '#4b4b8f', '#8a2be2', '#7c3aed', '#2b1f5e', '#9d50bb', '#6e48aa', '#c026d3', '#1b1b3a']],
+    ['Изумруд',  ['#2ee87a', '#38f9d7', '#43e97b', '#7dffb0', '#00fa9a', '#0f9b8e', '#2f8f5b', '#50c878', '#98fb98', '#0b6e4f']],
+    ['Кровь',    ['#c1123f', '#ff2a2a', '#b31212', '#8b0000', '#dc143c', '#ff4d6d', '#a93226', '#ff1c47', '#7f1d1d', '#e0245e']],
+    ['Лаванда',  ['#c7b8ff', '#9a86e8', '#b39ddb', '#9575cd', '#7e57c2', '#d1c4e9', '#e6e6fa', '#8b5cf6', '#a78bfa', '#6a5acd']],
+    ['Тень',     ['#111111', '#2b2b2b', '#4d4d4d', '#696969', '#808080', '#a9a9a9', '#c0c0c0', '#1f1f1f', '#36454f', '#0f0f0f']]
   ];
   var NAME_EFFS = [], FRAME_EFFS = [], BEAM_EFFS = [];
   var genCSS = '';
   CATS10.forEach(function (cat) {
     cat[1].forEach(function (c, i) {
-      /* 100 эффектов ИМЕНИ: пульсирующее свечение текста */
       var n1 = 'nxw-n' + i + hashStr(c + 'n');
       NAME_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n1 });
       genCSS += '@keyframes ' + n1 + '{0%,100%{text-shadow:0 0 10px ' + c + ';color:' + c + '}50%{text-shadow:0 0 24px ' + c + ',0 0 40px ' + c + ';color:#fff}}';
-      /* 100 эффектов РАМКИ: переливающийся борт + свечение */
       var n2 = 'nxw-f' + i + hashStr(c + 'f');
       FRAME_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n2 });
-      genCSS += '@keyframes ' + n2 + '{0%,100%{border-color:' + c + ';box-shadow:0 0 12px ' + c + '40%,0 0 22px ' + c + '88}50%{border-color:#fff;box-shadow:0 0 24px ' + c + ',0 0 44px ' + c + '}}';
-      /* 100 эффектов ЛУЧЕЙ: вращающееся многослойное сияние (ореол-лучи) */
+      genCSS += '@keyframes ' + n2 + '{0%,100%{border-color:' + c + ';box-shadow:0 0 12px ' + c + '40,0 0 22px ' + c + '88}50%{border-color:#fff;box-shadow:0 0 24px ' + c + ',0 0 44px ' + c + '}}';
       var n3 = 'nxw-b' + i + hashStr(c + 'b');
       BEAM_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n3 });
       genCSS += '@keyframes ' + n3 + '{0%,100%{box-shadow:0 0 6px ' + c + ',0 -8px 18px ' + c + 'aa,0 8px 18px ' + c + 'aa,-8px 0 18px ' + c + '88,8px 0 18px ' + c + '88}50%{box-shadow:0 0 14px #fff,-14px 0 26px ' + c + ',14px 0 26px ' + c + ',0 -14px 26px ' + c + ',0 14px 26px ' + c + '}}';
@@ -1037,7 +1032,7 @@
   function applyNameVisual() {
     var color = L('nxw_eff_name', ''), shim = L('nxw_eff_name_shim', '1') === '1';
     var rainbow = L('nxw_eff_name_rainbow', '0') === '1';
-    var eff = findByColor(NAME_EFFS, color) || (color ? { color: color, hue: false } : null);
+    var eff = findByColor(NAME_EFFS, color) || (color ? { color: color, anim: null, hue: false } : null);
     ['kl-nick', 'acc-name'].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -1058,11 +1053,11 @@
   function applyFrameVisual() {
     var color = L('nxw_eff_frame', ''), shim = L('nxw_eff_frame_shim', '1') === '1';
     var rainbow = L('nxw_eff_frame_rainbow', '0') === '1';
-    var eff = findByColor(FRAME_EFFS, color) || (color ? { color: color, hue: false } : null);
+    var eff = findByColor(FRAME_EFFS, color) || (color ? { color: color, anim: null, hue: false } : null);
     ['kl-avatar', 'acc-avatar'].forEach(function (id) {
       var av = document.getElementById(id);
       if (!av) return;
-      if (!eff) { if (!L('nxs2_frame', '')) return; return; }
+      if (!eff) return;
       if (rainbow) {
         av.style.borderColor = eff.color;
         av.style.boxShadow = '0 0 18px ' + eff.color;
@@ -1080,7 +1075,7 @@
   function applyBeamVisual() {
     var color = L('nxw_eff_beam', ''), shim = L('nxw_eff_beam_shim', '1') === '1';
     var rainbow = L('nxw_eff_beam_rainbow', '0') === '1';
-    var eff = findByColor(BEAM_EFFS, color) || (color ? { color: color, hue: false } : null);
+    var eff = findByColor(BEAM_EFFS, color) || (color ? { color: color, anim: null, hue: false } : null);
     ['kl-avatar', 'acc-avatar'].forEach(function (id) {
       var av = document.getElementById(id);
       if (!av) return;
@@ -1088,24 +1083,18 @@
       if (!eff) return;
       if (rainbow) {
         av.style.boxShadow = '0 0 12px ' + eff.color + ',0 -10px 22px ' + eff.color + 'aa,0 10px 22px ' + eff.color + 'aa';
-        av.style.filter = 'hue-rotate(0deg)';
-        av.style.animation = (av.style.animation ? av.style.animation + ',' : '') + 'nxw-hue 5s linear infinite';
+        av.style.animation = 'nxw-hue 5s linear infinite';
       } else if (shim && eff.anim) {
-        av.style.animation = (av.style.animation ? av.style.animation + ',' : '') + eff.anim + ' 5s ease infinite';
+        av.style.animation = eff.anim + ' 5s ease infinite';
       } else {
+        av.style.animation = '';
         av.style.boxShadow = '0 0 8px ' + eff.color + ',0 -8px 20px ' + eff.color + 'aa,0 8px 20px ' + eff.color + 'aa';
       }
     });
   }
   function applyAll() { applyNameVisual(); applyFrameVisual(); applyBeamVisual(); }
 
-  /* Настройки эффектов: ник/рамка/лучи — для текущего пользователя */
-  function getMyRow() {
-    var me = readNick2() || 'Админ';
-    var row = admins.find(function (a) { return a.nick === me; });
-    if (!row) { row = { nick: me }; admins.push(row); S('nxw_admins', JSON.stringify(admins)); }
-    return row;
-  }
+  /* ---------- СПИСОК АДМИНИСТРАЦИИ ---------- */
   function renderAdminList() {
     var prof = document.querySelector('.kl-profile');
     if (prof && !document.getElementById('nxw-admin-list')) {
@@ -1120,7 +1109,7 @@
           return '<div class="nxw-admin-row"><span style="font-weight:800;color:' + (a.effectName || '#fff') + '">' + a.nick + '</span>' +
             '<span class="nxw-admin-tag">АДМИН</span>' +
             (a.effectName ? '<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:' + a.effectName + ';box-shadow:0 0 8px ' + a.effectName + '"></span>' : '') +
-            (a.effectName ? '<span style="color:#a68ce0;font-size:12px">имя' + (a.shimName !== false ? ' перелив.' : ' свечение') + '</span>' : '') +
+            (a.effectName ? '<span style="color:#a68ce0;font-size:12px">имя ' + (a.shimName !== false ? 'перелив.' : 'свечение') + '</span>' : '') +
             (a.effectFrame ? '<span style="color:#a68ce0;font-size:12px">рамка: ' + a.effectFrame + '</span>' : '') +
             (a.effectBeam ? '<span style="color:#a68ce0;font-size:12px">лучи: ' + a.effectBeam + '</span>' : '') + '</div>';
         }).join('') : '<div style="color:#8f86b8">Список пока пуст</div>');
@@ -1128,7 +1117,6 @@
   }
   function renderAdminVisual() {
     var me = readNick2();
-    var row = admins.find(function (a) { return a.nick === me; });
     ['kl-nick', 'acc-name'].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el || !el.parentNode) return;
@@ -1178,12 +1166,9 @@
     var grid = m.querySelector('#nxw-eff-grid');
     var prev = m.querySelector('#nxw-eff-my');
 
-    function myColorNow() {
-      return L('nxw_eff_' + tab, '') || '';
-    }
+    function myColorNow() { return L('nxw_eff_' + tab, '') || ''; }
     function effByKey(color) {
-      var list = LIST[tab];
-      var e = findByColor(list, color);
+      var e = findByColor(LIST[tab], color);
       if (e) return e;
       var nm = 'nxw-x' + hashStr(color + tab);
       if (!document.getElementById('kf-' + nm)) {
@@ -1200,42 +1185,16 @@
       var e = effByKey(color);
       var shim = m.querySelector('#nxw-eff-shim').checked;
       var rb = m.querySelector('#nxw-eff-rb').checked;
-      if (tab === 'name') {
-        prev.textContent = readNick2() || 'Превью';
-        prev.style.animation = rb ? 'nxw-hue 6s linear infinite' : (shim && e.anim ? e.anim + ' 3s ease infinite' : '');
-        prev.style.color = e.color;
-        prev.style.textShadow = '0 0 12px ' + e.color;
-      } else {
+      prev.style.animation = rb ? 'nxw-hue 6s linear infinite' : (shim && e.anim ? e.anim + ' 3s ease infinite' : '');
+      prev.style.color = e.color;
+      prev.style.textShadow = '0 0 12px ' + e.color;
+      prev.style.boxShadow = '';
+      if (tab === 'name') prev.textContent = readNick2() || 'Превью';
+      else {
         prev.textContent = 'Пример: ' + LABEL[tab] + ' — ' + e.color;
-        prev.style.animation = rb ? 'nxw-hue 6s linear infinite' : (shim && e.anim ? e.anim + ' 3s ease infinite' : '');
-        prev.style.color = e.color;
-        prev.style.textShadow = '0 0 12px ' + e.color;
         if (tab === 'frame') prev.style.boxShadow = '0 0 14px ' + e.color;
         if (tab === 'beam') prev.style.boxShadow = '0 0 8px ' + e.color + ',0 -8px 20px ' + e.color + 'aa,0 8px 20px ' + e.color + 'aa';
       }
-    }
-    function showCat(catName) {
-      catsBox.querySelectorAll('.nxw-eff-cat').forEach(function (x) { x.classList.remove('active'); });
-      var btn = null;
-      catsBox.querySelectorAll('.nxw-eff-cat').forEach(function (x) {
-        if (x.getAttribute('data-cat') === catName) { x.classList.add('active'); btn = x; }
-      });
-      grid.innerHTML = '';
-      LIST[tab].filter(function (e) { return e.cat === catName; }).forEach(function (e) {
-        var d = document.createElement('div');
-        d.className = 'nxw-eff-it';
-        d.style.background = 'linear-gradient(135deg,' + e.color + ',#1a1826)';
-        d.style.textShadow = '0 0 10px ' + e.color;
-        d.textContent = e.color.toUpperCase();
-        d.onmouseenter = function () { preview(e.color); };
-        d.onmouseleave = function () { if (myColorNow()) preview(myColorNow()); else { prev.textContent = 'Превью'; prev.style.color = ''; prev.style.textShadow = ''; prev.style.animation = ''; prev.style.boxShadow = ''; } };
-        d.onclick = function () {
-          m.querySelector('#nxw-eff-color').value = e.color;
-          save(e.color);
-        };
-        grid.appendChild(d);
-      });
-      if (btn) btn.style.borderColor = '#7c3aed';
     }
     function save(color) {
       var shim = m.querySelector('#nxw-eff-shim').checked;
@@ -1254,15 +1213,36 @@
       applyAll();
       renderAdminList();
     }
-    function showTabs() {
-      catsBox.innerHTML = CATS10.map(function (c) {
-        return '<button class="nxw-eff-cat" data-cat="' + c[0] + '">' + c[0] + '</button>';
-      }).join('');
-      catsBox.querySelectorAll('.nxw-eff-cat').forEach(function (b) {
-        b.onclick = function () { showCat(b.getAttribute('data-cat')); };
+    function showCat(catName) {
+      catsBox.querySelectorAll('.nxw-eff-cat').forEach(function (x) {
+        var on = x.getAttribute('data-cat') === catName;
+        x.classList.toggle('active', on);
       });
-      showCat(CATS10[0][0]);
+      grid.innerHTML = '';
+      LIST[tab].filter(function (e) { return e.cat === catName; }).forEach(function (e) {
+        var d = document.createElement('div');
+        d.className = 'nxw-eff-it';
+        d.style.background = 'linear-gradient(135deg,' + e.color + ',#1a1826)';
+        d.style.textShadow = '0 0 10px ' + e.color;
+        d.textContent = e.color.toUpperCase();
+        d.onmouseenter = function () { preview(e.color); };
+        d.onmouseleave = function () {
+          if (myColorNow()) preview(myColorNow());
+          else { prev.textContent = 'Превью'; prev.style.color = ''; prev.style.textShadow = ''; prev.style.animation = ''; prev.style.boxShadow = ''; }
+        };
+        d.onclick = function () {
+          m.querySelector('#nxw-eff-color').value = e.color;
+          save(e.color);
+        };
+        grid.appendChild(d);
+      });
     }
+    catsBox.innerHTML = CATS10.map(function (c) {
+      return '<button class="nxw-eff-cat" data-cat="' + c[0] + '">' + c[0] + '</button>';
+    }).join('');
+    catsBox.querySelectorAll('.nxw-eff-cat').forEach(function (b) {
+      b.onclick = function () { showCat(b.getAttribute('data-cat')); };
+    });
     m.querySelectorAll('.nxw-eff-tab').forEach(function (b) {
       b.onclick = function () {
         m.querySelectorAll('.nxw-eff-tab').forEach(function (x) { x.classList.remove('active'); });
@@ -1271,7 +1251,6 @@
         var saved = myColorNow();
         if (saved) { m.querySelector('#nxw-eff-color').value = saved; preview(saved); }
         else { prev.textContent = 'Превью'; prev.style.color = ''; prev.style.textShadow = ''; prev.style.animation = ''; prev.style.boxShadow = ''; }
-        showTabs();
       };
     });
     m.querySelector('#nxw-eff-color').addEventListener('input', function () { preview(this.value); });
@@ -1279,35 +1258,31 @@
     m.querySelector('#nxw-eff-rb').addEventListener('change', function () { if (myColorNow()) preview(myColorNow()); });
     m.querySelector('#nxw-eff-custom').onclick = function () { save(m.querySelector('#nxw-eff-color').value); };
     m.querySelector('#nxw-eff-none').onclick = function () {
-      try { localStorage.removeItem('nxw_eff_' + tab); localStorage.removeItem('nxw_eff_' + tab + '_shim'); localStorage.removeItem('nxw_eff_' + tab + '_rainbow'); } catch (e) {}
+      try {
+        localStorage.removeItem('nxw_eff_' + tab);
+        localStorage.removeItem('nxw_eff_' + tab + '_shim');
+        localStorage.removeItem('nxw_eff_' + tab + '_rainbow');
+      } catch (e) {}
       var me = readNick2() || 'Админ';
       var row = admins.find(function (a) { return a.nick === me; });
       if (row) {
-        if (tab === 'name') { delete row.effectName; }
-        if (tab === 'frame') { delete row.effectFrame; }
-        if (tab === 'beam') { delete row.effectBeam; }
+        if (tab === 'name') delete row.effectName;
+        if (tab === 'frame') delete row.effectFrame;
+        if (tab === 'beam') delete row.effectBeam;
         S('nxw_admins', JSON.stringify(admins));
       }
-      ['kl-avatar', 'acc-avatar'].forEach(function (id) {
-        var av = document.getElementById(id);
-        if (av) { av.style.animation = ''; av.style.boxShadow = ''; av.style.borderColor = ''; av.style.filter = ''; }
-      });
       applyAll();
       renderAdminList();
       prev.textContent = 'Эффект убран';
-      prev.style.color = '';
-      prev.style.textShadow = '';
-      prev.style.boxShadow = '';
-      prev.style.animation = '';
+      prev.style.color = ''; prev.style.textShadow = ''; prev.style.boxShadow = ''; prev.style.animation = '';
     };
     m.querySelector('#nxw-eff-close').onclick = function () { m.remove(); };
     m.onclick = function (e) { if (e.target === m) m.remove(); };
     var saved = myColorNow();
-    if (saved) preview(saved);
-    showTabs();
+    if (saved) { m.querySelector('#nxw-eff-color').value = saved; preview(saved); }
   }
 
-  /* Двойной клик по нику = панель эффектов */
+  /* Двойной клик по нику = панель эффектов (только админ) */
   function bindNickDbl() {
     ['kl-nick', 'acc-name'].forEach(function (id) {
       var el = document.getElementById(id);
@@ -1320,7 +1295,7 @@
     });
   }
 
-  /* ---------- СВОЯ АВАТАРКА И СВОЙ ФОН ФАЙЛОМ (двойной клик) ---------- */
+  /* ---------- СВОЯ АВАТАРКА И ФОН ФАЙЛОМ (двойной клик) ---------- */
   function fileToDataUrl(file, maxSize, quality, cb) {
     var r = new FileReader();
     r.onload = function () {
@@ -1361,7 +1336,7 @@
         });
       } else {
         fileToDataUrl(inp.files[0], 1400, 0.82, function (url) {
-          try { S('nxw_custom_bg', url); } catch (e) { alert('Картинка слишком большая — попробуй файл поменьше'); return; }
+          S('nxw_custom_bg', url);
           applyCustomBg();
           alert('Фон установлен из файла!');
         });
@@ -1398,143 +1373,57 @@
     });
   }
 
-   /* ---------- АДМИН: 100+100+100 ЭФФЕКТОВ + СВОЯ АВАТАРКА И ФОН ФАЙЛОМ ---------- */
-  var ADMIN_PASS = 'admin2026'; // ← СМЕНИ ПАРОЛЬ ТУТ
-  var ADMIN_CSS = [
-    '@keyframes nxw-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}',
-    '@keyframes nxw-hue-shadow{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}',
-    '.nxw-admin-btn{position:fixed;bottom:18px;left:18px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.9);color:#cfc9ea;font-size:22px;cursor:pointer;z-index:9998;filter:grayscale(1)}',
-    '.nxw-admin-btn:hover{filter:grayscale(0);border-color:#7c3aed}',
-    '.nxw-admin-tag{display:inline-flex;align-items:center;background:linear-gradient(135deg,#dc2626,#f59e0b);color:#fff;border-radius:20px;padding:2px 12px;font-size:11px;font-weight:800;margin-left:8px;box-shadow:0 0 12px rgba(220,38,38,.6)}',
-    '.nxw-admin-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}',
-    '.nxw-eff-tabs{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}',
-    '.nxw-eff-tab{padding:9px 16px;border-radius:10px;border:1px solid rgba(160,120,255,.35);background:rgba(30,25,55,.7);color:#cfc6f5;font-size:12px;font-weight:800;cursor:pointer}',
-    '.nxw-eff-tab.active{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;border-color:transparent}',
-    '.nxw-eff-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;max-height:240px;overflow:auto;padding:2px}',
-    '.nxw-eff-it{border-radius:10px;padding:12px 4px;font-size:11px;font-weight:800;color:#fff;text-align:center;cursor:pointer;border:2px solid transparent;text-shadow:0 1px 3px rgba(0,0,0,.6)}',
-    '.nxw-eff-it:hover{transform:scale(1.08);border-color:#fff}',
-    '.nxw-eff-cat{padding:5px 12px;border-radius:8px;border:1px solid rgba(160,120,255,.35);background:rgba(30,25,55,.7);color:#cfc6f5;font-size:11px;font-weight:700;cursor:pointer}',
-    '.nxw-eff-cat.active{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;border-color:transparent}',
-    '.nxw-eff-my{margin-top:10px;padding:10px;border-radius:10px;background:rgba(10,8,22,.6);border:1px solid rgba(160,120,255,.2);font-weight:800;font-size:18px;text-align:center}'
-  ].join('\n');
-  var st3 = document.createElement('style'); st3.textContent = ADMIN_CSS; document.head.appendChild(st3);
-
-  var isAdmin = L('nxw_admin', '0') === '1';
-  var admins = [];
-  try { admins = JSON.parse(L('nxw_admins', '[]')) || []; } catch (e) { admins = []; }
-
-  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-
-  var CATS10 = [
-    ['Радужные', ['#ff0000','#ff7a00','#ffd700','#7dff2e','#00fff7','#4da3ff','#7c3aed','#ff00c8','#ff2e63','#00e5c7'], true],
-    ['Огонь',    ['#ff4500','#ff6347','#ff7a1a','#ff8c00','#ffa500','#e0455e','#ff3d00','#d62929','#ff512f','#dd2476']],
-    ['Лёд',      ['#9be7ff','#8ae6ff','#7fe3ff','#bfe3ff','#eaf6ff','#00d4ff','#4da3ff','#7dd3fc','#a5d8ff','#00b4db']],
-    ['Золото',   ['#ffd700','#ffcc4d','#d4a017','#f1e5ac','#e8a53f','#ffb700','#c98f52','#ffdf80','#f9d423','#b8860b']],
-    ['Неон',     ['#ff00c8','#00fff7','#7dff2e','#ff2e63','#00e5ff','#c026d3','#39ff14','#ff00ff','#00ff9d','#ff2079']],
-    ['Космос',   ['#a26ea1','#693668','#4b4b8f','#8a2be2','#7c3aed','#2b1f5e','#9d50bb','#6e48aa','#c026d3','#1b1b3a']],
-    ['Изумруд',  ['#2ee87a','#38f9d7','#43e97b','#7dffb0','#00fa9a','#0f9b8e','#2f8f5b','#50c878','#98fb98','#0b6e4f']],
-    ['Кровь',    ['#c1123f','#ff2a2a','#b31212','#8b0000','#dc143c','#ff4d6d','#a93226','#ff1c47','#7f1d1d','#e0245e']],
-    ['Лаванда',  ['#c7b8ff','#9a86e8','#b39ddb','#9575cd','#7e57c2','#d1c4e9','#e6e6fa','#8b5cf6','#a78bfa','#6a5acd']],
-    ['Тень',     ['#111111','#2b2b2b','#4d4d4d','#696969','#808080','#a9a9a9','#c0c0c0','#1f1f1f','#36454f','#0f0f0f']]
-  ];
-  var NAME_EFFS = [], FRAME_EFFS = [], BEAM_EFFS = [];
-  var genCSS = '';
-  CATS10.forEach(function (cat) {
-    cat[1].forEach(function (c, i) {
-      var n1 = 'nxw-n' + i + hashStr(c + 'n');
-      NAME_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n1 });
-      genCSS += '@keyframes ' + n1 + '{0%,100%{text-shadow:0 0 10px ' + c + ';color:' + c + '}50%{text-shadow:0 0 24px ' + c + ',0 0 40px ' + c + ';color:#fff}}';
-      var n2 = 'nxw-f' + i + hashStr(c + 'f');
-      FRAME_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n2 });
-      genCSS += '@keyframes ' + n2 + '{0%,100%{border-color:' + c + ';box-shadow:0 0 12px ' + c + '40%,0 0 22px ' + c + '88}50%{border-color:#fff;box-shadow:0 0 24px ' + c + ',0 0 44px ' + c + '}}';
-      var n3 = 'nxw-b' + i + hashStr(c + 'b');
-      BEAM_EFFS.push({ cat: cat[0], color: c, hue: !!cat[2], anim: n3 });
-      genCSS += '@keyframes ' + n3 + '{0%,100%{box-shadow:0 0 6px ' + c + ',0 -8px 18px ' + c + 'aa,0 8px 18px ' + c + 'aa,-8px 0 18px ' + c + '88,8px 0 18px ' + c + '88}50%{box-shadow:0 0 14px #fff,-14px 0 26px ' + c + ',14px 0 26px ' + c + ',0 -14px 26px ' + c + ',0 14px 26px ' + c + '}}';
-    });
-  });
-  var genStyle = document.createElement('style');
-  genStyle.textContent = genCSS;
-  document.head.appendChild(genStyle);
-
-  function readNick2() {
-    return L('nx_nick', '') || (function () { try { return (JSON.parse(L('nexi_user', 'null')) || {}).nick || ''; } catch (e) { return ''; } })();
+  /* ---------- ПАНЕЛЬ АДМИНА ---------- */
+  function adminPanel() {
+    var m = document.createElement('div');
+    m.className = 'nxw-modal';
+    var me = readNick2() || 'Гость';
+    m.innerHTML = '<div class="nxw-modal-box"><div class="nxw-modal-title">🛡 ПАНЕЛЬ АДМИНИСТРАТОРА</div>' +
+      '<div style="font-size:14px;margin-bottom:10px">Ты: <b>' + me + '</b> ' + (isAdmin ? '<span class="nxw-admin-tag">АДМИН</span>' : '') + '</div>' +
+      (isAdmin ?
+        '<div class="nx-note">✨ Двойной клик по нику — панель эффектов (3 раздела × 100: ник, рамка, лучи).</div>' +
+        '<div class="nx-note">🖼 Двойной клик по аватарке — своя картинка из файла (работает у всех).</div>' +
+        '<div class="nx-note">🏞 Двойной клик по баннеру профиля — свой фон из файла (работает у всех).</div>' +
+        '<div class="nxw-admin-row" style="margin-top:12px">' +
+        '<button class="nx-btn" id="nxw-admin-eff-btn">🎨 Открыть эффекты (300 шт)</button></div>' +
+        '<div style="margin-top:12px">Начислить NX:</div>' +
+        '<div class="nxw-admin-row">' +
+        '<input class="nx-input" id="nxw-admin-give" placeholder="Сумма (себе)">' +
+        '<button class="nx-btn" id="nxw-admin-give-btn" style="background:linear-gradient(135deg,#22c55e,#4ade80);color:#052e13">Начислить</button></div>' +
+        '<div class="nx-note">Выйти из админа:</div><button class="nx-btn" id="nxw-admin-out" style="background:rgba(30,25,55,.8)">Снять права</button>'
+        :
+        '<input class="nx-input" id="nxw-admin-pass" type="password" placeholder="Пароль администрации" style="flex:1;min-width:100%">' +
+        '<button class="nx-btn" id="nxw-admin-in" style="width:100%;margin-top:10px">Войти</button>') +
+      '<button class="nxw-gal-close" id="nxw-admin-close">Закрыть</button></div>';
+    document.body.appendChild(m);
+    m.querySelector('#nxw-admin-close').onclick = function () { m.remove(); };
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    if (isAdmin) {
+      m.querySelector('#nxw-admin-eff-btn').onclick = function () { m.remove(); effectPanel(); };
+      var gb = m.querySelector('#nxw-admin-give-btn');
+      if (gb) gb.onclick = function () {
+        var n = parseInt(m.querySelector('#nxw-admin-give').value, 10) || 0;
+        setCoins(coinsVal() + n);
+        m.remove(); alert('Начислено ' + n + ' NX');
+      };
+      var out = m.querySelector('#nxw-admin-out');
+      if (out) out.onclick = function () { S('nxw_admin', '0'); m.remove(); location.reload(); };
+    } else {
+      m.querySelector('#nxw-admin-in').onclick = function () {
+        if (m.querySelector('#nxw-admin-pass').value === ADMIN_PASS) {
+          S('nxw_admin', '1'); m.remove(); location.reload();
+        } else { alert('Неверный пароль'); }
+      };
+    }
   }
-  function coinsVal() { return parseInt(L('nxs_coins', '30'), 10) || 0; }
-  function setCoins(v) {
-    API.coins(v);
-    var a = document.getElementById('nxs-coins'); if (a) a.textContent = v;
-    var b = document.getElementById('nx-coins2'); if (b) b.textContent = v + ' NX';
+  function injectAdminBtn() {
+    if (document.getElementById('nxw-admin-btn2')) return;
+    var b = document.createElement('button');
+    b.id = 'nxw-admin-btn2'; b.className = 'nxw-admin-btn'; b.title = 'Администрация';
+    b.textContent = '🛡';
+    b.onclick = adminPanel;
+    document.body.appendChild(b);
   }
-  function findByColor(list, color) {
-    if (!color) return null;
-    for (var i = 0; i < list.length; i++) if (list[i].color.toLowerCase() === color.toLowerCase()) return list[i];
-    return null;
-  }
-
-  function applyNameVisual() {
-    var color = L('nxw_eff_name', ''), shim = L('nxw_eff_name_shim', '1') === '1';
-    var rainbow = L('nxw_eff_name_rainbow', '0') === '1';
-    var eff = findByColor(NAME_EFFS, color) || (color ? { color: color, hue: false } : null);
-    ['kl-nick', 'acc-name'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      if (!eff) { el.style.textShadow = ''; el.style.color = ''; el.style.animation = ''; el.style.filter = ''; return; }
-      if (rainbow) {
-        el.style.animation = 'nxw-hue 6s linear infinite';
-        el.style.color = eff.color;
-        el.style.textShadow = '0 0 14px ' + eff.color;
-      } else if (shim && eff.anim) {
-        el.style.animation = eff.anim + ' 3s ease infinite';
-      } else {
-        el.style.animation = '';
-        el.style.color = eff.color;
-        el.style.textShadow = '0 0 12px ' + eff.color;
-      }
-    });
-  }
-  function applyFrameVisual() {
-    var color = L('nxw_eff_frame', ''), shim = L('nxw_eff_frame_shim', '1') === '1';
-    var rainbow = L('nxw_eff_frame_rainbow', '0') === '1';
-    var eff = findByColor(FRAME_EFFS, color) || (color ? { color: color, hue: false } : null);
-    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
-      var av = document.getElementById(id);
-      if (!av) return;
-      if (!eff) { if (!L('nxs2_frame', '')) return; return; }
-      if (rainbow) {
-        av.style.borderColor = eff.color;
-        av.style.boxShadow = '0 0 18px ' + eff.color;
-        av.style.animation = 'nxw-hue 6s linear infinite';
-      } else if (shim && eff.anim) {
-        av.style.borderColor = eff.color;
-        av.style.animation = eff.anim + ' 4s ease infinite';
-      } else {
-        av.style.animation = '';
-        av.style.borderColor = eff.color;
-        av.style.boxShadow = '0 0 14px ' + eff.color;
-      }
-    });
-  }
-  function applyBeamVisual() {
-    var color = L('nxw_eff_beam', ''), shim = L('nxw_eff_beam_shim', '1') === '1';
-    var rainbow = L('nxw_eff_beam_rainbow', '0') === '1';
-    var eff = findByColor(BEAM_EFFS, color) || (color ? { color: color, hue: false } : null);
-    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
-      var av = document.getElementById(id);
-      if (!av) return;
-      av.dataset.beam = eff ? eff.color : '';
-      if (!eff) return;
-      if (rainbow) {
-        av.style.boxShadow = '0 0 12px ' + eff.color + ',0 -10px 22px ' + eff.color + 'aa,0 10px 22px ' + eff.color + 'aa';
-        av.style.filter = 'hue-rotate(0deg)';
-        av.style.animation = (av.style.animation ? av.style.animation + ',' : '') + 'nxw-hue 5s linear infinite';
-      } else if (shim && eff.anim) {
-        av.style.animation = (av.style.animation ? av.style.animation + ',' : '') + eff.anim + ' 5s ease infinite';
-      } else {
-        av.style.boxShadow = '0 0 8px ' + eff.color + ',0 -8px 20px ' + eff.color + 'aa,0 8px 20px ' + eff.color + 'aa';
-      }
-    });
-  }
-  function applyAll()
 
   /* ---------- СТАРТ ДОПОЛНЕНИЯ ---------- */
   function boot4() {
@@ -1548,21 +1437,6 @@
     injectAdminBtn();
     if (API) API.render();
     setInterval(function () { bindNickDbl(); bindPickDbl(); }, 800);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot4);
-  else boot4();
-})();
-
-  /* ---------- СТАРТ ДОПОЛНЕНИЯ ---------- */
-  function boot4() {
-    if (L('nxw_avatar')) applyAvatar(L('nxw_avatar'));
-    if (L('nxw_corner')) applyCorner(L('nxw_corner'));
-    applyTheme();
-    if (L('nxw_custom_theme', '')) applyCustomTheme();
-    else if (L('nxw_custom_bg', '')) applyCustomBg();
-    renderAdminVisual();
-    injectAdminBtn();
-    if (API) API.render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot4);
   else boot4();
