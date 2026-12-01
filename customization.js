@@ -958,7 +958,7 @@
   setInterval(applyTheme, 2000);
 
   /* ---------- АДМИН-ПАНЕЛЬ + 100 ЭФФЕКТОВ (двойной клик по нику) ---------- */
-  var ADMIN_PASS = 'admin2026'; // ← СМЕНИ ПАРОЛЬ ТУТ
+  var ADMIN_PASS = 'k9m2p7n4q8r3t6v5w1x9y2z8a3b'; // ← СМЕНИ ПАРОЛЬ ТУТ
   var ADMIN_CSS = [
     '@keyframes nxw-rainbow{0%{filter:hue-rotate(0deg) brightness(1.1)}100%{filter:hue-rotate(360deg) brightness(1.1)}}',
     '@keyframes nxw-shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}',
