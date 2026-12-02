@@ -609,7 +609,7 @@
   var SV = skinview3d.SkinViewer;
   function Wrapped(opts) {
     var v = new SV(opts);
-    if (!window.__nw_viewers) window.__nw_viewers = ;
+    if (!window.__nw_viewers) window.__nw_viewers = [];
     window.__nw_viewers.push(v);
     return v;
   }
@@ -660,7 +660,7 @@
       return;
     }
 
-    if (!window.__nw_viewers) window.__nw_viewers = ;
+    if (!window.__nw_viewers) window.__nw_viewers = [];
     if (window.__nw_viewers.indexOf(viewer) === -1) window.__nw_viewers.push(viewer);
     window.nexiViewer = viewer;
 
@@ -692,8 +692,8 @@
         inp.type = 'file';
         inp.accept = 'image/png';
         inp.onchange = function () {
-          if (inp.files && inp.files) {
-            viewer.loadSkin(URL.createObjectURL(inp.files))
+          if (inp.files && inp.files[0]) {
+            viewer.loadSkin(URL.createObjectURL(inp.files[0]))
               .then(function () { setStatus('Скин загружен ✅'); })
               .catch(function () { setStatus('Скин не загрузился 😕'); });
           }
@@ -1698,6 +1698,271 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
 
 <!-- Магазин оформления + смена имени + KL-монеты — в отдельном файле -->
 <script src="customization.js"></script>
+
+<script>
+/* ===== NEXIWORLD AI 6.2: ИИ-помощник в окне «Помощь NexiWorld» ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function J(k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } }
+  function readNick() {
+    var n = L('nx_nick', '');
+    if (n) return n;
+    try { var u = JSON.parse(L('nexi_user', 'null')); if (u && u.nick) return u.nick; } catch (e) {}
+    return 'Гость';
+  }
+  function isAdm() { return L('nxw_admin', '0') === '1'; }
+
+  /* прячем старую помощь и старых ботов */
+  var oldW = document.getElementById('chat-widget');
+  if (oldW) oldW.style.display = 'none';
+  window.openHelp = function () { toggleWin(); };
+
+  var CSS = [
+    '#nxai-win2{position:fixed;bottom:0;right:24px;width:640px;max-width:96vw;height:480px;background:#181522;border:1px solid rgba(160,120,255,.35);border-bottom:none;border-radius:16px 16px 0 0;display:none;flex-direction:column;z-index:99990;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.55)}',
+    '#nxai-win2.show{display:flex}',
+    '#nxai-win2 .nxai2-head{padding:12px 16px;background:rgba(20,16,32,.98);color:#fff;font-weight:800;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2740;font-size:15px}',
+    '#nxai-win2 .nxai2-body{flex:1;display:flex;min-height:0}',
+    '#nxai-win2 .nxai2-side{width:190px;flex:none;background:#141120;border-right:1px solid #2a2740;overflow-y:auto;padding:10px 8px}',
+    '#nxai-win2 .nxai2-contact{padding:10px;border-radius:10px;cursor:pointer;margin-bottom:6px;border:1px solid transparent}',
+    '#nxai-win2 .nxai2-contact:hover{background:#1e1a30}',
+    '#nxai-win2 .nxai2-contact.active{background:#241f3a;border-color:rgba(160,120,255,.4)}',
+    '#nxai-win2 .nxai2-contact .nm{font-weight:800;font-size:13px;color:#fff}',
+    '#nxai-win2 .nxai2-contact .pr{font-size:11px;color:#8f86b8;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#nxai-win2 .nxai2-chat{flex:1;display:flex;flex-direction:column;min-width:0}',
+    '#nxai-win2 .nxai2-chatname{padding:10px 14px;font-weight:800;border-bottom:1px solid #2a2740;font-size:14px;color:#fff}',
+    '#nxai-win2 .nxai2-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}',
+    '#nxai-win2 .nxai-msg{max-width:85%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word}',
+    '#nxai-win2 .nxai-msg.ai{background:#221f30;color:#e8e2ff;align-self:flex-start;border-bottom-left-radius:4px}',
+    '#nxai-win2 .nxai-msg.me{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}',
+    '#nxai-win2 .nxai-act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}',
+    '#nxai-win2 .nxai-act button{border:none;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer}',
+    '#nxai-win2 .nxai-act .b-now{background:#22c55e;color:#052e13}',
+    '#nxai-win2 .nxai-act .b-later{background:rgba(30,25,55,.9);color:#cfc9ea;border:1px solid #443f66}',
+    '#nxai-win2 .nxai-input{display:flex;gap:8px;padding:10px;border-top:1px solid #2a2740;background:#141120}',
+    '#nxai-win2 .nxai-input input{flex:1;background:rgba(0,0,0,.35);border:1px solid #443f66;border-radius:10px;color:#fff;padding:9px 12px;outline:none}',
+    '#nxai-win2 .nxai-input button{background:#7c3aed;border:none;border-radius:10px;color:#fff;font-weight:700;padding:9px 14px;cursor:pointer}',
+    '#nxai-fab{position:fixed;bottom:18px;right:24px;width:52px;height:52px;border-radius:50%;border:1px solid rgba(160,120,255,.5);background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-size:24px;cursor:pointer;z-index:99989;box-shadow:0 4px 18px rgba(124,58,237,.5)}',
+    '#nxai-fab:hover{filter:brightness(1.15)}',
+    '#nxai-fab .nxai-badge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 4px}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.textContent = CSS;
+  document.head.appendChild(st);
+
+  var KB = [
+    { q: ['магазин', 'купить'], a: 'Открой страницу «Кастомизация» — там магазин: фоны, рамки, темы, бейджи, витрины. Всё покупается за NX.' },
+    { q: ['nx', 'валют', 'баланс', 'пополн'], a: 'NX — валюта сайта. Пополнить — кнопка «Пополнить» в магазине.' },
+    { q: ['лотере', 'крутить', 'джекпот'], a: 'Лотерея — внизу магазина. Крутка 20 NX, призы от +10 до джекпота +1000 NX.' },
+    { q: ['бонус', 'ежедневн'], a: 'Ежедневный бонус — раз в сутки в магазине, заходи и забирай.' },
+    { q: ['рамк'], a: 'Рамки аватара — раздел «Рамки аватара» в магазине. Свою картинку можно поставить двойным кликом по аватарке.' },
+    { q: ['фон', 'баннер'], a: 'Фон профиля — раздел «Фоны» или блок «СВОЙ ФОН» внизу магазина (файл или ссылка). Быстро: двойной клик по баннеру.' },
+    { q: ['тема', 'оформлен'], a: 'Темы перекрашивают весь сайт. Своя тема — бесплатно из двух цветов в конце магазина.' },
+    { q: ['эффект', 'свечение', 'перелив'], a: 'Эффекты ника, рамки и лучей — у администрации: двойной клик по нику открывает панель (300 вариантов).' },
+    { q: ['имя', 'переимен', 'ник'], a: 'Сменить имя — панель «АККАУНТ» в профиле, стоит 50 NX.' },
+    { q: ['привет', 'здравств', 'хай'], a: 'Привет! Я ИИ-помощник NexiWorld 🤖 Спроси про магазин, NX, лотерею — или напиши «свяжите меня со специалистом».' },
+    { q: ['специалист', 'свяж', 'позов', 'жалоб', 'проблема', 'помогите', 'срочно', 'админ'], a: 'РЕКВЕСТ_СПЕЦИАЛИСТ' }
+  ];
+
+  function getReqs() { return J('nxw_special_requests', []); }
+  function saveReqs(r) { S('nxw_special_requests', JSON.stringify(r)); }
+  function addReq(nick, text) {
+    var reqs = getReqs();
+    reqs.push({ nick: nick, text: text, time: Date.now(), done: false, remind: null });
+    saveReqs(reqs);
+    return reqs.length - 1;
+  }
+  function chatKey(nick) { return 'nxw_chat_' + String(nick).toLowerCase(); }
+  function getChat(nick) { return J(chatKey(nick), []); }
+  function pushChat(nick, who, text) {
+    var c = getChat(nick);
+    c.push({ who: who, t: text, time: Date.now() });
+    S(chatKey(nick), JSON.stringify(c.slice(-100)));
+  }
+
+  var DELAYS = [['Через 5 минут', 5], ['Через 15 минут', 15], ['Через 1 час', 60], ['Через 3 часа', 180], ['Завтра', 1440]];
+
+  var win = null, log = null, chatName = null, curChat = 'ai';
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+  function bubble(who, text) {
+    var d = el('div', 'nxai-msg ' + (who === 'me' ? 'me' : 'ai'));
+    d.textContent = text;
+    return d;
+  }
+  function aiSay(text, after) {
+    pushChat('ai', 'ai', text);
+    if (curChat !== 'ai' || !log) return;
+    var d = bubble('ai', text);
+    if (after) after(d);
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  function actButtons(container, actions) {
+    var row = el('div', 'nxai-act');
+    actions.forEach(function (a) {
+      var b = el('button', a.cls, a.label);
+      b.onclick = function () { a.fn(); row.remove(); };
+      row.appendChild(b);
+    });
+    (container || log).appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  }
+  function chooseLater(idx) {
+    var c = prompt('Когда напомнить?\n' + DELAYS.map(function (d, i) { return i + ' — ' + d[0]; }).join('\n') + '\n(или введи число минут)', '0');
+    if (c === null) return;
+    var n = parseInt(c, 10);
+    if (isNaN(n) || n < 0) n = 0;
+    var reqs = getReqs();
+    if (reqs[idx]) { reqs[idx].remind = Date.now() + n * 60000; saveReqs(reqs); }
+    aiSay('Хорошо, напомню через ' + (n < 60 ? n + ' мин' : Math.round(n / 60 * 10) / 10 + ' ч') + '. ⏰');
+  }
+  function openChat(nick) {
+    curChat = nick;
+    renderContacts();
+    drawChat();
+  }
+  function markDone(idx) {
+    var reqs = getReqs();
+    if (reqs[idx]) { reqs[idx].done = true; saveReqs(reqs); }
+    updBadge();
+  }
+  function handleSpecialist(text) {
+    var idx = addReq(readNick(), text);
+    aiSay('Понял! Я уже передал заявку специалисту. 📨');
+    if (isAdm()) {
+      aiSay('📨 С вами хочет связаться игрок «' + readNick() + '». Он писал: «' + text + '».', function (rowHost) {
+        actButtons(rowHost, [
+          { label: 'Написать сейчас', cls: 'b-now', fn: function () { openChat(readNick()); markDone(idx); } },
+          { label: 'Потом', cls: 'b-later', fn: function () { chooseLater(idx); } }
+        ]);
+      });
+    } else {
+      aiSay('Заявка сохранена — специалист ответит, когда появится на сайте.');
+    }
+  }
+  function checkReminds() {
+    if (!isAdm()) return;
+    var reqs = getReqs();
+    var changed = false;
+    reqs.forEach(function (r, i) {
+      if (r.remind && !r.done && Date.now() >= r.remind) {
+        r.remind = null; changed = true;
+        aiSay('⏰ Я напоминаю: вам надо ответить игроку ' + r.nick + '. Он писал: «' + r.text + '».', function (rowHost) {
+          actButtons(rowHost, [{ label: 'Написать сейчас', cls: 'b-now', fn: function () { openChat(r.nick); markDone(i); } }]);
+        });
+      }
+    });
+    if (changed) saveReqs(reqs);
+  }
+  function answer(text) {
+    var low = text.toLowerCase();
+    for (var i = 0; i < KB.length; i++) {
+      var hit = KB[i].q.some(function (w) { return low.indexOf(w) >= 0; });
+      if (hit) {
+        if (KB[i].a === 'РЕКВЕСТ_СПЕЦИАЛИСТ') handleSpecialist(text);
+        else aiSay(KB[i].a);
+        return;
+      }
+    }
+    aiSay('Не совсем понял 🤔 Спроси про магазин, NX, лотерею, рамки, фон — или напиши «свяжите меня со специалистом».');
+  }
+  function drawChat() {
+    if (!log) return;
+    log.innerHTML = '';
+    if (curChat === 'ai') {
+      chatName.textContent = '🤖 ИИ-помощник';
+      if (!getChat('ai').length) aiSay('Привет, ' + readNick() + '! Чем помочь? Спроси про магазин, NX, лотерею — или напиши «свяжите меня со специалистом».');
+      getChat('ai').forEach(function (m) { log.appendChild(bubble(m.who, m.t)); });
+    } else {
+      chatName.textContent = '💬 ' + curChat;
+      getChat(curChat).forEach(function (m) { log.appendChild(bubble(m.who, m.t)); });
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  function renderContacts() {
+    var side = win.querySelector('#nxai-side');
+    side.innerHTML = '';
+    var c1 = el('div', 'nxai2-contact' + (curChat === 'ai' ? ' active' : ''),
+      '<div class="nm">🤖 ИИ-помощник</div><div class="pr">Привет! Чем помочь?...</div>');
+    c1.onclick = function () { openChat('ai'); };
+    side.appendChild(c1);
+    getReqs().slice().reverse().forEach(function (r) {
+      var c = el('div', 'nxai2-contact' + (curChat === r.nick ? ' active' : ''),
+        '<div class="nm">' + r.nick + (r.done ? '' : ' 📨') + '</div><div class="pr">' + r.text.slice(0, 40) + '</div>');
+      c.onclick = function () { openChat(r.nick); };
+      side.appendChild(c);
+    });
+  }
+  function buildWin() {
+    win = el('div');
+    win.id = 'nxai-win2';
+    win.innerHTML =
+      '<div class="nxai2-head"><span>💬 Помощь NexiWorld</span><button style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer" id="nxai2-close">✕</button></div>' +
+      '<div class="nxai2-body"><div class="nxai2-side" id="nxai-side"></div>' +
+      '<div class="nxai2-chat"><div class="nxai2-chatname" id="nxai-chatname"></div>' +
+      '<div class="nxai2-log" id="nxai-log"></div>' +
+      '<div class="nxai-input"><input id="nxai-in" placeholder="Написать сообщение..."><button id="nxai-send">➤</button></div></div></div>';
+    document.body.appendChild(win);
+    log = win.querySelector('#nxai-log');
+    chatName = win.querySelector('#nxai-chatname');
+    win.querySelector('#nxai2-close').onclick = function () { win.classList.remove('show'); };
+    function send() {
+      var inp = win.querySelector('#nxai-in');
+      var v = inp.value.trim();
+      if (!v) return;
+      inp.value = '';
+      pushChat(curChat, 'me', v);
+      drawChat();
+      if (curChat === 'ai') setTimeout(function () { answer(v); }, 400);
+    }
+    win.querySelector('#nxai-send').onclick = send;
+    win.querySelector('#nxai-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+    renderContacts();
+    drawChat();
+  }
+  function toggleWin() {
+    if (!win) buildWin();
+    win.classList.toggle('show');
+    if (win.classList.contains('show')) { drawChat(); var i = win.querySelector('#nxai-in'); if (i) i.focus(); }
+  }
+  function injectFab() {
+    if (document.getElementById('nxai-fab')) return;
+    var b = el('button');
+    b.id = 'nxai-fab';
+    b.title = 'Помощь NexiWorld';
+    b.textContent = '💬';
+    b.onclick = toggleWin;
+    document.body.appendChild(b);
+  }
+  function updBadge() {
+    var b = document.getElementById('nxai-fab');
+    if (!b) return;
+    var old = b.querySelector('.nxai-badge');
+    if (old) old.remove();
+    if (!isAdm()) return;
+    var n = getReqs().filter(function (r) { return !r.done; }).length;
+    if (n) { var s = el('span', 'nxai-badge', String(n)); b.appendChild(s); }
+  }
+  /* прячем старых ботов-кнопки (🤖 из 6.0 и мелкие роботы) */
+  function hideOldBots() {
+    var b1 = document.getElementById('nxai-btn');
+    if (b1) b1.style.display = 'none';
+    var w1 = document.getElementById('nxai-win');
+    if (w1) w1.style.display = 'none';
+  }
+  /* кнопка 💬 в шапке и в меню аккаунта открывают новое окно */
+  setInterval(function () {
+    injectFab(); updBadge(); checkReminds(); hideOldBots();
+  }, 2000);
+  document.getElementById('help-btn').addEventListener('click', function (e) { e.stopImmediatePropagation(); toggleWin(); }, true);
+  injectFab(); hideOldBots();
+})();
+</script>
 </body>
 </html>
-
