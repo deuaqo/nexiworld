@@ -1781,7 +1781,6 @@ setInterval(syncBalances, 1500);
 
   function promptLink(kind) {
     var url = (prompt(
-      'Вставь ПРЯМУЮ ссылку с Pinterest:\n' +
       '• Картинка: открой пин → правый клик по картинке → «Копировать адрес изображения» (ссылка вида i.pinimg.com/....jpg)\n' +
       '• Видео/гифка: прямая ссылка на файл .mp4 (v1.pinimg.com/videos/...)\n' +
       'Короткие ссылки pin.it — НЕ подойдут.'
