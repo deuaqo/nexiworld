@@ -39,7 +39,7 @@
 .kl-post { background:rgba(30,25,55,.6); border:1px solid rgba(160,120,255,.2); border-radius:12px; padding:12px; font-size:13px; color:#dcd6f7; }
 .kl-post b { color:#c9b6ff; }
 
-/* --- ДОБАВЛЕНО: Стили для блока Аккаунт --- */
+/* --- Блок Аккаунт --- */
 .kl-account-block {
   background: rgba(30, 25, 55, 0.8);
   border: 1px solid rgba(160, 120, 255, 0.3);
@@ -62,9 +62,7 @@
   width: 200px;
   outline: none;
 }
-.kl-acc-name-input:focus {
-  border-color: #7c3aed;
-}
+.kl-acc-name-input:focus { border-color: #7c3aed; }
 .kl-acc-btn {
   background: linear-gradient(135deg, #7b5cff, #a68ce0);
   color: #fff;
@@ -76,22 +74,15 @@
   font-size: 13px;
   box-shadow: 0 0 10px rgba(124, 58, 237, 0.3);
 }
-.kl-acc-btn:hover {
-  filter: brightness(1.1);
-}
-.kl-acc-balance {
-  font-size: 15px;
-  color: #fff;
-  font-weight: 700;
-  text-align: right;
-}
-.kl-acc-hint {
-  font-size: 11px;
-  color: #8f86b8;
-  margin-top: 4px;
-  width: 100%;
-  text-align: right;
-}
+.kl-acc-btn:hover { filter: brightness(1.1); }
+.kl-acc-balance { font-size: 15px; color: #fff; font-weight: 700; text-align: right; }
+.kl-acc-hint { font-size: 11px; color: #8f86b8; margin-top: 4px; width: 100%; text-align: right; }
+
+/* --- FIX 3D-ПЕРСОНАЖА: гарантируем видимость канваса --- */
+#char-stage { position: relative; overflow: visible !important; }
+#char-canvas { position: relative !important; z-index: 5 !important; opacity: 1 !important; filter: none !important; display: block !important; visibility: visible !important; margin: 0 auto !important; }
+#char-stage, #char-stage * { filter: none !important; backdrop-filter: none !important; }
+.char-hint { z-index: 2; }
 </style>
 </head>
 <body>
@@ -125,7 +116,7 @@
           <a href="#" class="acc-exit" onclick="return doLogout()">🚪 Выйти</a>
         </div>
       </div>
-      <button class="btn btn-outline" id="help-btn" title="Помощь">💬</button>
+      <button class="btn btn-outline" id="help-btn" title="Помощь" style="position:relative">💬</button>
     </div>
   </div>
 </header>
@@ -403,7 +394,7 @@
         </div>
       </div>
 
-      <!-- НОВЫЙ БЛОК АККАУНТ -->
+      <!-- Блок АККАУНТ -->
       <div class="kl-account-block">
         <div style="display: flex; align-items: center; gap: 10px;">
           <span style="color: #fff; font-weight: 600;">asdsfs</span>
@@ -415,7 +406,7 @@
           <div class="kl-acc-hint">Имя появится на профиле и в меню аккаунта — жирным шрифтом.</div>
         </div>
       </div>
-      <!-- КОНЕЦ НОВОГО БЛОКА -->
+      <!-- КОНЕЦ БЛОКА -->
 
       <div class="kl-card" style="padding:0;">
         <div class="kl-tabs">
@@ -554,7 +545,8 @@
   </div>
 </footer>
 
-<div class="chat-widget" id="chat-widget">
+<!-- Старое окно помощи: скрыто, работает новое от блока 6.3 -->
+<div class="chat-widget" id="chat-widget" style="display:none">
   <div class="chat-head">
     <span>💬 Помощь NexiWorld</span>
     <button onclick="closeHelp()">×</button>
@@ -664,8 +656,8 @@
     if (window.__nw_viewers.indexOf(viewer) === -1) window.__nw_viewers.push(viewer);
     window.nexiViewer = viewer;
 
-    viewer.loadSkin(DEFAULT_SKINS).catch(function () {
-      viewer.loadSkin(DEFAULT_SKINS).catch(function () {
+    viewer.loadSkin(DEFAULT_SKINS[0]).catch(function () {
+      viewer.loadSkin(DEFAULT_SKINS[1]).catch(function () {
         setStatus('Скин не загрузился — проверь интернет');
       });
     });
@@ -771,12 +763,6 @@ if (typeof window.klTab !== 'function') {
       var el = document.getElementById('kl-tab-' + ids[j]);
       if (el) el.style.display = (ids[j] === name) ? 'block' : 'none';
     }
-  };
-}
-if (typeof window.openHelp !== 'function') {
-  window.openHelp = function () {
-    var b = document.getElementById('help-btn');
-    if (b) b.click();
   };
 }
 if (typeof window.closeHelp !== 'function') { window.closeHelp = function () {}; }
@@ -1496,7 +1482,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     { n:'2.5', t:'Запрещается взлом аккаунтов игроков, взлом сервера и DDoS-атаки.', p:'перманентный бан.' },
     { n:'2.6', t:'Запрещаются действия, целенаправленно мешающие игре других игроков.', p:'предупреждение, бан до 3 дней.' },
     { n:'2.7', t:'Запрещается вычисление и распространение сидов мира.', p:'бан.' },
-    { n:'3.1', t:'Игрок несёт полную ответственность за свой аккаунt. Ссылка на взлом не принимается в качестве оправдания.', p:'—' },
+    { n:'3.1', t:'Игрок несёт полную ответственность за свой аккаунт. Ссылка на взлом не принимается в качестве оправдания.', p:'—' },
     { n:'3.2', t:'Ники и скины должны быть приличными: без оскорблений, нецензурщины и сходства со скинами персонала.', p:'предупреждение; при отказе сменить ник или скин — бан на 3 дня.' },
     { n:'3.3', t:'Запрещается передавать аккаунт третьим лицам, продавать его и выкупать ресурсы за реальные деньги.', p:'бан на 5 дней; за продажу аккаунта — перманентный бан.' },
     { n:'3.4', t:'Запрещается создание дополнительных аккаунтов для обхода наказания.', p:'перманентный бан всех аккаунтов.' },
@@ -1655,7 +1641,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
 </script>
 
 <script>
-/* ---------- Блок АККАУНТ: подключение к HTML (исправлено и защищено от ошибок) ---------- */
+/* ---------- Блок АККАУНТ: подключение (защищено от ошибок) ---------- */
 (function () {
   function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
 
@@ -1675,7 +1661,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
       else alert('Смена имени (500 KL)');
     };
 
-    /* строка с цветами имени — только если функции есть (их несёт customization.js) */
     if (typeof window.applyNameColors === 'function' && typeof window.resetNameColors === 'function') {
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;margin-top:8px;';
@@ -1722,7 +1707,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   }
   function isAdm() { return L('nxw_admin', '0') === '1'; }
 
-  /* прячем старую помощь; мини-кнопки снизу больше нет */
   var oldW = document.getElementById('chat-widget');
   if (oldW) oldW.style.display = 'none';
   window.openHelp = function () { toggleWin(); };
@@ -1758,14 +1742,13 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     '#nxai-win2 .nxai-input{display:flex;gap:8px;padding:10px;border-top:1px solid #2a2740;background:#141120}',
     '#nxai-win2 .nxai-input input{flex:1;background:rgba(0,0,0,.35);border:1px solid #443f66;border-radius:10px;color:#fff;padding:9px 12px;outline:none}',
     '#nxai-win2 .nxai-input button{background:#7c3aed;border:none;border-radius:10px;color:#fff;font-weight:700;padding:9px 14px;cursor:pointer}',
-    '#help-btn{position:relative}',
     '#help-btn .nxai-badge{position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}'
   ].join('\n');
   var st = document.createElement('style');
   st.textContent = CSS;
   document.head.appendChild(st);
 
-  /* ---------- УМНЫЙ ИИ: темы с разными вариантами ответов ---------- */
+  /* ---------- УМНЫЙ ИИ ---------- */
   var KB = [
     { k: ['лотере', 'крутить', 'крутк', 'джекпот', 'приз', 'рулетк'],
       a: [
@@ -1968,7 +1951,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   }
   function answer(text) {
     var low = text.toLowerCase();
-    /* специалист — высший приоритет */
     for (var s = 0; s < SPEC.length; s++) {
       if (low.indexOf(SPEC[s]) >= 0) { handleSpecialist(text); return; }
     }
@@ -1988,7 +1970,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
         aiSay('Привет, ' + readNick() + '! Чем помочь? Спроси про магазин, NX, лотерею — или напиши «свяжите меня со специалистом».');
       }
       getChat('ai').forEach(function (m) { log.appendChild(bubble(m.who, m.t)); });
-      /* оценка помощи для игрока */
       if (!isAdm()) {
         var reqs = getReqs();
         for (var i = reqs.length - 1; i >= 0; i--) {
@@ -2093,20 +2074,11 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   updBadge();
 })();
 </script>
-</body>
 
-  <script>
+<script>
 /* ===== FIX 3D-ПЕРСОНАЖА: возвращает человечка в магазин ===== */
 (function () {
   'use strict';
-  var css = document.createElement('style');
-  css.textContent = [
-    '#char-stage{position:relative;overflow:visible!important}',
-    '#char-canvas{position:relative!important;z-index:5!important;opacity:1!important;filter:none!important;display:block!important;visibility:visible!important;margin:0 auto!important}',
-    '#char-stage, #char-stage *{filter:none!important;backdrop-filter:none!important}',
-    '.char-hint{z-index:2}'
-  ].join('\n');
-  document.head.appendChild(css);
 
   function viewer() {
     if (window.nexiViewer) return window.nexiViewer;
@@ -2140,7 +2112,11 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     /* один раз перезагружаем скин, если текстура отвалилась */
     if (!skinReloaded) {
       skinReloaded = true;
-      try { v.loadSkin(SKINS[0]).catch(function () { v.loadSkin(SKINS[1]).catch(function () {}); }); } catch (e) {}
+      try {
+        v.loadSkin(SKINS[0]).catch(function () {
+          v.loadSkin(SKINS[1]).catch(function () {});
+        });
+      } catch (e) {}
     }
   }
 
@@ -2158,4 +2134,5 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   window.addEventListener('load', sync);
 })();
 </script>
-
+</body>
+</html>
