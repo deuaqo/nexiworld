@@ -818,7 +818,7 @@ var PICK_CSS = [
 var st2 = document.createElement('style'); st2.textContent = PICK_CSS; document.head.appendChild(st2);
 
 var AVATARS = ['🐱', '🐺', '🦊', '🐻', '🐼', '🐸', '🦁', '🐯', '🐨', '🐵', '🦉', '🦅', '🐉', '🦖', '🦈', '🐙', '👾', '🤖', '🥷', '🧙', '🧛', '🦇', '💀', '👻', '⚔️', '🛡', '💎', '🔥', '⚡', '🌟', '🌙', '☄️', '🎮', '👑', '🍀', '🎯'];
-var CORNERS = ['⚔️', '🛡', '👑', '💎', '🔥', '⚡', '🌟', '🌙', '🍀', '🎮', '🐉', '🦄', '💀', '🏹', '🗝', '🔮'];
+var CORNERS = ['⚔️', '🛡', '👑', '💎', '🔥', '⚡', '🌟', '🌙', '🍀', '🎮', '🐉', '🦄', '💀', '𓆩♡𓆪', '🗝', '🔮'];
 
 function applyAvatar(icon) {
 ['kl-avatar', 'acc-avatar'].forEach(function (id) {
