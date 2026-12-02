@@ -1995,3 +1995,155 @@ setInterval(syncBalances, 1500);
   else boot();
   setTimeout(addButtons, 1000);
 })();
+
+/* ===== АДМИН-ТРИК: двойной клик = выдать/снять привилегию. Кнопки «Очистить» ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function J(k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } }
+  function isAdm() { return L('nxw_admin', '0') === '1'; }
+
+  var PRIVS = ['VIP','Элита','Вампир','Босс','Властелин','Правитель','President','Владыка','Серафим','Ангел','NexiPremium','Nexi'];
+
+  /* ---------- стили ---------- */
+  var st = document.createElement('style');
+  st.textContent = [
+    '.nx-priv-item{',
+    '  display:inline-block !important;margin-left:6px !important;',
+    '  font-size:0.8em !important;font-weight:700 !important;cursor:default;',
+    '  background:linear-gradient(90deg,#ff3d3d,#ff9d00,#ffe93d,#4ade80,#5eb0f0,#7c3aed) !important;',
+    '  background-size:300% 100% !important;',
+    '  -webkit-background-clip:text !important;background-clip:text !important;',
+    '  -webkit-text-fill-color:transparent !important;',
+    '  animation:nx-priv-flow 4s linear infinite !important;',
+    '}',
+    '@keyframes nx-priv-flow{0%{background-position:0% 50%}100%{background-position:300% 50%}}',
+    '.nx-clear-bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}',
+    '.nx-clear-bar span{color:#a68ce0;font-size:12px;font-weight:700;letter-spacing:1px}',
+    '.nx-clear-btn{background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.5);color:#ff8fa3;',
+    '  border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}',
+    '.nx-clear-btn:hover{filter:brightness(1.3)}'
+  ].join('\n');
+  document.head.appendChild(st);
+
+  /* ---------- мои привилегии ---------- */
+  function myPrivs() { return J('nx_my_privs', []); }
+  function savePrivs(a) { S('nx_my_privs', JSON.stringify(a)); renderPrivs(); }
+
+  function renderPrivs() {
+    var ids = ['kl-nick', 'kl-nick2', 'acc-name', 'nx-acc-name-now'];
+    var mine = myPrivs();
+    ids.forEach(function (id) {
+      var host = document.getElementById(id);
+      if (!host) return;
+      var old = host.querySelector('.nx-priv-item');
+      while (old) { old.remove(); old = host.querySelector('.nx-priv-item'); }
+      mine.forEach(function (name) {
+        var s = document.createElement('span');
+        s.className = 'nx-priv-item';
+        s.setAttribute('data-name', name);
+        s.textContent = '• ' + name;
+        host.appendChild(s);
+      });
+    });
+  }
+
+  /* ---------- двойной клик (глобально) ---------- */
+  document.addEventListener('dblclick', function (e) {
+    if (!isAdm()) return;
+
+    /* клик по привилегии в профиле — снять */
+    var item = e.target.closest ? e.target.closest('.nx-priv-item') : null;
+    if (item) {
+      var name = item.getAttribute('data-name');
+      savePrivs(myPrivs().filter(function (p) { return p !== name; }));
+      return;
+    }
+
+    /* клик по карточке в магазине — выдать себе */
+    var card = e.target.closest('.card, .catalog-card, .priv-card, [class*="card"]');
+    if (!card) return;
+    var titleEl = card.querySelector('h3, h2, b, strong, .card-title');
+    var title = titleEl ? titleEl.textContent.trim() : '';
+    var found = PRIVS.find(function (p) { return title.indexOf(p) !== -1; });
+    if (!found) return;
+    var mine = myPrivs();
+    if (mine.indexOf(found) === -1) {
+      mine.push(found);
+      savePrivs(mine);
+    }
+  });
+
+  /* ---------- КНОПКИ «ОЧИСТИТЬ» ---------- */
+  var PROTECTED = ['nexi_user','nx_nick','nxs_coins','nxw_users_db','nx_guest_id','nxw_admin','nx_my_privs'];
+  function isProtected(k) {
+    return PROTECTED.indexOf(k) !== -1 || k.indexOf('nxw_chat_') === 0 || k.indexOf('nxw_special') === 0;
+  }
+  function clearKeys(rx) {
+    var del = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && rx.test(k) && !isProtected(k)) del.push(k);
+    }
+    del.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    return del.length;
+  }
+  function resetDom() {
+    /* фон баннера */
+    var bg = document.getElementById('profile-bg');
+    if (bg) { bg.style.backgroundImage = ''; bg.style.background = ''; bg.removeAttribute('style'); bg.style.cssText = 'position:absolute; inset:0; border-radius:24px; background:linear-gradient(135deg,#2b1f5e,#7c3aed,#c026d3); opacity:.55;'; }
+    /* рамка аватара и цвет имени */
+    var av = document.getElementById('kl-avatar');
+    if (av) av.style.borderColor = '';
+    ['kl-nick','kl-nick2','nx-acc-name-now'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.style.background = ''; el.style.webkitTextFillColor = ''; el.style.color = ''; el.style.animation = ''; }
+    });
+  }
+  var CLEAR_MAP = [
+    { label: 'Очистить фон',        rx: /bg|background|banner|wallpaper/i },
+    { label: 'Очистить рамку',      rx: /frame/i },
+    { label: 'Очистить тему',       rx: /theme/i },
+    { label: 'Очистить бейджи',     rx: /badge/i },
+    { label: 'Очистить витрину',    rx: /showcase/i },
+    { label: 'Очистить шапку',      rx: /head(?!_color)|top_decor/i },
+    { label: 'Очистить имя и цвет', rx: /name_c|name_anim|nick_color/i }
+  ];
+  function clearAll() {
+    CLEAR_MAP.forEach(function (c) { clearKeys(c.rx); });
+    resetDom();
+    location.reload();
+  }
+  function addClearBar() {
+    var host = document.getElementById('customization');
+    if (!host || host.querySelector('.nx-clear-bar')) return;
+    var bar = document.createElement('div');
+    bar.className = 'nx-clear-bar';
+    bar.innerHTML = '<span>СБРОС ОФОРМЛЕНИЯ:</span>';
+    CLEAR_MAP.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'nx-clear-btn';
+      b.textContent = c.label;
+      b.onclick = function () { clearKeys(c.rx); resetDom(); location.reload(); };
+      bar.appendChild(b);
+    });
+    var all = document.createElement('button');
+    all.className = 'nx-clear-btn';
+    all.textContent = 'Очистить ВСЁ';
+    all.onclick = clearAll;
+    bar.appendChild(all);
+    var container = host.querySelector('.container') || host;
+    container.insertBefore(bar, container.firstChild);
+  }
+
+  /* ---------- запуск ---------- */
+  function boot() {
+    renderPrivs();
+    addClearBar();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(renderPrivs, 800);
+  setTimeout(addClearBar, 1200);
+})();
