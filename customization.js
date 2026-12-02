@@ -332,19 +332,19 @@ se2.textContent = animCSS;
 document.head.appendChild(se2);
 
 /* ---------- ЛОТЕРЕЯ (исправленная) ---------- */
-var LOTTO_COST = 20;
+var RENAME_COST = 500;
 var spinning = false;
 var LOTTO = [
-{ label: '+25', amount: 25, color: '#4ade80' },
-{ label: '+50', amount: 50, color: '#38bdf8' },
+{ label: '+50', amount: 50, color: '#4ade80' },
+{ label: '+100', amount: 100, color: '#38bdf8' },
 { label: 'Пусто', amount: 0, color: '#4d4d6a' },
-{ label: '+75', amount: 75, color: '#fbbf24' },
-{ label: '+150', amount: 150, color: '#f472b6' },
+{ label: '+150', amount: 150, color: '#fbbf24' },
+{ label: '+300', amount: 300, color: '#f472b6' },
 { label: 'Пусто', amount: 0, color: '#4d4d6a' },
-{ label: '+300', amount: 300, color: '#a78bfa' },
-{ label: '+10', amount: 10, color: '#94a3b8' },
-{ label: '+1000', amount: 1000, color: '#ffd700' },
-{ label: '+40', amount: 40, color: '#2ee87a' }
+{ label: '+600', amount: 600, color: '#a78bfa' },
+{ label: '+20', amount: 20, color: '#94a3b8' },
+{ label: '+2000', amount: 2000, color: '#ffd700' },
+{ label: '+80', amount: 80, color: '#2ee87a' }
 ];
 var CSS2 = [
 '.nxs-lotto{max-width:640px;margin:30px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:18px;text-align:center;color:#e8e2ff}',
@@ -1797,4 +1797,81 @@ setInterval(syncBalances, 1500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   setTimeout(addButtons, 1000);
+})();
+
+/* ===== ПОДАРКИ: ТОЛЬКО АДМИН ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function J(k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } }
+  function isAdm() { return L('nxw_admin', '0') === '1'; }
+  var ALL_PRIVS = ['VIP','Элита','Вампир','Босс','Властелин','Правитель','President','Владыка',
+    'Серафим','Ангел','NexiPremium','Nexi','Premium','MVP','Legend'];
+  var s = document.createElement('style');
+  s.textContent = '.nx-gift2{width:100%;margin-top:6px;padding:8px 10px;border:none;border-radius:8px;background:linear-gradient(135deg,#c026d3,#7c3aed);color:#fff;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 0 10px rgba(192,38,211,.35)}.nx-gift2:hover{filter:brightness(1.2)}';
+  document.head.appendChild(s);
+  function giftPriv(privName) {
+    var nick = prompt('Кому подарить привилегию «' + privName + '»? Введи ник игрока:', '');
+    if (!nick || !nick.trim()) return;
+    nick = nick.trim();
+    var users = J('nxw_users_db', {});
+    if (!users[nick]) {
+      if (!confirm('Игрока «' + nick + '» нет в базе. Всё равно выдать привилегию?')) return;
+      users[nick] = { registered: Date.now(), priv: '', admin: false };
+    }
+    users[nick].priv = privName;
+    users[nick].gifts = (users[nick].gifts || []);
+    if (users[nick].gifts.indexOf(privName) === -1) users[nick].gifts.push(privName);
+    users[nick].gifted_by = L('nx_nick', '');
+    S('nxw_users_db', JSON.stringify(users));
+    alert('✅ Привилегия «' + privName + '» подарена игроку ' + nick);
+  }
+  function addButtons() {
+    if (!isAdm()) return;
+    document.querySelectorAll('.card, .catalog-card, .priv-card, [class*="card"]').forEach(function (card) {
+      if (card.querySelector('.nx-gift-inline, .nx-gift2')) return;
+      var nameEl = card.querySelector('h3, h2, .card-title, b, strong');
+      var title = nameEl ? nameEl.textContent.trim() : '';
+      if (!title) return;
+      var found = ALL_PRIVS.find(function (p) { return title.indexOf(p) !== -1; });
+      if (!found) return;
+      var buy = card.querySelector('button');
+      var btn = document.createElement('button');
+      btn.className = 'nx-gift2';
+      btn.textContent = '🎁 Подарить';
+      btn.onclick = function (e) { e.preventDefault(); giftPriv(found); };
+      if (buy && buy.parentNode === card) buy.parentNode.insertBefore(btn, buy.nextSibling);
+      else card.appendChild(btn);
+    });
+  }
+  new MutationObserver(function () { setTimeout(addButtons, 100); }).observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButtons);
+  else addButtons();
+  setTimeout(addButtons, 1000);
+})();
+
+/* ===== КНОПКА СБРОСА ОФОРМЛЕНИЯ ===== */
+(function () {
+  'use strict';
+  var s = document.createElement('style');
+  s.textContent = '#nxw-reset-all{position:fixed;right:18px;bottom:78px;z-index:9998;border:1px solid rgba(239,68,68,.5);background:rgba(239,68,68,.18);color:#ff8fa3;font-weight:700;font-size:12px;border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}#nxw-reset-all:hover{filter:brightness(1.4)}';
+  document.head.appendChild(s);
+  var KEYS = ['nxs2_frame','nxs2_bg','nxs2_theme','nxs2_badge','nxs2_head','nxw_custom_bg','nxw_custom_theme','nxw_avatar','nxw_corner','nxw_avatar_img','nxw_eff_name','nxw_eff_name_shim','nxw_eff_name_rainbow','nxw_eff_frame','nxw_eff_frame_shim','nxw_eff_frame_rainbow','nxw_eff_beam','nxw_eff_beam_shim','nxw_eff_beam_rainbow','nx_name_c1','nx_name_c2','nx_name_anim'];
+  setInterval(function () {
+    var sec = document.getElementById('customization');
+    var old = document.getElementById('nxw-reset-all');
+    if (!sec || sec.style.display === 'none') { if (old) old.remove(); return; }
+    if (old) return;
+    var b = document.createElement('button');
+    b.id = 'nxw-reset-all';
+    b.textContent = '🔄 Сбросить оформление';
+    b.onclick = function () {
+      if (!confirm('Вернуть всё оформление как было? (фон, тема, рамка, бейдж, шапка, витрина, цвета и эффекты имени)')) return;
+      KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      try { indexedDB.deleteDatabase('nxw_video_db'); } catch (e) {}
+      location.reload();
+    };
+    document.body.appendChild(b);
+  }, 800);
 })();
