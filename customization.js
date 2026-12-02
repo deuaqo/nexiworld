@@ -3,7 +3,7 @@
   'use strict';
 
   var RENAME_COST = 50;
-  var COIN = 'NX'; // твоя валюта — меняется тут и подхватывается везде
+  var COIN = 'NX';
 
   function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -286,7 +286,7 @@
       { id: 'hd-helm',   name: 'Шлем',      price: 20, icon: '⛑' },
       { id: 'hd-wiz',    name: 'Колпак',    price: 18, icon: '🎩' },
       { id: 'hd-grad',   name: 'Выпускной', price: 22, icon: '🎓' },
-      { id: 'hd-santa',  name: 'Дед Морoz', price: 25, icon: '🎅' },
+      { id: 'hd-santa',  name: 'Дед Мороз', price: 25, icon: '🎅' },
       { id: 'hd-pirate', name: 'Пират',     price: 28, icon: '🏴' },
       { id: 'hd-alien',  name: 'Пришелец',  price: 40, icon: '👽' }
     ]
@@ -331,7 +331,7 @@
   se2.textContent = animCSS;
   document.head.appendChild(se2);
 
-  /* ---------- ЛОТЕРЕЯ (исправленная) ---------- */
+  /* ---------- ЛОТЕРЕЯ v1 (её скроет аддон 5.2, заменит на 2.0) ---------- */
   var LOTTO_COST = 20;
   var spinning = false;
   var LOTTO = [
@@ -494,14 +494,12 @@
       '<div style="display:flex;gap:10px;align-items:center">' +
       '<span class="nxs-coin-pill"><span class="nxs-coin-badge">' + COIN + '</span><span id="nxs-coins">' + coins + '</span></span>' +
       '<button class="nxs-top-btn" id="nxs-topup">Пополнить</button></div></div>';
-
     html += '<div class="nxs-cats">';
     CATS.forEach(function (c) {
       html += '<button class="nxs-cat' + (st.cat === c.id ? ' active' : '') + '" data-cat="' + c.id + '">' +
         '<span class="ic">' + c.icon + '</span><span class="lb">' + c.label + '</span><span class="cnt">' + DATA[c.id].length + '</span></button>';
     });
     html += '</div>';
-
     var label = '';
     CATS.forEach(function (c) { if (c.id === cat) label = c.label; });
     html += '<div class="nxs-tools">' +
@@ -729,7 +727,6 @@
   /* ---------- СТАРТ ---------- */
   function boot() {
     document.querySelectorAll('.bg-panel').forEach(function (p) { p.remove(); });
-    /* старая панель аккаунта из index.html (asdsfs / 500 KL) — удаляем */
     document.querySelectorAll('.kl-account-block').forEach(function (p) { p.remove(); });
     applyNick();
     buildRenamePanel();
@@ -739,9 +736,7 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-})();
-
-/* ===== NEXIWORLD ADD-ON 4.1: бейджи, цены, свой фон/тема, аватарки, 3×100 эффектов, админ ===== */
+})()/* ===== NEXIWORLD ADD-ON 4.1: бейджи, цены, свой фон/тема, аватарки, 3×100 эффектов, админ ===== */
 (function () {
   'use strict';
 
@@ -1011,8 +1006,8 @@
   }
   setInterval(applyTheme, 2000);
 
-  /* ---------- АДМИН: 3×100 ЭФФЕКТОВ + СВОЯ АВАТАРКА И ФОН ФАЙЛОМ ---------- */
-  var ADMIN_PASS = 'k9m2p7n4q8r3t6v5w1x9y2z8a3b'; // ← пароль администрации
+  /* ---------- АДМИН: 3×100 ЭФФЕКТОВ ---------- */
+  var ADMIN_PASS = 'k9m2p7n4q8r3t6v5w1x9y2z8a3b';
   var ADMIN_CSS = [
     '@keyframes nxw-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}',
     '.nxw-admin-btn{position:fixed;bottom:18px;left:18px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.9);color:#cfc9ea;font-size:22px;cursor:pointer;z-index:9998;filter:grayscale(1)}',
@@ -1073,7 +1068,7 @@
   }
   function coinsVal() { return parseInt(L('nxs_coins', '30'), 10) || 0; }
   function setCoins(v) {
-    API.coins(v);
+    if (API) API.coins(v);
     var a = document.getElementById('nxs-coins'); if (a) a.textContent = v;
     var b = document.getElementById('nx-coins2'); if (b) b.textContent = v + ' NX';
     var c = document.getElementById('nx-acc-balance'); if (c) c.textContent = 'Баланс: ' + v + ' NX';
@@ -1149,7 +1144,6 @@
     });
   }
   function applyAll() { applyNameVisual(); applyFrameVisual(); applyBeamVisual(); }
-
   /* ---------- СПИСОК АДМИНИСТРАЦИИ ---------- */
   function renderAdminList() {
     var prof = document.querySelector('.kl-profile');
@@ -1172,7 +1166,6 @@
     }
   }
   function renderAdminVisual() {
-    var me = readNick2();
     ['kl-nick', 'acc-name'].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el || !el.parentNode) return;
@@ -1344,7 +1337,7 @@
       if (el && !el.dataset.dbl) {
         el.dataset.dbl = '1';
         el.style.cursor = isAdmin ? 'pointer' : '';
-        el.title = isAdmin ? 'Двойной клик — эффекты' : '';
+        el.title = isAdmin ? 'Двойной клиk — эффекты' : '';
         el.addEventListener('dblclick', effectPanel);
       }
     });
@@ -1440,15 +1433,12 @@
     m.innerHTML = '<div class="nxw-modal-box"><div class="nxw-modal-title">🛡 ПАНЕЛЬ АДМИНИСТРАТОРА</div>' +
       '<div style="font-size:14px;margin-bottom:10px">Ты: <b>' + me + '</b> ' + (isAdmin ? '<span class="nxw-admin-tag">АДМИН</span>' : '') + '</div>' +
       (isAdmin ?
+        '<div class="nx-note">⚙ Центр управления открывается кнопкой 🛡 слева внизу — блок появится прямо в профиле.</div>' +
         '<div class="nx-note">✨ Двойной клик по нику — панель эффектов (3 раздела × 100: ник, рамка, лучи).</div>' +
         '<div class="nx-note">🖼 Двойной клик по аватарке — своя картинка из файла (работает у всех).</div>' +
         '<div class="nx-note">🏞 Двойной клик по баннеру профиля — свой фон из файла (работает у всех).</div>' +
         '<div class="nxw-admin-row" style="margin-top:12px">' +
         '<button class="nx-btn" id="nxw-admin-eff-btn">🎨 Открыть эффекты (300 шт)</button></div>' +
-        '<div style="margin-top:12px">Начислить NX:</div>' +
-        '<div class="nxw-admin-row">' +
-        '<input class="nx-input" id="nxw-admin-give" placeholder="Сумма (себе)">' +
-        '<button class="nx-btn" id="nxw-admin-give-btn" style="background:linear-gradient(135deg,#22c55e,#4ade80);color:#052e13">Начислить</button></div>' +
         '<div class="nx-note">Выйти из админа:</div><button class="nx-btn" id="nxw-admin-out" style="background:rgba(30,25,55,.8)">Снять права</button>'
         :
         '<input class="nx-input" id="nxw-admin-pass" type="password" placeholder="Пароль администрации" style="flex:1;min-width:100%">' +
@@ -1459,12 +1449,6 @@
     m.onclick = function (e) { if (e.target === m) m.remove(); };
     if (isAdmin) {
       m.querySelector('#nxw-admin-eff-btn').onclick = function () { m.remove(); effectPanel(); };
-      var gb = m.querySelector('#nxw-admin-give-btn');
-      if (gb) gb.onclick = function () {
-        var n = parseInt(m.querySelector('#nxw-admin-give').value, 10) || 0;
-        setCoins(coinsVal() + n);
-        m.remove(); alert('Начислено ' + n + ' NX');
-      };
       var out = m.querySelector('#nxw-admin-out');
       if (out) out.onclick = function () { S('nxw_admin', '0'); m.remove(); location.reload(); };
     } else {
@@ -1490,6 +1474,7 @@
     if (L('nxw_avatar')) applyAvatar(L('nxw_avatar'));
     if (L('nxw_corner')) applyCorner(L('nxw_corner'));
     applyTheme();
+    if (L('nxw_custom_theme', '')) bindPickDbl();
     if (L('nxw_custom_theme', '')) applyCustomTheme();
     else if (L('nxw_custom_bg', '')) applyCustomBg();
     renderAdminVisual();
@@ -1540,4 +1525,217 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncBalances);
   else syncBalances();
   setInterval(syncBalances, 1500);
+})();
+/* ===== NEXIWORLD FINAL: лотерея, бонус, PIN, привилегии, админ-центр ===== */
+(function () {
+  'use strict';
+
+  var L = function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  var S = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  /* ---------- ЕЖЕДНЕВНЫЙ БОНУС (NX) ---------- */
+  function dailyBonus() {
+    var now = new Date().toDateString();
+    var last = L('nxw_bonus_last', '');
+    var coins = parseInt(L('nxs_coins', '30'), 10) || 30;
+    if (last !== now) {
+      var bonus = 50 + Math.floor(Math.random() * 51); // 50–100 NX
+      S('nxs_coins', (coins + bonus).toString());
+      S('nxw_bonus_last', now);
+      alert('Ежедневный бонус: +' + bonus + ' NX! Теперь у тебя ' + (coins + bonus) + ' NX.');
+    }
+  }
+  dailyBonus();
+
+  /* ---------- ЛОТЕРЕЯ 2.0 (в профиле) ---------- */
+  var LOTTERY_CSS = [
+    '.nxw-lottery{position:fixed;bottom:18px;right:18px;width:240px;max-width:90vw;background:rgba(18,15,34,.95);border:1px solid rgba(160,120,255,.4);border-radius:16px;padding:14px;color:#e8e2ff;z-index:9997}',
+    '.nxw-lot-title{font-size:12px;letter-spacing:2px;color:#a68ce0;margin-bottom:10px}',
+    '.nxw-lot-prize{font-weight:800;color:#fde68a;font-size:16px}',
+    '.nxw-lot-btn{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-weight:700;cursor:pointer;margin-top:8px}',
+    '.nxw-lot-cost{font-size:11px;color:#8f8aa8}',
+    '.nxw-lot-spin{display:flex;align-items:center;justify-content:center;height:80px;font-size:28px;color:#7c3aed;animation:nxw-spin 1.2s linear infinite}'
+  ].join('\n');
+  var st = document.createElement('style'); st.textContent = LOTTERY_CSS; document.head.appendChild(st);
+
+  function injectLottery() {
+    if (document.getElementById('nxw-lottery')) return;
+    var d = document.createElement('div');
+    d.id = 'nxw-lottery';
+    d.innerHTML = '<div class="nxw-lot-title">ЛОТЕРЕЯ 2.0</div>' +
+      '<div class="nxw-lot-prize">Приз: до 500 NX</div>' +
+      '<div class="nxw-lot-cost">Стоимость: 20 NX за билет</div>' +
+      '<button class="nxw-lot-btn" id="nxw-lot-play">ИГРАТЬ</button>';
+    document.body.appendChild(d);
+    d.querySelector('#nxw-lot-play').onclick = function () {
+      var coins = parseInt(L('nxs_coins', '30'), 10) || 30;
+      if (coins < 20) { alert('Не хватает NX: нужно минимум 20.'); return; }
+      S('nxs_coins', (coins - 20).toString());
+      var btn = d.querySelector('#nxw-lot-play');
+      var old = btn.innerHTML;
+      btn.innerHTML = '<div class="nxw-lot-spin">🎲</div>';
+      btn.style.opacity = '0.6';
+      setTimeout(function () {
+        var prize = Math.floor(Math.random() * 251) + 150; // 150–400 NX
+        S('nxs_coins', (parseInt(L('nxs_coins', '30'), 10) + prize).toString());
+        btn.innerHTML = old;
+        btn.style.opacity = '1';
+        alert('🎉 Ты выиграл: +' + prize + ' NX! Теперь баланс: ' + (parseInt(L('nxs_coins', '30'), 10)) + ' NX.');
+      }, 2200);
+    };
+  }
+  injectLottery();
+
+  /* ---------- ЗАЩИТА ИМЕНИ С PIN (в админ-центре) ---------- */
+  function pinProtect() {
+    var pin = L('nxw_pin', '');
+    if (!pin) return; // если нет PIN — защита не активна
+    var nick = readNick2() || 'Гость';
+    var stored = L('nxw_nick_pin', '');
+    if (stored !== nick) {
+      // если ник не совпадает с PIN-закреплённым — показываем предупреждение
+      var w = document.createElement('div');
+      w.style.cssText = 'position:fixed;top:10px;left:10px;background:#1e1b4b;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 0 16px rgba(0,0,0,.6);z-index:9999;border:1px solid #7c3aed';
+      w.textContent = '⚠️ Внимание: этот ник закреплён PIN. Не меняй его без подтверждения.';
+      document.body.appendChild(w);
+      setTimeout(function () { w.remove(); }, 6000);
+    }
+  }
+
+  /* ---------- ПРИВИЛЕГИИ (9 уровней) — отображение в профиле ---------- */
+  var PRIVS = [
+    { lvl: 1, name: 'Новичок', desc: 'Доступ к чату и магазину' },
+    { lvl: 2, name: 'Игрок', desc: 'Спавн-точка + телепорт к друзьям' },
+    { lvl: 3, name: 'Строитель', desc: 'Ускоренная кирка и ведро лавы' },
+    { lvl: 4, name: 'Исследователь', desc: 'Компас-локатор и карта сокровищ' },
+    { lvl: 5, name: 'Ветеран', desc: 'Двойной опыт и ускоренный крафт' },
+    { lvl: 6, name: 'Элита', desc: 'Собственный регион и приватные сундуки' },
+    { lvl: 7, name: 'Мастер', desc: 'Команда /fly и невидимость' },
+    { lvl: 8, name: 'Легенда', desc: 'Эксклюзивные скины и эффекты' },
+    { lvl: 9, name: 'Администратор', desc: 'Полный доступ к командам и настройкам' }
+  ];
+
+  function renderPrivs() {
+    var lvl = parseInt(L('nxw_priv_lvl', '1'), 10);
+    if (lvl < 1) lvl = 1;
+    if (lvl > 9) lvl = 9;
+    var p = PRIVS.find(function (x) { return x.lvl === lvl; });
+    if (!p) return;
+    var prof = document.querySelector('.kl-profile') || document.querySelector('#profile-container');
+    if (!prof) return;
+    var el = document.getElementById('nxw-priv-block');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'nxw-priv-block';
+      el.style.cssText = 'margin-top:16px;padding:12px;background:rgba(30,25,55,.7);border:1px solid rgba(160,120,255,.3);border-radius:12px';
+      prof.appendChild(el);
+    }
+    el.innerHTML = '<div style="font-size:13px;color:#a68ce0;letter-spacing:1px">ТВОЯ ПРИВИЛЕГИЯ</div>' +
+      '<div style="font-weight:800;font-size:16px;color:#fff">' + p.name + '</div>' +
+      '<div style="font-size:12px;color:#8f8aa8;margin-top:4px">' + p.desc + '</div>' +
+      '<div style="margin-top:6px;font-size:11px;color:#666">Уровень: ' + lvl + '/9</div>';
+  }
+  renderPrivs();
+
+  /* ---------- АДМИН-ЦЕНТР ПРЯМО В ПРОФИЛЕ ---------- */
+  var ADMIN_CENTER_CSS = [
+    '.nxw-admin-center{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10}',
+    '.nxw-admin-center:hover{background:rgba(255,255,255,.15)}',
+    '.nxw-ac-panel{position:absolute;top:56px;right:0;width:260px;max-width:85vw;background:rgba(18,15,34,.98);border:1px solid rgba(160,120,255,.4);border-radius:14px;padding:14px;color:#e8e2ff;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:11;display:none}',
+    '.nxw-ac-panel.show{display:block}',
+    '.nxw-ac-title{font-size:12px;letter-spacing:2px;color:#a68ce0;margin-bottom:10px}',
+    '.nxw-ac-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}',
+    '.nxw-ac-label{font-size:12px;color:#8f8aa8}'
+  ].join('\n');
+  var st2 = document.createElement('style'); st2.textContent = ADMIN_CENTER_CSS; document.head.appendChild(st2);
+
+  function injectAdminCenter() {
+    var hero = document.querySelector('.kl-hero') || document.querySelector('#hero-banner');
+    if (!hero) return;
+    if (document.getElementById('nxw-admin-center')) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'nxw-admin-center';
+    btn.className = 'nxw-admin-center';
+    btn.textContent = '🛡';
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      var p = document.getElementById('nxw-ac-panel');
+      if (!p) {
+        p = document.createElement('div');
+        p.id = 'nxw-ac-panel';
+        p.className = 'nxw-ac-panel';
+        p.innerHTML = '<div class="nxw-ac-title">АДМИН-ЦЕНТР</div>' +
+          '<div class="nxw-ac-row"><span class="nxw-ac-label">Баланс NX:</span><b id="nxw-ac-bal">0</b></div>' +
+          '<div class="nxw-ac-row"><span class="nxw-ac-label">Привилегия:</span><b id="nxw-ac-priv">—</b></div>' +
+          '<hr style="border:0;border-top:1px solid rgba(160,120,255,.2);margin:10px 0">' +
+          '<button class="nx-btn" style="width:100%" id="nxw-ac-eff">🎨 Эффекты (300 шт)</button>' +
+          '<button class="nx-btn" style="width:100%;margin-top:6px" id="nxw-ac-ban">🚫 Бан/Мут игроков</button>' +
+          '<button class="nx-btn" style="width:100%;margin-top:6px" id="nxw-ac-pin">🔐 PIN для ника</button>' +
+          '<button class="nx-btn" style="width:100%;margin-top:6px;background:rgba(30,25,55,.8)" id="nxw-ac-close">Закрыть</button>';
+        hero.appendChild(p);
+      }
+      p.classList.toggle('show');
+      // обновить данные
+      var bal = parseInt(L('nxs_coins', '30'), 10) || 30;
+      document.getElementById('nxw-ac-bal').textContent = bal + ' NX';
+      var lvl = parseInt(L('nxw_priv_lvl', '1'), 10);
+      var pr = PRIVS.find(function (x) { return x.lvl === lvl; }) || PRIVS[0];
+      document.getElementById('nxw-ac-priv').textContent = pr.name;
+
+      document.getElementById('nxw-ac-eff').onclick = function () { p.classList.remove('show'); effectPanel(); };
+      document.getElementById('nxw-ac-ban').onclick = function () { p.classList.remove('show'); alert('Для бана/мута используй команду /showban или панель на сервере.'); };
+      document.getElementById('nxw-ac-pin').onclick = function () {
+        p.classList.remove('show');
+        var pin = prompt('Введи 4-значный PIN для защиты ника (или оставь пустым, чтобы снять защиту):');
+        if (pin === null) return;
+        if (!pin || pin.length !== 4) { alert('PIN должен быть ровно 4 цифры.'); return; }
+        S('nxw_pin', pin);
+        S('nxw_nick_pin', readNick2() || 'Гость');
+        alert('PIN установлен. Ник закреплён.');
+        pinProtect();
+      };
+      document.getElementById('nxw-ac-close').onclick = function () { p.classList.remove('show'); };
+    };
+    hero.appendChild(btn);
+  }
+  if (isAdmin) injectAdminCenter();
+
+  /* ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (если не определены) ---------- */
+  if (typeof readNick2 === 'undefined') {
+    function readNick2() {
+      var n = document.getElementById('kl-nick') || document.getElementById('acc-name');
+      return n ? n.textContent.trim() : 'Гость';
+    }
+  }
+  if (typeof findByColor === 'undefined') {
+    function findByColor(list, color) {
+      return list.find(function (e) { return e.color === color; });
+    }
+  }
+  if (typeof hashStr === 'undefined') {
+    function hashStr(str) {
+      var h = 0; for (var i = 0; i < str.length; i++) h = (h << 5) - h + str.charCodeAt(i);
+      return Math.abs(h).toString(36);
+    }
+  }
+  if (typeof applyAll === 'undefined') {
+    function applyAll() {
+      if (L('nxw_avatar')) applyAvatar(L('nxw_avatar'));
+      if (L('nxw_corner')) applyCorner(L('nxw_corner'));
+    }
+  }
+
+  /* ---------- ЗАПУСК ПОСЛЕ ЗАГРУЗКИ -------- */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      pinProtect();
+      renderPrivs();
+      if (isAdmin) injectAdminCenter();
+    });
+  } else {
+    pinProtect();
+    renderPrivs();
+    if (isAdmin) injectAdminCenter();
+  }
 })();
