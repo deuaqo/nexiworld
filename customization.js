@@ -818,7 +818,7 @@ var PICK_CSS = [
 var st2 = document.createElement('style'); st2.textContent = PICK_CSS; document.head.appendChild(st2);
 
 var AVATARS = ['🐱', '🐺', '🦊', '🐻', '🐼', '🐸', '🦁', '🐯', '🐨', '🐵', '🦉', '🦅', '🐉', '🦖', '🦈', '🐙', '👾', '🤖', '🥷', '🧙', '🧛', '🦇', '💀', '👻', '⚔️', '🛡', '💎', '🔥', '⚡', '🌟', '🌙', '☄️', '🎮', '👑', '🍀', '🎯'];
-var CORNERS = ['⚔️', '🛡', '👑', '💎', '🔥', '⚡', '🌟', '🌙', '🍀', '🎮', '🐉', '🦄', '💀', '𓆩♡𓆪', '🗝', '🔮'];
+var CORNERS = ['⚔️', '🛡', '👑', '💎', '🔥', '⚡', '🌟', '🌙', '🍀', '🎮', '🐉', '🦄', '💀', '🏹', '🗝', '🔮'];
 
 function applyAvatar(icon) {
 ['kl-avatar', 'acc-avatar'].forEach(function (id) {
@@ -2146,4 +2146,161 @@ setInterval(syncBalances, 1500);
   else boot();
   setTimeout(renderPrivs, 800);
   setTimeout(addClearBar, 1200);
+})();
+
+/* ===== ЛОТЕРЕЯ (крутка 70) — автоподключение ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var COIN = 'NX';
+  var LOTTO_COST = 70;
+  var spinning = false;
+  var LOTTO = [
+    { label: '+25',    amount: 25,   color: '#4ade80' },
+    { label: '+50',    amount: 50,   color: '#38bdf8' },
+    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
+    { label: '+75',    amount: 75,   color: '#fbbf24' },
+    { label: '+150',   amount: 150,  color: '#f472b6' },
+    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
+    { label: '+300',   amount: 300,  color: '#a78bfa' },
+    { label: '+10',    amount: 10,   color: '#94a3b8' },
+    { label: '+1000',  amount: 1000, color: '#ffd700' },
+    { label: '+40',    amount: 40,   color: '#2ee87a' }
+  ];
+  var css = [
+    '.nxs-lotto{max-width:640px;margin:30px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:18px;text-align:center;color:#e8e2ff}',
+    '.nxs-lotto-title{font-size:12px;letter-spacing:2px;color:#a68ce0}',
+    '.nxs-lotto-sub{color:#8f8aa8;font-size:12px;margin:6px 0 12px}',
+    '.nxs-lotto-window{position:relative;width:420px;max-width:100%;height:80px;margin:0 auto;overflow:hidden;border-radius:12px;background:#0d0b1a;border:1px solid #34304a}',
+    '.nxs-marker{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#7c3aed;box-shadow:0 0 10px #7c3aed;z-index:2}',
+    '.nxs-lotto-strip{display:inline-flex;height:100%;align-items:center;width:max-content;will-change:transform}',
+    '.nxs-cell{flex:0 0 84px;width:84px;height:60px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#0b0a12;box-sizing:border-box}',
+    '.nxs-spin-btn{margin-top:14px}'
+  ].join('\n');
+  var se = document.createElement('style');
+  se.textContent = css;
+  document.head.appendChild(se);
+
+  function stripCells() {
+    var out = '';
+    for (var i = 0; i < 40; i++) {
+      var p = LOTTO[i % LOTTO.length];
+      out += '<div class="nxs-cell" style="background:' + p.color + ';box-shadow:0 0 12px ' + p.color + '55">' + p.label + '</div>';
+    }
+    return out;
+  }
+  function LOTTERY_HTML() {
+    return '<div class="nxs-lotto">' +
+      '<div class="nxs-lotto-title">— ЛОТЕРЕЯ —</div>' +
+      '<div class="nxs-lotto-sub">Одна крутка — ' + LOTTO_COST + ' ' + COIN + '. Приз случайный: от +10 до джекпота +1000!</div>' +
+      '<div class="nxs-lotto-window"><div class="nxs-marker"></div><div class="nxs-lotto-strip" id="nxs-strip">' + stripCells() + '</div></div>' +
+      '<button class="nx-btn nxs-spin-btn" id="nxs-spin">🎰 Крутить (' + LOTTO_COST + ' ' + COIN + ')</button>' +
+      '<div class="nx-note" id="nxs-lotto-res">Удачи!</div>' +
+      '</div>';
+  }
+  function coinsNow() { return parseInt(L('nxs_coins', '30'), 10) || 30; }
+  function updCoins() {
+    var c = coinsNow();
+    var a = document.getElementById('nxs-coins'); if (a) a.textContent = c;
+    var b = document.getElementById('nx-coins2'); if (b) b.textContent = c + ' ' + COIN;
+    var bal = document.getElementById('nx-acc-balance'); if (bal) bal.textContent = 'Баланс: ' + c + ' ' + COIN;
+  }
+  function spinLottery() {
+    if (spinning) return;
+    var coins = coinsNow();
+    if (coins < LOTTO_COST) {
+      alert('Не хватает ' + COIN + ': нужно ' + LOTTO_COST + ', у тебя ' + coins + '. Нажми «Пополнить».');
+      return;
+    }
+    S('nxs_coins', String(coins - LOTTO_COST));
+    updCoins();
+    spinning = true;
+    var strip = document.getElementById('nxs-strip');
+    if (!strip) { spinning = false; return; }
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateX(0)';
+    void strip.offsetWidth;
+    var prizeIdx = Math.floor(Math.random() * LOTTO.length);
+    var pos = 10 * LOTTO.length + prizeIdx;
+    var cell = 84, win = Math.min(420, strip.parentNode.clientWidth || 420);
+    var offset = pos * cell + cell / 2 - win / 2;
+    strip.style.transition = 'transform 4s cubic-bezier(.15,.85,.25,1)';
+    strip.style.transform = 'translateX(-' + offset + 'px)';
+    var res = document.getElementById('nxs-lotto-res');
+    res.textContent = 'Крутится...';
+    setTimeout(function () {
+      var p = LOTTO[prizeIdx];
+      if (p.amount > 0) {
+        S('nxs_coins', String(coinsNow() + p.amount));
+        updCoins();
+        res.textContent = '🎉 Выпало: ' + p.label + ' ' + COIN + '!';
+      } else {
+        res.textContent = '😐 Пусто. Попробуй ещё!';
+      }
+      spinning = false;
+    }, 4100);
+  }
+  function mount() {
+    if (document.querySelector('.nxs-lotto')) return;
+    var spin = document.getElementById('nxs-spin');
+    if (spin) { spin.onclick = spinLottery; return; }
+    var host = document.getElementById('shop') || document.getElementById('customization');
+    if (!host) return;
+    var container = host.querySelector('.nxs-wrap') || host.querySelector('.container') || host;
+    var wrap = document.createElement('div');
+    wrap.innerHTML = LOTTERY_HTML();
+    container.appendChild(wrap.firstChild);
+    var btn = document.getElementById('nxs-spin');
+    if (btn) btn.onclick = spinLottery;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+  setTimeout(mount, 800);
+  setTimeout(mount, 2500);
+})();
+
+/* ===== ФИКС ВИДЕО В ПРОФИЛЕ: видео на весь баннер, под аватаркой ===== */
+(function () {
+  'use strict';
+  var st = document.createElement('style');
+  st.textContent = [
+    '.kl-hero, .profile-hero, [class*="hero"]{position:relative !important;overflow:hidden !important;}',
+    '.kl-hero video, .profile-hero video, [class*="hero"] video{',
+    '  position:absolute !important;inset:0 !important;',
+    '  width:100% !important;height:100% !important;',
+    '  object-fit:cover !important;z-index:0 !important;',
+    '  pointer-events:none !important;border-radius:inherit !important;',
+    '}',
+    '.profile-bg, .kl-hero-bg{z-index:1 !important;}',
+    '.kl-avatar{position:relative !important;z-index:5 !important;border-radius:18px !important;overflow:hidden !important;}',
+    '.kl-avatar img{width:100% !important;height:100% !important;object-fit:cover !important;border-radius:inherit !important;display:block !important;}',
+    '.kl-hero-row, .profile-hero-row{position:relative !important;z-index:3 !important;}',
+    '.kl-hero button, [class*="hero"] button{position:relative !important;z-index:4 !important;}'
+  ].join('\n');
+  document.head.appendChild(st);
+  function fixVideos() {
+    var heroes = document.querySelectorAll('.kl-hero, .profile-hero, [class*="hero"]');
+    for (var i = 0; i < heroes.length; i++) {
+      var vids = heroes[i].querySelectorAll('video');
+      for (var j = 0; j < vids.length; j++) {
+        var v = vids[j];
+        v.style.position = 'absolute'; v.style.top = '0'; v.style.left = '0';
+        v.style.width = '100%'; v.style.height = '100%';
+        v.style.objectFit = 'cover'; v.style.zIndex = '0'; v.style.pointerEvents = 'none';
+        v.setAttribute('muted', ''); v.setAttribute('autoplay', '');
+        v.setAttribute('loop', ''); v.setAttribute('playsinline', '');
+        try { v.play().catch(function(){}); } catch (e) {}
+      }
+    }
+  }
+  function boot() { fixVideos(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(fixVideos, 800);
+  setTimeout(fixVideos, 2000);
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(function () { setTimeout(fixVideos, 100); });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
 })();
