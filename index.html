@@ -2094,4 +2094,68 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
 })();
 </script>
 </body>
-</html>
+
+  <script>
+/* ===== FIX 3D-ПЕРСОНАЖА: возвращает человечка в магазин ===== */
+(function () {
+  'use strict';
+  var css = document.createElement('style');
+  css.textContent = [
+    '#char-stage{position:relative;overflow:visible!important}',
+    '#char-canvas{position:relative!important;z-index:5!important;opacity:1!important;filter:none!important;display:block!important;visibility:visible!important;margin:0 auto!important}',
+    '#char-stage, #char-stage *{filter:none!important;backdrop-filter:none!important}',
+    '.char-hint{z-index:2}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  function viewer() {
+    if (window.nexiViewer) return window.nexiViewer;
+    return (window.__nw_viewers && window.__nw_viewers[0]) || null;
+  }
+
+  var skinReloaded = false;
+  var SKINS = [
+    'https://cdn.jsdelivr.net/gh/bs-community/skinview3d@master/examples/img/1_8_texturemap_redux.png',
+    'https://raw.githubusercontent.com/bs-community/skinview3d/master/examples/img/1_8_texturemap_redux.png'
+  ];
+
+  function sync() {
+    var stage = document.getElementById('char-stage');
+    var page = document.getElementById('shop');
+    if (!stage || !page) return;
+    if (getComputedStyle(page).display === 'none') return;
+    var v = viewer();
+    if (!v) return;
+
+    /* подгоняем размер канваса под сцену */
+    var w = Math.max(260, stage.clientWidth || 600);
+    var h = Math.max(300, stage.clientHeight || 420);
+    try {
+      if (Math.abs(v.width - w) > 2 || Math.abs(v.height - h) > 2) {
+        v.width = w;
+        v.height = h;
+      }
+    } catch (e) {}
+
+    /* один раз перезагружаем скин, если текстура отвалилась */
+    if (!skinReloaded) {
+      skinReloaded = true;
+      try { v.loadSkin(SKINS[0]).catch(function () { v.loadSkin(SKINS[1]).catch(function () {}); }); } catch (e) {}
+    }
+  }
+
+  /* после показа страницы магазина — несколько синхронизаций подряд */
+  var oldShow = window.showPage;
+  window.showPage = function (id) {
+    var r = oldShow ? oldShow(id) : undefined;
+    if (id === 'shop') {
+      for (var i = 0; i < 6; i++) setTimeout(sync, 60 * (i + 1));
+    }
+    return r;
+  };
+  setInterval(sync, 1500);
+  window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+})();
+</script>
+
