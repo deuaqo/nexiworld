@@ -1714,3 +1714,212 @@ setInterval(syncBalances, 1500);
 
   restoreVideos();
 })();
+
+/* ===== NEXIWORLD ADMIN CUSTOM 6.0: админ ставит ЛЮБОЙ бейдж, ЛЮБОЕ оформление и ЛЮБУЮ витрину ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function J(k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } }
+  function isAdm() { return L('nxw_admin', '0') === '1'; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  var CSS = [
+    '@keyframes nxc-shim{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}',
+    '@keyframes nxc-bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}',
+    '.nxc-fab{position:fixed;right:18px;bottom:18px;z-index:9997;border:1px solid rgba(160,120,255,.5);background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-weight:800;font-size:12px;border-radius:14px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 18px rgba(124,58,237,.5);display:none}',
+    '.nxc-fab:hover{filter:brightness(1.15)}',
+    '.nxc-tab{padding:8px 14px;border-radius:10px;border:1px solid rgba(160,120,255,.35);background:rgba(30,25,55,.7);color:#cfc6f5;font-size:12px;font-weight:800;cursor:pointer;margin-right:6px}',
+    '.nxc-tab.active{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;border-color:transparent}',
+    '.nxc-box{display:none;margin-top:12px}',
+    '.nxc-box.active{display:block}',
+    '.nxc-in{background:rgba(0,0,0,.35);border:1px solid #443f66;border-radius:10px;color:#fff;padding:9px 12px;width:100%;box-sizing:border-box}',
+    '.nxc-cp{width:40px;height:32px;padding:0;border:2px solid #fff;border-radius:8px;background:none;cursor:pointer;vertical-align:middle}',
+    '.nxc-ta{width:100%;height:150px;background:rgba(0,0,0,.4);border:1px solid #443f66;border-radius:10px;color:#e8e2ff;padding:10px;box-sizing:border-box;font:12px/1.5 monospace;resize:vertical}',
+    '.nxc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}',
+    '.nxc-note{color:#8f86b8;font-size:12px;margin-top:6px}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.textContent = CSS;
+  document.head.appendChild(st);
+
+  /* ---------- БЕЙДЖ: свой текст, свои цвета, переливание по желанию ---------- */
+  function applyCBadge() {
+    var old = document.getElementById('nxc-badge-el');
+    if (old) old.remove();
+    var data = J('nxw_cbadge', null);
+    if (!data || !data.text) return;
+    var row = document.getElementById('kl-id');
+    if (!row) return;
+    var storeOld = document.getElementById('nxs-badge-el');
+    if (storeOld) storeOld.remove();
+    var e = document.createElement('span');
+    e.id = 'nxc-badge-el';
+    e.textContent = data.text;
+    if (data.shim) {
+      e.style.cssText = 'display:inline-flex;align-items:center;border-radius:20px;padding:2px 12px;font-size:12px;font-weight:800;margin-right:8px;vertical-align:middle;background:linear-gradient(90deg,' + data.c1 + ',' + data.c2 + ');background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:nxc-shim 3s linear infinite';
+    } else {
+      e.style.cssText = 'display:inline-flex;align-items:center;background:' + data.c1 + ';color:' + data.c2 + ';border-radius:20px;padding:2px 12px;font-size:12px;font-weight:800;margin-right:8px;vertical-align:middle;box-shadow:0 0 12px ' + data.c1 + '88';
+    }
+    row.parentNode.insertBefore(e, row);
+  }
+
+  /* ---------- ОФОРМЛЕНИЕ: свой CSS + готовые стили ---------- */
+  var PRESETS = {
+    rainbow: 'body{background:linear-gradient(270deg,#7c3aed,#c026d3,#0ea5e9,#7c3aed)!important;background-size:600% 600%!important;animation:nxc-bg 12s ease infinite!important}' +
+      '.card,.nxs-card,.nx-rename{background:linear-gradient(135deg,rgba(124,58,237,.28),rgba(192,38,211,.28))!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:0 0 18px rgba(124,58,237,.45)!important}',
+    neon: 'body{background:#06060f!important}' +
+      '.card,.nxs-card,.nx-rename{background:rgba(10,8,26,.9)!important;border:1px solid #00fff7!important;box-shadow:0 0 14px rgba(0,255,247,.5),inset 0 0 10px rgba(0,255,247,.15)!important}' +
+      'a,.grad,.nxs-name{color:#00fff7!important;text-shadow:0 0 8px #00fff7aa!important}',
+    gold: 'body{background:linear-gradient(160deg,#1a1206,#2e1f08)!important}' +
+      '.card,.nxs-card,.nx-rename{background:linear-gradient(135deg,rgba(212,160,23,.22),rgba(255,215,0,.12))!important;border:1px solid #d4a017!important;box-shadow:0 0 16px rgba(212,160,23,.45)!important}'
+  };
+  var styleTag = null;
+  function applyCCss() {
+    var css = L('nxw_custom_css', '');
+    if (!css) { if (styleTag) { styleTag.remove(); styleTag = null; } return; }
+    if (!styleTag || styleTag.textContent !== css) {
+      if (styleTag) styleTag.remove();
+      styleTag = document.createElement('style');
+      styleTag.id = 'nxc-custom-style';
+      styleTag.textContent = css;
+      document.head.appendChild(styleTag);
+    }
+  }
+
+  /* ---------- ВИТРИНА: свои предметы ---------- */
+  function renderCShowcase() {
+    var old = document.getElementById('nxc-showcase-row');
+    if (old) old.remove();
+    var items = J('nxw_cshowcase', []);
+    if (!items.length || !isAdm()) return;
+    var host = document.querySelector('.kl-profile');
+    if (!host) return;
+    var w = document.createElement('div');
+    w.id = 'nxc-showcase-row';
+    w.className = 'nx-rename';
+    w.style.marginTop = '16px';
+    w.innerHTML = '<div class="nx-title">— ВИТРИНА (админ) —</div>' +
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
+      items.map(function (x) {
+        return '<div title="' + esc(x.name) + '" style="width:56px;height:56px;border-radius:10px;border:1px solid #7c3aed;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 0 10px rgba(124,58,237,.4)">' + esc(x.icon) + '</div>';
+      }).join('') + '</div>';
+    var hero = host.querySelector('.kl-hero');
+    if (hero && hero.nextSibling) host.insertBefore(w, hero.nextSibling); else host.appendChild(w);
+  }
+
+  /* ---------- ПАНЕЛЬ ---------- */
+  function panel() {
+    if (document.getElementById('nxc-modal')) return;
+    var m = document.createElement('div');
+    m.className = 'nxw-modal';
+    m.id = 'nxc-modal';
+    m.innerHTML = '<div class="nxw-modal-box"><div class="nxw-modal-title">👑 ОФОРМЛЕНИЕ АДМИНА — СТАВЬ ЧТО ХОЧЕШЬ</div>' +
+      '<div><button class="nxc-tab active" data-t="b">🏷 Бейдж</button><button class="nxc-tab" data-t="c">🎨 Оформление</button><button class="nxc-tab" data-t="s">🏆 Витрина</button></div>' +
+
+      '<div class="nxc-box active" id="nxc-b">' +
+      '<div class="nxc-row"><input class="nxc-in" id="nxc-btext" placeholder="Текст бейджа (любой)" style="flex:1;min-width:160px">' +
+      '<input type="color" class="nxc-cp" id="nxc-bc1" value="#7c3aed" title="Основной цвет">' +
+      '<input type="color" class="nxc-cp" id="nxc-bc2" value="#c026d3" title="Второй цвет">' +
+      '<label style="font-size:12px;color:#cfc6f5"><input type="checkbox" id="nxc-bshim"> переливающийся</label></div>' +
+      '<div class="nxc-row"><button class="nx-btn" id="nxc-bok">Поставить бейдж</button><button class="nx-btn" id="nxc-bno" style="background:rgba(30,25,55,.8)">Убрать</button></div>' +
+      '<div class="nxc-note">Переливание работает, когда два цвета разные.</div></div>' +
+
+      '<div class="nxc-box" id="nxc-c">' +
+      '<textarea class="nxc-ta" id="nxc-cta" placeholder="Вставь любой CSS — применится ко всему сайту. Пример: .chat{background:red}"></textarea>' +
+      '<div class="nxc-row">' +
+      '<button class="nx-btn" id="nxc-cok">Применить свой CSS</button>' +
+      '<button class="nx-btn" id="nxc-cr1" style="background:linear-gradient(135deg,#c026d3,#0ea5e9)">🌈 Перелив</button>' +
+      '<button class="nx-btn" id="nxc-cr2" style="background:#0a2a2a;border:1px solid #00fff7">💠 Неон</button>' +
+      '<button class="nx-btn" id="nxc-cr3" style="background:#3a2a08;border:1px solid #d4a017">👑 Золото</button>' +
+      '<button class="nx-btn" id="nxc-cno" style="background:rgba(30,25,55,.8)">Убрать оформление</button></div>' +
+      '<div class="nxc-note">Готовый стиль потом можно править прямо в поле.</div></div>' +
+
+      '<div class="nxc-box" id="nxc-s">' +
+      '<div class="nxc-row"><input class="nxc-in" id="nxc-sicon" placeholder="Иконка (эмодзи)" style="flex:1;min-width:120px;max-width:180px">' +
+      '<input class="nxc-in" id="nxc-sname" placeholder="Название предмета" style="flex:1;min-width:160px">' +
+      '<button class="nx-btn" id="nxc-sok">+ Добавить</button></div>' +
+      '<div class="nxc-row"><button class="nx-btn" id="nxc-sno" style="background:rgba(30,25,55,.8)">Очистить витрину</button></div>' +
+      '<div class="nxc-note">Свои предметы появятся на профиле в отдельном ряду.</div></div>' +
+
+      '<button class="nxw-gal-close" id="nxc-close">Закрыть</button></div>';
+    document.body.appendChild(m);
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    m.querySelector('#nxc-close').onclick = function () { m.remove(); };
+    m.querySelectorAll('.nxc-tab').forEach(function (t) {
+      t.onclick = function () {
+        m.querySelectorAll('.nxc-tab').forEach(function (x) { x.classList.remove('active'); });
+        m.querySelectorAll('.nxc-box').forEach(function (x) { x.classList.remove('active'); });
+        t.classList.add('active');
+        m.querySelector('#nxc-' + t.getAttribute('data-t')).classList.add('active');
+      };
+    });
+    var bt = m.querySelector('#nxc-btext');
+    bt.value = (J('nxw_cbadge', null) || {}).text || '';
+    m.querySelector('#nxc-bok').onclick = function () {
+      var t = bt.value.trim();
+      if (!t) { alert('Напиши текст бейджа'); return; }
+      S('nxw_cbadge', JSON.stringify({ text: t, c1: m.querySelector('#nxc-bc1').value, c2: m.querySelector('#nxc-bc2').value, shim: m.querySelector('#nxc-bshim').checked }));
+      applyCBadge();
+      alert('Бейдж поставлен!');
+    };
+    m.querySelector('#nxc-bno').onclick = function () {
+      try { localStorage.removeItem('nxw_cbadge'); } catch (e) {}
+      applyCBadge();
+      alert('Бейдж убран');
+    };
+    m.querySelector('#nxc-cta').value = L('nxw_custom_css', '');
+    m.querySelector('#nxc-cok').onclick = function () {
+      S('nxw_custom_css', m.querySelector('#nxc-cta').value);
+      applyCCss();
+      alert('Оформление применено!');
+    };
+    m.querySelector('#nxc-cr1').onclick = function () { m.querySelector('#nxc-cta').value = PRESETS.rainbow; S('nxw_custom_css', PRESETS.rainbow); applyCCss(); };
+    m.querySelector('#nxc-cr2').onclick = function () { m.querySelector('#nxc-cta').value = PRESETS.neon; S('nxw_custom_css', PRESETS.neon); applyCCss(); };
+    m.querySelector('#nxc-cr3').onclick = function () { m.querySelector('#nxc-cta').value = PRESETS.gold; S('nxw_custom_css', PRESETS.gold); applyCCss(); };
+    m.querySelector('#nxc-cno').onclick = function () {
+      try { localStorage.removeItem('nxw_custom_css'); } catch (e) {}
+      m.querySelector('#nxc-cta').value = '';
+      applyCCss();
+      alert('Оформление убрано');
+    };
+    m.querySelector('#nxc-sok').onclick = function () {
+      var ic = m.querySelector('#nxc-sicon').value.trim();
+      var nm = m.querySelector('#nxc-sname').value.trim();
+      if (!ic || !nm) { alert('Нужны иконка и название'); return; }
+      var arr = J('nxw_cshowcase', []);
+      arr.push({ icon: ic, name: nm });
+      S('nxw_cshowcase', JSON.stringify(arr));
+      m.querySelector('#nxc-sicon').value = '';
+      m.querySelector('#nxc-sname').value = '';
+      renderCShowcase();
+    };
+    m.querySelector('#nxc-sno').onclick = function () {
+      if (!confirm('Очистить всю свою витрину?')) return;
+      try { localStorage.removeItem('nxw_cshowcase'); } catch (e) {}
+      renderCShowcase();
+    };
+  }
+
+  function ensureBtn() {
+    var b = document.getElementById('nxc-fab');
+    if (!isAdm()) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('button');
+    b.id = 'nxc-fab';
+    b.className = 'nxc-fab';
+    b.textContent = '👑 Оформление админа';
+    b.onclick = panel;
+    document.body.appendChild(b);
+  }
+
+  function tick() {
+    ensureBtn();
+    applyCCss();
+    applyCBadge();
+    renderCShowcase();
+  }
+  setInterval(tick, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick);
+  else tick();
+})();
