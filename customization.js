@@ -331,29 +331,29 @@ var se2 = document.createElement('style');
 se2.textContent = animCSS;
 document.head.appendChild(se2);
 
-/* ---------- ЛОТЕРЕЯ (исправленная) ---------- */
-var RENAME_COST = 500;
+/* ---------- ЛОТЕРЕЯ (исправленная, призы ×3, окно крупнее) ---------- */
+var LOTTO_COST = 20;
 var spinning = false;
 var LOTTO = [
-{ label: '+50', amount: 50, color: '#4ade80' },
-{ label: '+100', amount: 100, color: '#38bdf8' },
+{ label: '+75', amount: 75, color: '#4ade80' },
+{ label: '+150', amount: 150, color: '#38bdf8' },
 { label: 'Пусто', amount: 0, color: '#4d4d6a' },
-{ label: '+150', amount: 150, color: '#fbbf24' },
-{ label: '+300', amount: 300, color: '#f472b6' },
+{ label: '+225', amount: 225, color: '#fbbf24' },
+{ label: '+450', amount: 450, color: '#f472b6' },
 { label: 'Пусто', amount: 0, color: '#4d4d6a' },
-{ label: '+600', amount: 600, color: '#a78bfa' },
-{ label: '+20', amount: 20, color: '#94a3b8' },
-{ label: '+2000', amount: 2000, color: '#ffd700' },
-{ label: '+80', amount: 80, color: '#2ee87a' }
+{ label: '+900', amount: 900, color: '#a78bfa' },
+{ label: '+30', amount: 30, color: '#94a3b8' },
+{ label: '+3000', amount: 3000, color: '#ffd700' },
+{ label: '+120', amount: 120, color: '#2ee87a' }
 ];
 var CSS2 = [
-'.nxs-lotto{max-width:640px;margin:30px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:18px;text-align:center;color:#e8e2ff}',
+'.nxs-lotto{max-width:680px;margin:30px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:18px;text-align:center;color:#e8e2ff}',
 '.nxs-lotto-title{font-size:12px;letter-spacing:2px;color:#a68ce0}',
 '.nxs-lotto-sub{color:#8f8aa8;font-size:12px;margin:6px 0 12px}',
-'.nxs-lotto-window{position:relative;width:420px;max-width:100%;height:80px;margin:0 auto;overflow:hidden;border-radius:12px;background:#0d0b1a;border:1px solid #34304a}',
-'.nxs-marker{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#7c3aed;box-shadow:0 0 10px #7c3aed;z-index:2}',
+'.nxs-lotto-window{position:relative;width:560px;max-width:100%;height:96px;margin:0 auto;overflow:hidden;border-radius:12px;background:#0d0b1a;border:1px solid #34304a}',
+'.nxs-marker{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:#7c3aed;box-shadow:0 0 12px #7c3aed;z-index:2}',
 '.nxs-lotto-strip{display:inline-flex;height:100%;align-items:center;width:max-content;will-change:transform}',
-'.nxs-cell{flex:0 0 84px;width:84px;height:60px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#0b0a12;box-sizing:border-box}',
+'.nxs-cell{flex:0 0 112px;width:112px;height:72px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#0b0a12;box-sizing:border-box}',
 '.nxs-spin-btn{margin-top:14px}'
 ].join('\n');
 var se3 = document.createElement('style');
@@ -371,7 +371,7 @@ return out;
 function LOTTERY_HTML() {
 return '<div class="nxs-lotto">' +
 '<div class="nxs-lotto-title">— ЛОТЕРЕЯ —</div>' +
-'<div class="nxs-lotto-sub">Одна крутка — ' + LOTTO_COST + ' ' + COIN + '. Приз случайный: от +10 до джекпота +1000!</div>' +
+'<div class="nxs-lotto-sub">Одна крутка — ' + LOTTO_COST + ' ' + COIN + '. Приз случайный: от +30 до джекпота +3000!</div>' +
 '<div class="nxs-lotto-window"><div class="nxs-marker"></div><div class="nxs-lotto-strip" id="nxs-strip">' + stripCells() + '</div></div>' +
 '<button class="nx-btn nxs-spin-btn" id="nxs-spin">🎰 Крутить (' + LOTTO_COST + ' ' + COIN + ')</button>' +
 '<div class="nx-note" id="nxs-lotto-res">Удачи!</div>' +
@@ -386,15 +386,20 @@ updCoins();
 spinning = true;
 var strip = document.getElementById('nxs-strip');
 if (!strip) { spinning = false; return; }
+strip.innerHTML = stripCells();
 strip.style.transition = 'none';
 strip.style.transform = 'translateX(0)';
 void strip.offsetWidth;
 var prizeIdx = Math.floor(Math.random() * LOTTO.length);
 var pos = 10 * LOTTO.length + prizeIdx;
-var cell = 84, win = Math.min(420, strip.parentNode.clientWidth || 420);
+var cell = 112, win = Math.min(560, strip.parentNode.clientWidth || 560);
 var offset = pos * cell + cell / 2 - win / 2;
-strip.style.transition = 'transform 4s cubic-bezier(.15,.85,.25,1)';
+requestAnimationFrame(function () {
+requestAnimationFrame(function () {
+strip.style.transition = 'transform 4.2s cubic-bezier(.15,.85,.25,1)';
 strip.style.transform = 'translateX(-' + offset + 'px)';
+});
+});
 var res = document.getElementById('nxs-lotto-res');
 res.textContent = 'Крутится...';
 setTimeout(function () {
@@ -408,31 +413,7 @@ res.textContent = '🎉 Выпало: ' + p.label + ' ' + COIN + '!';
 res.textContent = '😐 Пусто. Попробуй ещё!';
 }
 spinning = false;
-}, 4100);
-}
-
-var CATS = [
-{ id: 'bg', icon: '🖼', label: 'Фоны профиля' },
-{ id: 'frames', icon: '✨', label: 'Рамки аватара' },
-{ id: 'themes', icon: '🎨', label: 'Темы профиля' },
-{ id: 'badges', icon: '🏅', label: 'Бейджи' },
-{ id: 'showcase', icon: '💎', label: 'Витрины' },
-{ id: 'heads', icon: '🎩', label: 'Оформление шапки' }
-];
-var CAT_SUB = {
-bg: 'Фон применяется к баннеру профиля. Внизу — можно поставить СВОЮ картинку (файл или ссылка).',
-frames: 'Рамка вокруг аватара — её видят все.',
-themes: 'Цветовая палитра. Внизу — можно собрать СВОЮ тему бесплатно.',
-badges: 'Плашка возле твоего ника.',
-showcase: 'Купленные предметы появляются в витрине.',
-heads: 'Элемент поверх баннера профиля.'
-};
-var KIND = { bg: 'Фон профиля', frames: 'Рамка аватара', themes: 'Тема профиля', badges: 'Бейдж', showcase: 'Витрина', heads: 'Шапка' };
-
-function itemOf(cat, id) {
-var arr = DATA[cat] || [];
-for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
-return null;
+}, 4300);
 }
 
 /* ---------- РАЗМЕТКА МАГАЗИНА ---------- */
