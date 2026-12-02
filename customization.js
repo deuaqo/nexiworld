@@ -1542,6 +1542,179 @@ else syncBalances();
 setInterval(syncBalances, 1500);
 })();
 
+/* ===== NEXIWORLD VIDEO 5.0: админ ставит ФОН и АВАТАРКУ видео (до 13 сек) ===== */
+(function () {
+  'use strict';
+  var MAX_SEC = 13;
+  function isAdm() { try { return localStorage.getItem('nxw_admin') === '1'; } catch (e) { return false; } }
+  var bgUrl = null, avUrl = null;
+
+  /* --- IndexedDB: видео слишком большое для localStorage --- */
+  function db(mode, fn) {
+    try {
+      var rq = indexedDB.open('nxw_video_db', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('files'); };
+      rq.onerror = function () {};
+      rq.onsuccess = function () {
+        var d = rq.result;
+        try { fn(d.transaction('files', mode).objectStore('files'), function () { d.close(); }); }
+        catch (e) { d.close(); }
+      };
+    } catch (e) {}
+  }
+  function saveVideo(key, blob) { db('readwrite', function (st, done) { st.put(blob, key); done(); }); }
+  function loadVideo(key, cb) {
+    db('readonly', function (st, done) {
+      var r = st.get(key);
+      r.onsuccess = function () { cb(r.result || null); done(); };
+      r.onerror = function () { cb(null); done(); };
+    });
+  }
+  function delVideo(key) { db('readwrite', function (st, done) { st.delete(key); done(); }); }
+
+  /* --- применение --- */
+  function applyVideoBg(url) {
+    var host = document.getElementById('profile-bg') || document.querySelector('.kl-hero');
+    if (!host) return;
+    host.style.position = 'relative';
+    var old = host.querySelector('.nxw-vidbg');
+    if (old) old.remove();
+    if (!url) return;
+    var v = document.createElement('video');
+    v.className = 'nxw-vidbg';
+    v.src = url; v.autoplay = true; v.loop = true; v.muted = true;
+    v.setAttribute('playsinline', '');
+    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;border-radius:inherit;';
+    host.insertBefore(v, host.firstChild);
+  }
+  function applyVideoAvatar(url) {
+    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var old = el.querySelector('.nxw-vidav');
+      if (old) old.remove();
+      if (!url) return;
+      el.textContent = '';
+      el.style.overflow = 'hidden';
+      var v = document.createElement('video');
+      v.className = 'nxw-vidav';
+      v.src = url; v.autoplay = true; v.loop = true; v.muted = true;
+      v.setAttribute('playsinline', '');
+      v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:0;';
+      el.appendChild(v);
+    });
+  }
+
+  /* --- выбор видео с проверкой длительности (строго до 13 сек) --- */
+  function checkAndSet(key, kind) {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'video/*';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var url = URL.createObjectURL(f);
+      var probe = document.createElement('video');
+      probe.preload = 'metadata';
+      probe.muted = true;
+      probe.src = url;
+      probe.onloadedmetadata = function () {
+        var dur = probe.duration;
+        if (!isFinite(dur) || dur <= 0) { alert('Не удалось прочитать видео.'); return; }
+        if (dur > MAX_SEC + 0.05) {
+          alert('Видео длиннее ' + MAX_SEC + ' сек (у тебя ' + dur.toFixed(1) + ' с). Обрежь до ' + MAX_SEC + ' сек и попробуй снова.');
+          return;
+        }
+        saveVideo(key, f);
+        if (kind === 'bg') { if (bgUrl) URL.revokeObjectURL(bgUrl); bgUrl = url; applyVideoBg(bgUrl); }
+        else { if (avUrl) URL.revokeObjectURL(avUrl); avUrl = url; applyVideoAvatar(avUrl); }
+        alert('Видео-' + (kind === 'bg' ? 'фон' : 'аватарка') + ' установлено! Длина: ' + dur.toFixed(1) + ' сек.');
+      };
+      probe.onerror = function () { alert('Этот файл не читается как видео.'); };
+    };
+    inp.click();
+  }
+
+  /* --- меню (только для админа) --- */
+  window.NXVID = {
+    isAdmin: isAdm,
+    _pick: function (kind) {
+      if (!isAdm()) return;
+      var c = prompt('Админ-режим — ' + (kind === 'bg' ? 'ФОН' : 'АВАТАРКА') + '. Введи цифру:\n1 — поставить ВИДЕО (до ' + MAX_SEC + ' сек)\n2 — поставить картинку\n3 — убрать видео\n(пусто — отмена)');
+      if (c === '1') checkAndSet(kind === 'bg' ? 'nxw_bg_video' : 'nxw_avatar_video', kind);
+      else if (c === '2') {
+        var el = (kind === 'bg') ? document.querySelector('.kl-hero')
+          : (document.getElementById('kl-avatar') || document.getElementById('acc-avatar'));
+        if (el) el.dispatchEvent(new MouseEvent('dblclick'));
+      }
+      else if (c === '3') {
+        delVideo(kind === 'bg' ? 'nxw_bg_video' : 'nxw_avatar_video');
+        if (kind === 'bg') applyVideoBg(null); else applyVideoAvatar(null);
+        alert('Видео убрано.');
+      }
+    }
+  };
+
+  /* --- кнопки для админа на баннере --- */
+  var VID_CSS = [
+    '.nxw-vid-btn{position:absolute;width:40px;height:40px;border-radius:10px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.85);color:#cfc9ea;font-size:18px;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}',
+    '.nxw-vid-btn:hover{filter:brightness(1.2)}',
+    '.nxw-vid-av{bottom:10px;right:56px}',
+    '.nxw-vid-bg{top:10px;right:52px;width:34px;height:34px;font-size:16px}'
+  ].join('\n');
+  var vs = document.createElement('style');
+  vs.textContent = VID_CSS;
+  document.head.appendChild(vs);
+
+  function injectVideoBtns() {
+    if (!isAdm()) return;
+    var hero = document.querySelector('.kl-hero');
+    if (!hero) return;
+    if (!document.getElementById('nxw-vid-av-btn')) {
+      var b1 = document.createElement('button');
+      b1.className = 'nxw-vid-btn nxw-vid-av';
+      b1.id = 'nxw-vid-av-btn';
+      b1.title = 'Видео-аватарка (админ, до 13 сек)';
+      b1.textContent = '🎬';
+      b1.onclick = function () { window.NXVID._pick('avatar'); };
+      hero.appendChild(b1);
+    }
+    if (!document.getElementById('nxw-vid-bg-btn')) {
+      var b2 = document.createElement('button');
+      b2.className = 'nxw-vid-btn nxw-vid-bg';
+      b2.id = 'nxw-vid-bg-btn';
+      b2.title = 'Видео-фон (админ, до 13 сек)';
+      b2.textContent = '🎥';
+      b2.onclick = function () { window.NXVID._pick('bg'); };
+      hero.appendChild(b2);
+    }
+  }
+  setInterval(injectVideoBtns, 800);
+
+  /* --- восстановление после перезагрузки --- */
+  function restoreVideos() {
+    loadVideo('nxw_bg_video', function (b) {
+      if (b) { if (bgUrl) URL.revokeObjectURL(bgUrl); bgUrl = URL.createObjectURL(b); applyVideoBg(bgUrl); }
+    });
+    loadVideo('nxw_avatar_video', function (b) {
+      if (b) { if (avUrl) URL.revokeObjectURL(avUrl); avUrl = URL.createObjectURL(b); applyVideoAvatar(avUrl); }
+    });
+  }
+
+  /* --- если другой код перезаписал аватар/фон — возвращаем видео --- */
+  setInterval(function () {
+    if (bgUrl && !document.querySelector('.nxw-vidbg')) applyVideoBg(bgUrl);
+    if (avUrl) {
+      ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && !el.querySelector('.nxw-vidav')) applyVideoAvatar(avUrl);
+      });
+    }
+  }, 2500);
+
+  restoreVideos();
+})();
+
 /* ===== NEXIWORLD VIDEO 5.1: кадр по ссылке с Pinterest (картинка или видео) ===== */
 (function () {
   'use strict';
