@@ -2099,7 +2099,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     var side = win.querySelector('#nxai-side');
     side.innerHTML = '';
     var c1 = el('div', 'nxai2-contact' + (curChat === 'ai' ? ' active' : ''),
-      '<div class="nm">🤖 ИИ-помощник</div><div class="pr">Привет! Чем помочь?...</div>');
+      '<div class="nm">Помощник</div><div class="pr">Привет! Чем помочь?...</div>');
     c1.onclick = function () { openChat('ai'); };
     side.appendChild(c1);
     getReqs().slice().reverse().forEach(function (r) {
