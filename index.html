@@ -2060,7 +2060,7 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
     log.innerHTML = '';
     quitBtn.style.display = (isAdm() && curChat !== 'ai') ? 'inline-block' : 'none';
     if (curChat === 'ai') {
-      chatName.textContent = '🤖 ИИ-помощник';
+      chatName.textContent = 'Помощник';
       if (!getChat('ai').length) {
         aiSay('Привет, ' + readNick() + '! Чем помочь? Спроси про магазин, NX, лотерею — или напиши «свяжите меня со специалистом».');
       }
