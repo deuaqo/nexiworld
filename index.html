@@ -2202,31 +2202,57 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   var REG_COUNT = registerMe();
   function regCount() { return Object.keys(J('nxw_users_db', {})).length; }
 
-  /* ---------- 2. Радужный цветочек рядом с ником ---------- */
-  function addFlower(where) {
+  /* ---------- 1. Блок привилегий вместо цветочка ---------- */
+function addPrivileges(where) {
     if (!where) return;
-    if (where.querySelector('.nx-flower')) return;
-    var f = document.createElement('span');
-    f.className = 'nx-flower';
-    f.textContent = '🌸';
-    where.appendChild(f);
-  }
-  function applyFlowers() {
-    if (!isAdm()) return;
-    ['kl-nick', 'kl-nick2', 'acc-name', 'nx-acc-name-now'].forEach(function (id) {
-      var e = document.getElementById(id);
-      if (e && e.textContent.trim()) addFlower(e);
-    });
-  }
+    if (where.querySelector('.nx-privileges')) return;
+    
+    var p = document.createElement('span');
+    p.className = 'nx-privileges';
+    p.innerHTML = '<b>• Файлы</b> • Админ-панель • Подарки • Управление • Спецправа';
+    where.appendChild(p);
+}
 
-  /* ---------- 3. ∞ вместо баланса у админа ---------- */
-  function applyInfinite() {
+function applyPrivileges() {
+    if (!isAdm()) return;
+    
+    ['kl-nick', 'kl-nick2', 'acc-name', 'nx-acc-name-now'].forEach(function(id) {
+        var e = document.getElementById(id);
+        if (e && e.textContent.trim()) addPrivileges(e);
+    });
+}
+
+/* ---------- 2. Стили для нового блока привилегий ---------- */
+document.head.innerHTML += `
+<style>
+.nx-privileges {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 0.85em;
+    color: #4ade80;
+    font-weight: 600;
+}
+.nx-privileges b {
+    color: #ff8fa3;
+}
+</style>
+`;
+
+/* ---------- 3. ∞ вместо баланса остаётся без изменений ---------- */
+function applyInfinite() {
     if (!isAdm()) return;
     var bal = document.getElementById('nx-acc-balance');
-    if (bal) { bal.textContent = 'Баланс: ∞'; bal.style.color = '#4ade80'; }
-    /* магазин: все элементы с «Баланс:» тоже перекрашиваем */
-    document.querySelectorAll('body *').forEach(function (e) {
-      if (e.children.length) return;
-      var t = e.textContent || '';
-      if (/Баланс:\s*\d/.test(t)) {
-       
+    if (bal) { 
+        bal.textContent = 'Баланс: ∞'; 
+        bal.style.color = '#4ade80'; 
+    }
+    
+    document.querySelectorAll('body *').forEach(function(e) {
+        if (e.children.length) return;
+        var t = e.textContent || '';
+        if (/Баланс:\s*\d/.test(t)) {
+            e.style.color = '#4ade80';
+        }
+    });
+}
+
