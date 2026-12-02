@@ -3,7 +3,7 @@
   'use strict';
 
   var RENAME_COST = 50;
-  var COIN = 'NX';
+  var COIN = 'NX'; // твоя валюта — меняется тут и подхватывается везде
 
   function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -286,7 +286,7 @@
       { id: 'hd-helm',   name: 'Шлем',      price: 20, icon: '⛑' },
       { id: 'hd-wiz',    name: 'Колпак',    price: 18, icon: '🎩' },
       { id: 'hd-grad',   name: 'Выпускной', price: 22, icon: '🎓' },
-      { id: 'hd-santa',  name: 'Дед Мороз', price: 25, icon: '🎅' },
+      { id: 'hd-santa',  name: 'Дед Морoz', price: 25, icon: '🎅' },
       { id: 'hd-pirate', name: 'Пират',     price: 28, icon: '🏴' },
       { id: 'hd-alien',  name: 'Пришелец',  price: 40, icon: '👽' }
     ]
@@ -331,7 +331,7 @@
   se2.textContent = animCSS;
   document.head.appendChild(se2);
 
-  /* ---------- ЛОТЕРЕЯ 1 (скрывается, заменяется 2.0) ---------- */
+  /* ---------- ЛОТЕРЕЯ (исправленная) ---------- */
   var LOTTO_COST = 20;
   var spinning = false;
   var LOTTO = [
@@ -729,6 +729,7 @@
   /* ---------- СТАРТ ---------- */
   function boot() {
     document.querySelectorAll('.bg-panel').forEach(function (p) { p.remove(); });
+    /* старая панель аккаунта из index.html (asdsfs / 500 KL) — удаляем */
     document.querySelectorAll('.kl-account-block').forEach(function (p) { p.remove(); });
     applyNick();
     buildRenamePanel();
@@ -792,7 +793,7 @@
     });
   }
 
-  /* ---------- СВОЙ ФОН (файл или ссылка) + СВОЯ ТЕМА ---------- */
+  /* ---------- СВОЙ ФОН (файл или ссылка) + СВОЯ ТЕМА (бесплатно для всех) ---------- */
   var CUSTOM_CSS = [
     '.nxs-custom{max-width:640px;margin:30px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:18px;text-align:center;color:#e8e2ff}',
     '.nxs-custom-title{font-size:12px;letter-spacing:2px;color:#a68ce0}',
@@ -1010,8 +1011,8 @@
   }
   setInterval(applyTheme, 2000);
 
-  /* ---------- АДМИН: 3×100 ЭФФЕКТОВ ---------- */
-  var ADMIN_PASS = 'k9m2p7n4q8r3t6v5w1x9y2z8a3b';
+  /* ---------- АДМИН: 3×100 ЭФФЕКТОВ + СВОЯ АВАТАРКА И ФОН ФАЙЛОМ ---------- */
+  var ADMIN_PASS = 'k9m2p7n4q8r3t6v5w1x9y2z8a3b'; // ← пароль администрации
   var ADMIN_CSS = [
     '@keyframes nxw-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}',
     '.nxw-admin-btn{position:fixed;bottom:18px;left:18px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(160,120,255,.4);background:rgba(30,25,55,.9);color:#cfc9ea;font-size:22px;cursor:pointer;z-index:9998;filter:grayscale(1)}',
@@ -1030,7 +1031,7 @@
   ].join('\n');
   var st3 = document.createElement('style'); st3.textContent = ADMIN_CSS; document.head.appendChild(st3);
 
-  var isAdmin_ = L('nxw_admin', '0') === '1';
+  var isAdmin = L('nxw_admin', '0') === '1';
   var admins = [];
   try { admins = JSON.parse(L('nxw_admins', '[]')) || []; } catch (e) { admins = []; }
 
@@ -1083,6 +1084,7 @@
     return null;
   }
 
+  /* ---------- ПРИМЕНЕНИЕ ЭФФЕКТОВ ---------- */
   function applyNameVisual() {
     var color = L('nxw_eff_name', ''), shim = L('nxw_eff_name_shim', '1') === '1';
     var rainbow = L('nxw_eff_name_rainbow', '0') === '1';
@@ -1148,6 +1150,7 @@
   }
   function applyAll() { applyNameVisual(); applyFrameVisual(); applyBeamVisual(); }
 
+  /* ---------- СПИСОК АДМИНИСТРАЦИИ ---------- */
   function renderAdminList() {
     var prof = document.querySelector('.kl-profile');
     if (prof && !document.getElementById('nxw-admin-list')) {
@@ -1169,22 +1172,24 @@
     }
   }
   function renderAdminVisual() {
+    var me = readNick2();
     ['kl-nick', 'acc-name'].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el || !el.parentNode) return;
       var tag = el.parentNode.querySelector('.nxw-admin-tag');
-      if (isAdmin_ && !tag) {
+      if (isAdmin && !tag) {
         var t = document.createElement('span');
         t.className = 'nxw-admin-tag'; t.textContent = 'АДМИН';
         el.parentNode.appendChild(t);
-      } else if (!isAdmin_ && tag) tag.remove();
+      } else if (!isAdmin && tag) tag.remove();
     });
     applyAll();
     renderAdminList();
   }
 
+  /* ---------- ПАНЕЛЬ ЭФФЕКТОВ: 3 РАЗДЕЛА × 100 ---------- */
   function effectPanel() {
-    if (!isAdmin_) return;
+    if (!isAdmin) return;
     var m = document.createElement('div');
     m.className = 'nxw-modal';
     m.innerHTML = '<div class="nxw-modal-box" style="width:660px">' +
@@ -1332,13 +1337,14 @@
     if (saved) { m.querySelector('#nxw-eff-color').value = saved; preview(saved); }
   }
 
+  /* Двойной клик по нику = панель эффектов (только админ) */
   function bindNickDbl() {
     ['kl-nick', 'acc-name'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el && !el.dataset.dbl) {
         el.dataset.dbl = '1';
-        el.style.cursor = isAdmin_ ? 'pointer' : '';
-        el.title = isAdmin_ ? 'Двойной клик — эффекты' : '';
+        el.style.cursor = isAdmin ? 'pointer' : '';
+        el.title = isAdmin ? 'Двойной клик — эффекты' : '';
         el.addEventListener('dblclick', effectPanel);
       }
     });
@@ -1432,8 +1438,8 @@
     m.className = 'nxw-modal';
     var me = readNick2() || 'Гость';
     m.innerHTML = '<div class="nxw-modal-box"><div class="nxw-modal-title">🛡 ПАНЕЛЬ АДМИНИСТРАТОРА</div>' +
-      '<div style="font-size:14px;margin-bottom:10px">Ты: <b>' + me + '</b> ' + (isAdmin_ ? '<span class="nxw-admin-tag">АДМИН</span>' : '') + '</div>' +
-      (isAdmin_ ?
+      '<div style="font-size:14px;margin-bottom:10px">Ты: <b>' + me + '</b> ' + (isAdmin ? '<span class="nxw-admin-tag">АДМИН</span>' : '') + '</div>' +
+      (isAdmin ?
         '<div class="nx-note">✨ Двойной клик по нику — панель эффектов (3 раздела × 100: ник, рамка, лучи).</div>' +
         '<div class="nx-note">🖼 Двойной клик по аватарке — своя картинка из файла (работает у всех).</div>' +
         '<div class="nx-note">🏞 Двойной клик по баннеру профиля — свой фон из файла (работает у всех).</div>' +
@@ -1451,7 +1457,7 @@
     document.body.appendChild(m);
     m.querySelector('#nxw-admin-close').onclick = function () { m.remove(); };
     m.onclick = function (e) { if (e.target === m) m.remove(); };
-    if (isAdmin_) {
+    if (isAdmin) {
       m.querySelector('#nxw-admin-eff-btn').onclick = function () { m.remove(); effectPanel(); };
       var gb = m.querySelector('#nxw-admin-give-btn');
       if (gb) gb.onclick = function () {
@@ -1478,6 +1484,7 @@
     document.body.appendChild(b);
   }
 
+  /* ---------- СТАРТ ДОПОЛНЕНИЯ ---------- */
   function boot4() {
     restoreAvatarImg();
     if (L('nxw_avatar')) applyAvatar(L('nxw_avatar'));
@@ -1494,11 +1501,12 @@
   else boot4();
 })();
 
-/* ===== NEXIWORLD FIX 4.2: аватар в рамке, единый баланс NX ===== */
+/* ===== NEXIWORLD FIX 4.2: аватар в рамке, размер в меню, единый баланс NX ===== */
 (function () {
   'use strict';
   function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
 
+  /* 1. Аватар: картинка обрезается ровно по рамке, без чёрных углов и без вылезания */
   var st = document.createElement('style');
   st.textContent = [
     '#kl-avatar,#acc-avatar,.kl-avatar,.acc-avatar{overflow:hidden!important;box-sizing:border-box!important;}',
@@ -1508,6 +1516,7 @@
   ].join('\n');
   document.head.appendChild(st);
 
+  /* 2. Единый баланс: все надписи с "KL" заменяются на твой баланс NX */
   function syncBalances() {
     var coins = parseInt(L('nxs_coins', '30'), 10) || 30;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -1515,8 +1524,11 @@
     while ((node = walker.nextNode())) {
       var t = node.nodeValue;
       if (!t || t.indexOf('KL') === -1) continue;
-      if (/Баланс/i.test(t)) node.nodeValue = 'Баланс: ' + coins + ' NX';
-      else if (/^\s*[\d\s]+\s*KL\s*$/i.test(t)) node.nodeValue = coins + ' NX';
+      if (/Баланс/i.test(t)) {
+        node.nodeValue = 'Баланс: ' + coins + ' NX';
+      } else if (/^\s*[\d\s]+\s*KL\s*$/i.test(t)) {
+        node.nodeValue = coins + ' NX';
+      }
     }
     var b = document.getElementById('nx-acc-balance');
     if (b) b.textContent = 'Баланс: ' + coins + ' NX';
@@ -1529,48 +1541,3 @@
   else syncBalances();
   setInterval(syncBalances, 1500);
 })();
-
-/* ===== NEXIWORLD ADD-ON 5.1: лотерея 2.0, защита имён, привилегии, центр управления ===== */
-(function () {
-  'use strict';
-  var L = function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
-  var S = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
-  var J = function (k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } };
-  var API = window.NXS;
-
-  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-  function readNick() {
-    return L('nx_nick', '') || (function () { try { return (JSON.parse(L('nexi_user', 'null')) || {}).nick || ''; } catch (e) { return ''; } })();
-  }
-  function coinsVal() { return parseInt(L('nxs_coins', '30'), 10) || 0; }
-  function setCoins(v) {
-    if (API && API.coins) API.coins(v);
-    var a = document.getElementById('nxs-coins'); if (a) a.textContent = v;
-    var b = document.getElementById('nx-coins2'); if (b) b.textContent = v + ' NX';
-  }
-  function isAdmin() { return L('nxw_admin', '0') === '1'; }
-  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  function fmtTime(ts) { var d = new Date(ts); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  function setNickEls(n) {
-    ['kl-nick', 'kl-nick2', 'acc-name', 'nx-name-now'].forEach(function (id) {
-      var e = document.getElementById(id); if (e) e.textContent = n;
-    });
-  }
-
-  var CSS5 = [
-    '.nxs-lotto{display:none!important}',
-    '.nxs-lotto2{max-width:720px;margin:30px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:18px;text-align:center;color:#e8e2ff}',
-    '.nxs-lotto2 .ttl{font-size:12px;letter-spacing:2px;color:#a68ce0}',
-    '.nxs-lotto2 .sub{color:#8f8aa8;font-size:12px;margin:6px 0 12px}',
-    '.nxs-lw2{position:relative;width:520px;max-width:100%;height:84px;margin:0 auto;overflow:hidden;border-radius:12px;background:#0d0b1a;border:1px solid #34304a}',
-    '.nxs-lm2{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#7c3aed;box-shadow:0 0 10px #7c3aed;z-index:2}',
-    '.nxs-ls2{display:flex;height:100%;align-items:center;width:max-content;will-change:transform}',
-    '.nxs-c2{flex:0 0 86px;width:86px;height:64px;margin-right:4px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#0b0a12;box-sizing:border-box;text-align:center;padding:2px}',
-    '.nxs-c2.big{font-size:9px}',
-    '.nxs-bonus{max-width:720px;margin:14px auto 0;background:rgba(18,15,34,.92);border:1px solid rgba(160,120,255,.25);border-radius:16px;padding:14px;text-align:center;color:#e8e2ff}',
-    '.nxs-bonus .ttl{font-size:12px;letter-spacing:2px;color:#a68ce0}',
-    '.nxs-bonus .sub{color:#8f8aa8;font-size:12px;margin:6px 0 10px}',
-    '.nxw-motd{max-width:1200px;margin:0 auto 16px;padding:10px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(192,38,211,.25));border:1px solid rgba(160,120,255,.4);color:#f3ebff;font-weight:700;text-align:center}',
-    '.nx-priv-tag{display:inline-flex;align-items:center;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;margin-left:8px;vertical-align:middle;color:#fff;box-shadow:0 0 10px currentColor}',
-    '.nxw-locked{position:fixed;inset:0;background:rgba(5,4,12,.94);z-index:99999;display:flex;align-items:center;justify-content:center;color:#ff8fa3;font-size:22px;font-weight:800;text-align:center;padding:20px}',
-    '.nxw-center-btn{position:fixed;bottom:18px;left:
