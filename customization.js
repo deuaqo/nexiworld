@@ -123,7 +123,6 @@
         e.style.backgroundClip = 'text';
         e.style.webkitTextFillColor = 'transparent';
         e.style.color = 'transparent';
-        e.style.animation = shimmer_ ? 'nx-name-shimmer 3s linear infinite' : '';
         e.style.animation = shim ? 'nx-name-shimmer 3s linear infinite' : '';
       } else {
         e.style.background = ''; e.style.backgroundSize = '';
@@ -132,7 +131,6 @@
       }
     });
   }
-  var shimmer_ = false;
 
   /* ---------- ТОВАРЫ ---------- */
   var DATA = {
@@ -288,7 +286,7 @@
       { id: 'hd-helm',   name: 'Шлем',      price: 20, icon: '⛑' },
       { id: 'hd-wiz',    name: 'Колпак',    price: 18, icon: '🎩' },
       { id: 'hd-grad',   name: 'Выпускной', price: 22, icon: '🎓' },
-      { id: 'hd-santa',  name: 'Дед Мороз', price: 25, icon: '🎅' },
+      { id: 'hd-santa',  name: 'Дед Морoz', price: 25, icon: '🎅' },
       { id: 'hd-pirate', name: 'Пират',     price: 28, icon: '🏴' },
       { id: 'hd-alien',  name: 'Пришелец',  price: 40, icon: '👽' }
     ]
@@ -337,36 +335,6 @@
   var LOTTO_COST = 20;
   var spinning = false;
   var LOTTO = [
-    { label: '+25',    amount: 25,   color: '#4ade80' },
-    { label: '+50',    amount: 50,   color: '#38bdf8' },
-    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
-    { label: '+75',    amount: 75,   color: '#fbbf24' },
-    { label: '+150',   amount: 150,  color: '#f472b6' },
-    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
-    { label: '+300',   amount: 300,  color: '#a78bfa' },
-    { label: '+10',    amount: 10,   color: '#94a3b8' },
-    { label: '+1000',  amount: 1000, color: '#ffd700' },
-    { label: '+40',    amount: 40,   color: '#2ee87a' },
-    { label: '+25',    amount: 25,   color: '#4ade80' },
-    { label: '+50',    amount: 50,   color: '#38bdf8' },
-    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
-    { label: '+75',    amount: 75,   color: '#fbbf24' },
-    { label: '+150',   amount: 150,  color: '#f472b6' },
-    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
-    { label: '+300',   amount: 300,  color: '#a78bfa' },
-    { label: '+10',    amount: 10,   color: '#94a3b8' },
-    { label: '+1000',  amount: 1000, color: '#ffd700' },
-    { label: '+40',    amount: 40,   color: '#2ee87a' },
-    { label: '+25',    amount: 25,   color: '#4ade80' },
-    { label: '+50',    amount: 50,   color: '#38bdf8' },
-    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
-    { label: '+75',    amount: 75,   color: '#fbbf24' },
-    { label: '+150',   amount: 150,  color: '#f472b6' },
-    { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
-    { label: '+300',   amount: 300,  color: '#a78bfa' },
-    { label: '+10',    amount: 10,   color: '#94a3b8' },
-    { label: '+1000',  amount: 1000, color: '#ffd700' },
-    { label: '+40',    amount: 40,   color: '#2ee87a' },
     { label: '+25',    amount: 25,   color: '#4ade80' },
     { label: '+50',    amount: 50,   color: '#38bdf8' },
     { label: 'Пусто',  amount: 0,    color: '#4d4d6a' },
@@ -1382,7 +1350,7 @@
     });
   }
 
-    /* ---------- СВОЯ АВАТАРКА И ФОН ФАЙЛОМ (двойной клик) ---------- */
+  /* ---------- СВОЯ АВАТАРКА И ФОН ФАЙЛОМ (двойной клик) ---------- */
   function fileToDataUrl(file, maxSize, quality, cb) {
     var r = new FileReader();
     r.onload = function () {
@@ -1533,3 +1501,43 @@
   else boot4();
 })();
 
+/* ===== NEXIWORLD FIX 4.2: аватар в рамке, размер в меню, единый баланс NX ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+
+  /* 1. Аватар: картинка обрезается ровно по рамке, без чёрных углов и без вылезания */
+  var st = document.createElement('style');
+  st.textContent = [
+    '#kl-avatar,#acc-avatar,.kl-avatar,.acc-avatar{overflow:hidden!important;box-sizing:border-box!important;}',
+    '#kl-avatar img,#acc-avatar img,.kl-avatar img,.acc-avatar img{',
+    'width:100%!important;height:100%!important;object-fit:cover!important;display:block;',
+    'border-radius:inherit!important;box-sizing:border-box!important;}'
+  ].join('\n');
+  document.head.appendChild(st);
+
+  /* 2. Единый баланс: все надписи с "KL" заменяются на твой баланс NX */
+  function syncBalances() {
+    var coins = parseInt(L('nxs_coins', '30'), 10) || 30;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var t = node.nodeValue;
+      if (!t || t.indexOf('KL') === -1) continue;
+      if (/Баланс/i.test(t)) {
+        node.nodeValue = 'Баланс: ' + coins + ' NX';
+      } else if (/^\s*[\d\s]+\s*KL\s*$/i.test(t)) {
+        node.nodeValue = coins + ' NX';
+      }
+    }
+    var b = document.getElementById('nx-acc-balance');
+    if (b) b.textContent = 'Баланс: ' + coins + ' NX';
+    var b2 = document.getElementById('nx-coins2');
+    if (b2) b2.textContent = coins + ' NX';
+    var b3 = document.getElementById('nxs-coins');
+    if (b3) b3.textContent = coins;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncBalances);
+  else syncBalances();
+  setInterval(syncBalances, 1500);
+})();
