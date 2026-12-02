@@ -1905,3 +1905,18 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
   }
   function chooseLater(idx) {
     var c = prompt('Когда напомнить?\n' + DELAYS.map(function (d, i) { return i + ' — ' + d[0]; }).
+
+                   <script>
+/* ===== УБИРАЕМ мини-кнопку чата снизу: помощь открывается только сверху ===== */
+(function () {
+  'use strict';
+  function hide() {
+    var f = document.getElementById('nxai-fab');
+    if (f) f.remove();
+    /* на всякий случай — любые висящие кнопки-боты внизу справа */
+    document.querySelectorAll('button[id="nxai-btn"]').forEach(function (b) { b.remove(); });
+  }
+  hide();
+  setInterval(hide, 1000);
+})();
+</script>
