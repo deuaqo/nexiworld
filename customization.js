@@ -1714,3 +1714,87 @@ setInterval(syncBalances, 1500);
 
   restoreVideos();
 })();
+
+/* ===== ПОДАРКИ ДЛЯ ВСЕХ ЗАРЕГИСТРИРОВАННЫХ: кнопка «Подарить» под ВСЕМИ привилегиями ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function J(k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } }
+
+  /* зарегистрирован = есть аккаунт в базе или хотя бы свой ник сохранён */
+  function me() {
+    var n = L('nx_nick', '');
+    if (!n) { try { var u = JSON.parse(L('nexi_user', 'null')); if (u && u.nick) n = u.nick; } catch (e) {} }
+    return n;
+  }
+  function isRegistered() {
+    var n = me();
+    if (!n) return false;
+    var users = J('nxw_users_db', {});
+    if (users[n]) return true;                      /* есть в базе зарегистрированных */
+    try { var u = JSON.parse(L('nexi_user', 'null')); if (u) return true; } catch (e) {}
+    return L('nx_reg_done', '0') === '1';           /* флаг регистрации, если есть */
+  }
+
+  /* ВСЕ привилегии магазина — кнопка появится под каждой */
+  var ALL_PRIVS = ['VIP','Элита','Вампир','Босс','Властелин','Правитель','President','Владыка',
+    'Серафим','Ангел','NexiPremium','Nexi','Premium','MVP','Legend'];
+
+  var s = document.createElement('style');
+  s.textContent = [
+    '.nx-gift2{width:100%;margin-top:6px;padding:8px 10px;border:none;border-radius:8px;',
+    '  background:linear-gradient(135deg,#c026d3,#7c3aed);color:#fff;',
+    '  font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 0 10px rgba(192,38,211,.35)}',
+    '.nx-gift2:hover{filter:brightness(1.2)}'
+  ].join('\n');
+  document.head.appendChild(s);
+
+  function giftPriv(privName) {
+    var nick = prompt('Кому подарить привилегию «' + privName + '»? Введи ник игрока:', '');
+    if (!nick) return;
+    nick = nick.trim();
+    if (!nick) return;
+    var users = J('nxw_users_db', {});
+    if (!users[nick]) {
+      if (!confirm('Игрока «' + nick + '» нет в базе. Всё равно выдать привилегию?')) return;
+      users[nick] = { registered: Date.now(), priv: '', admin: false };
+    }
+    users[nick].priv = privName;
+    /* копим список подаренных привилегий получателю */
+    users[nick].gifts = (users[nick].gifts || []);
+    if (users[nick].gifts.indexOf(privName) === -1) users[nick].gifts.push(privName);
+    S('nxw_users_db', JSON.stringify(users));
+    alert('✅ Привилегия «' + privName + '» подарена игроку ' + nick);
+  }
+
+  function addButtons() {
+    if (!isRegistered()) return;
+    var cards = document.querySelectorAll('.card, .catalog-card, .priv-card, [class*="card"]');
+    cards.forEach(function (card) {
+      if (card.querySelector('.nx-gift-inline, .nx-gift2')) return; /* уже есть кнопка — не дублируем */
+      var nameEl = card.querySelector('h3, h2, .card-title, b, strong');
+      var title = nameEl ? nameEl.textContent.trim() : '';
+      if (!title) return;
+      var found = ALL_PRIVS.find(function (p) { return title.indexOf(p) !== -1; });
+      if (!found) return;
+      var buy = card.querySelector('button');
+      var btn = document.createElement('button');
+      btn.className = 'nx-gift2';
+      btn.textContent = '🎁 Подарить';
+      btn.onclick = function (e) { e.preventDefault(); giftPriv(found); };
+      if (buy && buy.parentNode === card) buy.parentNode.insertBefore(btn, buy.nextSibling);
+      else card.appendChild(btn);
+    });
+  }
+
+  /* если ты АДМИН — свои кнопки уже есть, тут ничего не меняем;
+     если ОБЫЧНЫЙ ЗАРЕГИСТРИРОВАННЫЙ — кнопки появятся у тебя */
+  var obs = new MutationObserver(function () { setTimeout(addButtons, 100); });
+  obs.observe(document.body, { childList: true, subtree: true });
+
+  function boot() { addButtons(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(addButtons, 1000);
+})();
