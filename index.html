@@ -78,11 +78,87 @@
 .kl-acc-balance { font-size: 15px; color: #fff; font-weight: 700; text-align: right; }
 .kl-acc-hint { font-size: 11px; color: #8f86b8; margin-top: 4px; width: 100%; text-align: right; }
 
+/* --- Радужный цветочек рядом с ником --- */
+.nx-flower {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.85em;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255,0,180,.7));
+  animation: nx-flower-hue 4s linear infinite;
+}
+@keyframes nx-flower-hue {
+  0%   { filter: hue-rotate(0deg) drop-shadow(0 0 6px rgba(255,0,180,.7)); }
+  100% { filter: hue-rotate(360deg) drop-shadow(0 0 6px rgba(255,0,180,.7)); }
+}
+
 /* --- FIX 3D-ПЕРСОНАЖА: гарантируем видимость канваса --- */
 #char-stage { position: relative; overflow: visible !important; }
 #char-canvas { position: relative !important; z-index: 5 !important; opacity: 1 !important; filter: none !important; display: block !important; visibility: visible !important; margin: 0 auto !important; }
 #char-stage, #char-stage * { filter: none !important; backdrop-filter: none !important; }
 .char-hint { z-index: 2; }
+
+/* --- Админ-панель подарков --- */
+#nx-gift-panel {
+  position: fixed;
+  bottom: 20px; left: 20px;
+  background: rgba(20,16,32,.98);
+  border: 1px solid rgba(160,120,255,.4);
+  border-radius: 14px;
+  padding: 14px;
+  width: 300px;
+  max-width: 90vw;
+  z-index: 99980;
+  color: #fff;
+  display: none;
+  box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+#nx-gift-panel.show { display: block; }
+#nx-gift-panel h4 { margin: 0 0 10px; color: #c9b6ff; font-size: 14px; }
+#nx-gift-panel .nx-gift-row { display: flex; gap: 8px; margin-bottom: 8px; }
+#nx-gift-panel input, #nx-gift-panel select {
+  flex: 1;
+  background: rgba(0,0,0,.35);
+  border: 1px solid #443f66;
+  border-radius: 8px;
+  color: #fff;
+  padding: 7px 10px;
+  outline: none;
+  font-size: 12px;
+}
+#nx-gift-panel .nx-gift-btn {
+  background: linear-gradient(135deg,#7c3aed,#c026d3);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+#nx-gift-panel .nx-gift-btn:hover { filter: brightness(1.15); }
+#nx-gift-panel .nx-gift-close {
+  background: none; border: none; color: #8f86b8;
+  font-size: 16px; cursor: pointer; float: right;
+}
+#nx-gift-panel .nx-gift-count {
+  font-size: 11px; color: #8f86b8; margin-bottom: 8px;
+}
+#nx-gift-toggle {
+  position: fixed;
+  bottom: 20px; left: 20px;
+  background: linear-gradient(135deg,#7c3aed,#c026d3);
+  border: 1px solid rgba(160,120,255,.5);
+  color: #fff;
+  border-radius: 50%;
+  width: 48px; height: 48px;
+  font-size: 22px;
+  cursor: pointer;
+  z-index: 99979;
+  box-shadow: 0 4px 18px rgba(124,58,237,.5);
+  display: none;
+}
+#nx-gift-toggle.show { display: block; }
 </style>
 </head>
 <body>
@@ -591,6 +667,26 @@
     <button id="pay-btn" class="btn btn-primary wide" onclick="doPay()">Перейти к оплате</button>
     <div id="result-block" class="result-block"></div>
   </div>
+</div>
+
+<!-- Админ-панель подарков -->
+<button id="nx-gift-toggle" title="Подарить привилегию">🎁</button>
+<div id="nx-gift-panel">
+  <button class="nx-gift-close" onclick="document.getElementById('nx-gift-panel').classList.remove('show')">×</button>
+  <h4>🎁 Подарить привилегию</h4>
+  <div class="nx-gift-count" id="nx-reg-count">Зарегистрировано: 0</div>
+  <div class="nx-gift-row"><input id="nx-gift-nick" placeholder="Ник игрока" maxlength="16"></div>
+  <div class="nx-gift-row">
+    <select id="nx-gift-priv">
+      <option value="VIP">VIP</option>
+      <option value="Premium">Premium</option>
+      <option value="NexiPremium">NexiPremium</option>
+      <option value="MVP">MVP</option>
+      <option value="Legend">Legend</option>
+    </select>
+    <button class="nx-gift-btn" id="nx-gift-go">Подарить</button>
+  </div>
+  <div class="nx-gift-count" id="nx-gift-log" style="color:#4ade80;min-height:14px"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
@@ -1832,7 +1928,6 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
       ] }
   ];
 
-  var BROKEN = ['слома', 'не работа', 'не работает', 'ошибк', 'баг', 'не загруж', 'пропал', 'не открыв', 'выкидыва', 'не приход', 'не начисли', 'не зачисл', 'краш'];
   var SPEC = ['специалист', 'свяж', 'позов', 'поддержк', 'жалоб', 'модерат', 'администрат', 'помогите', 'срочно', 'проблема'];
   var FALLBACK = [
     'Хм, не совсем понял вопрос 🤔 Переформулируй по-другому — или напиши «свяжите меня со специалистом».',
@@ -2076,63 +2171,62 @@ if (typeof window.doPay !== 'function') { window.doPay = function () {}; }
 </script>
 
 <script>
-/* ===== FIX 3D-ПЕРСОНАЖА: возвращает человечка в магазин ===== */
+/* ===== ADMIN VISUALS: ∞ вместо денег, радужный цветочек, счётчик регистраций, подарки ===== */
 (function () {
   'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function J(k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } }
+  function readNick() {
+    var n = L('nx_nick', '');
+    if (n) return n;
+    try { var u = JSON.parse(L('nexi_user', 'null')); if (u && u.nick) return u.nick; } catch (e) {}
+    return '';
+  }
+  function isAdm() { return L('nxw_admin', '0') === '1'; }
 
-  function viewer() {
-    if (window.nexiViewer) return window.nexiViewer;
-    return (window.__nw_viewers && window.__nw_viewers[0]) || null;
+  /* ---------- 1. Регистрация пользователя: счётчик ---------- */
+  function registerMe() {
+    var users = J('nxw_users_db', {});
+    var nick = readNick() || ('guest_' + (L('nx_guest_id', '') || Math.random().toString(36).slice(2, 10)));
+    if (!L('nx_guest_id', '')) S('nx_guest_id', Math.random().toString(36).slice(2, 10));
+    if (!users[nick]) {
+      users[nick] = { registered: Date.now(), priv: '', admin: isAdm() };
+      S('nxw_users_db', JSON.stringify(users));
+    } else if (isAdm() && !users[nick].admin) {
+      users[nick].admin = true;
+      S('nxw_users_db', JSON.stringify(users));
+    }
+    return Object.keys(users).length;
+  }
+  var REG_COUNT = registerMe();
+  function regCount() { return Object.keys(J('nxw_users_db', {})).length; }
+
+  /* ---------- 2. Радужный цветочек рядом с ником ---------- */
+  function addFlower(where) {
+    if (!where) return;
+    if (where.querySelector('.nx-flower')) return;
+    var f = document.createElement('span');
+    f.className = 'nx-flower';
+    f.textContent = '🌸';
+    where.appendChild(f);
+  }
+  function applyFlowers() {
+    if (!isAdm()) return;
+    ['kl-nick', 'kl-nick2', 'acc-name', 'nx-acc-name-now'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e && e.textContent.trim()) addFlower(e);
+    });
   }
 
-  var skinReloaded = false;
-  var SKINS = [
-    'https://cdn.jsdelivr.net/gh/bs-community/skinview3d@master/examples/img/1_8_texturemap_redux.png',
-    'https://raw.githubusercontent.com/bs-community/skinview3d/master/examples/img/1_8_texturemap_redux.png'
-  ];
-
-  function sync() {
-    var stage = document.getElementById('char-stage');
-    var page = document.getElementById('shop');
-    if (!stage || !page) return;
-    if (getComputedStyle(page).display === 'none') return;
-    var v = viewer();
-    if (!v) return;
-
-    /* подгоняем размер канваса под сцену */
-    var w = Math.max(260, stage.clientWidth || 600);
-    var h = Math.max(300, stage.clientHeight || 420);
-    try {
-      if (Math.abs(v.width - w) > 2 || Math.abs(v.height - h) > 2) {
-        v.width = w;
-        v.height = h;
-      }
-    } catch (e) {}
-
-    /* один раз перезагружаем скин, если текстура отвалилась */
-    if (!skinReloaded) {
-      skinReloaded = true;
-      try {
-        v.loadSkin(SKINS[0]).catch(function () {
-          v.loadSkin(SKINS[1]).catch(function () {});
-        });
-      } catch (e) {}
-    }
-  }
-
-  /* после показа страницы магазина — несколько синхронизаций подряд */
-  var oldShow = window.showPage;
-  window.showPage = function (id) {
-    var r = oldShow ? oldShow(id) : undefined;
-    if (id === 'shop') {
-      for (var i = 0; i < 6; i++) setTimeout(sync, 60 * (i + 1));
-    }
-    return r;
-  };
-  setInterval(sync, 1500);
-  window.addEventListener('resize', sync);
-  window.addEventListener('load', sync);
-})();
-</script>
-</body>
-</html>
+  /* ---------- 3. ∞ вместо баланса у админа ---------- */
+  function applyInfinite() {
+    if (!isAdm()) return;
+    var bal = document.getElementById('nx-acc-balance');
+    if (bal) { bal.textContent = 'Баланс: ∞'; bal.style.color = '#4ade80'; }
+    /* магазин: все элементы с «Баланс:» тоже перекрашиваем */
+    document.querySelectorAll('body *').forEach(function (e) {
+      if (e.children.length) return;
+      var t = e.textContent || '';
+      if (/Баланс:\s*\d/.test(t)) {
+       
