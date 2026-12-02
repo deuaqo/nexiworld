@@ -1714,3 +1714,255 @@ setInterval(syncBalances, 1500);
 
   restoreVideos();
 })();
+
+/* ===== NEXIWORLD AI 6.0: ИИ-помощник + заявки специалисту + напоминания ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function J(k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } }
+  function readNick() {
+    var n = L('nx_nick', '');
+    if (n) return n;
+    try { var u = JSON.parse(L('nexi_user', 'null')); if (u && u.nick) return u.nick; } catch (e) {}
+    return 'Гость';
+  }
+  var isAdm = function () { return L('nxw_admin', '0') === '1'; };
+
+  var CSS = [
+    '.nxai-btn{position:fixed;bottom:18px;right:18px;width:56px;height:56px;border-radius:50%;border:1px solid rgba(160,120,255,.5);background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-size:26px;cursor:pointer;z-index:9997;box-shadow:0 4px 18px rgba(124,58,237,.5)}',
+    '.nxai-btn:hover{filter:brightness(1.15)}',
+    '.nxai-badge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 4px}',
+    '.nxai-win{position:fixed;bottom:84px;right:18px;width:360px;max-width:94vw;height:480px;background:rgba(18,15,34,.97);border:1px solid rgba(160,120,255,.4);border-radius:18px;display:none;flex-direction:column;z-index:9997;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6)}',
+    '.nxai-win.show{display:flex}',
+    '.nxai-head{padding:12px 16px;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-weight:800;display:flex;justify-content:space-between;align-items:center}',
+    '.nxai-close{background:none;border:none;color:#fff;font-size:18px;cursor:pointer}',
+    '.nxai-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}',
+    '.nxai-msg{max-width:85%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word}',
+    '.nxai-msg.ai{background:#221f30;color:#e8e2ff;align-self:flex-start;border-bottom-left-radius:4px}',
+    '.nxai-msg.me{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}',
+    '.nxai-msg .nxai-act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}',
+    '.nxai-msg .nxai-act button{border:none;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer}',
+    '.nxai-act .b-now{background:#22c55e;color:#052e13}',
+    '.nxai-act .b-later{background:rgba(30,25,55,.9);color:#cfc9ea;border:1px solid #443f66}',
+    '.nxai-input{display:flex;gap:8px;padding:10px;border-top:1px solid #2a2740;background:#16141f}',
+    '.nxai-input input{flex:1;background:rgba(0,0,0,.35);border:1px solid #443f66;border-radius:10px;color:#fff;padding:9px 12px;outline:none}',
+    '.nxai-input button{background:#7c3aed;border:none;border-radius:10px;color:#fff;font-weight:700;padding:9px 14px;cursor:pointer}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.textContent = CSS;
+  document.head.appendChild(st);
+
+  /* ---- база знаний ИИ-помощника ---- */
+  var KB = [
+    { q: ['магазин', 'купить'], a: 'Открой страницу «Кастомизация» — там магазин: фоны, рамки, темы, бейджи, витрины. Всё покупается за NX. Баланс виден сверху магазина.' },
+    { q: ['nx', 'валют', 'монет', 'баланс', 'пополн'], a: 'NX — валюта сайта. Пополнить можно кнопкой «Пополнить» в магазине. Баланс виден в магазине и в профиле.' },
+    { q: ['лотере', 'крутить', 'джекпот'], a: 'Лотерея — внизу магазина. Крутка стоит 20 NX, призы от +10 до джекпота +1000 NX. Крутить можно сколько угодно.' },
+    { q: ['бонус', 'ежедневн'], a: 'Ежедневный бонус выдаётся раз в сутки в магазине — заходи и забирай.' },
+    { q: ['рамк', 'аватар'], a: 'Рамки аватара — в магазине, раздел «Рамки аватара». Свою картинку можно поставить двойным кликом по аватарке.' },
+    { q: ['фон', 'баннер'], a: 'Фон профиля — в магазине, раздел «Фоны». Свою картинку можно вставить по ссылке в блоке «СВОЙ ФОН» или двойным кликом по баннеру.' },
+    { q: ['тема', 'оформлен'], a: 'Темы перекрашивают весь сайт. Раздел «Темы профиля» в магазине, а своя тема собирается бесплатно из двух цветов в конце магазина.' },
+    { q: ['эффект', 'свечение', 'перелив'], a: 'Эффекты ника, рамки и лучей — у администрации. Если ты админ: двойной клик по нику открывает панель эффектов (300 вариантов).' },
+    { q: ['админ', 'администратор', 'модератор'], a: 'РЕКВЕСТ_СПЕЦИАЛИСТ' },
+    { q: ['специалист', 'свяж', 'позов', 'поговорить', 'связаться', 'жалоб', 'проблема', 'помогите', 'срочно'], a: 'РЕКВЕСТ_СПЕЦИАЛИСТ' },
+    { q: ['привет', 'здравств', 'хай'], a: 'Привет! Я ИИ-помощник NexiWorld 🤖 Спроси про магазин, NX, лотерею, эффекты — или напиши «свяжите меня со специалистом».' },
+    { q: ['как дела', 'кто ты', 'что ты умеешь'], a: 'Я встроенный ИИ-помощник NexiWorld. Знаю всё про магазин, валюту, лотерею и оформление профиля. А если нужен живой человек — позови специалиста, я передам заявку.' },
+    { q: ['имя', 'переименовать', 'ник'], a: 'Сменить имя можно в профиле — панель «АККАУНТ», стоит 50 NX. Имя: 3–16 символов, латиница, цифры и _.' }
+  ];
+
+  /* ---- заявки на специалиста ---- */
+  function getReqs() { return J('nxw_special_requests', []); }
+  function saveReqs(r) { S('nxw_special_requests', JSON.stringify(r)); }
+  function addReq(nick, text) {
+    var reqs = getReqs();
+    reqs.push({ nick: nick, text: text, time: Date.now(), done: false, remind: null });
+    saveReqs(reqs);
+  }
+  function chatKey(nick) { return 'nxw_chat_' + String(nick).toLowerCase(); }
+  function pushChat(nick, who, text) {
+    var c = J(chatKey(nick), []);
+    c.push({ who: who, t: text, time: Date.now() });
+    S(chatKey(nick), JSON.stringify(c.slice(-100)));
+  }
+
+  /* ---- открытие чата с игроком ---- */
+  function openPlayerChat(nick) {
+    var m = document.createElement('div');
+    m.className = 'nxai-win show';
+    m.style.position = 'fixed';
+    m.innerHTML =
+      '<div class="nxai-head"><span>💬 Чат с ' + nick + '</span><button class="nxai-close">✕</button></div>' +
+      '<div class="nxai-log" id="nxai-plog"></div>' +
+      '<div class="nxai-input"><input id="nxai-pin" placeholder="Сообщение игроку..."><button id="nxai-psend">➤</button></div>';
+    document.body.appendChild(m);
+    function draw() {
+      var log = m.querySelector('#nxai-plog');
+      var c = J(chatKey(nick), []);
+      log.innerHTML = c.map(function (x) {
+        return '<div class="nxai-msg ' + (x.who === 'me' ? 'me' : 'ai') + '">' + x.t + '</div>';
+      }).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+    draw();
+    m.querySelector('#nxai-psend').onclick = function () {
+      var v = m.querySelector('#nxai-pin').value.trim();
+      if (!v) return;
+      pushChat(nick, 'me', v);
+      m.querySelector('#nxai-pin').value = '';
+      draw();
+    };
+    m.querySelector('#nxai-close').onclick = function () { m.remove(); };
+  }
+
+  /* ---- выбор времени «Потом» + напоминание ---- */
+  var DELAYS = [
+    ['Через 5 минут', 5],
+    ['Через 15 минут', 15],
+    ['Через 1 час', 60],
+    ['Через 3 часа', 180],
+    ['Завтра', 24 * 60]
+  ];
+  function chooseLater(idx) {
+    var c = prompt('Когда напомнить?\n' + DELAYS.map(function (d, i) { return i + ' — ' + d[0]; }).join('\n') + '\n(или введи число минут)', '0');
+    if (c === null) return;
+    var n = parseInt(c, 10);
+    if (isNaN(n) || n < 0) n = 0;
+    var reqs = getReqs();
+    if (reqs[idx]) { reqs[idx].remind = Date.now() + n * 60000; saveReqs(reqs); }
+    aiSay('Хорошо, напомню через ' + (n < 60 ? n + ' мин' : Math.round(n / 60 * 10) / 10 + ' ч') + '. ⏰');
+  }
+  function checkReminds() {
+    if (!isAdm()) return;
+    var reqs = getReqs();
+    var changed = false;
+    reqs.forEach(function (r, i) {
+      if (r.remind && !r.done && Date.now() >= r.remind) {
+        r.remind = null; changed = true;
+        aiSay('⏰ Я напоминаю: вам надо ответить игроку ' + r.nick + '. Он писал: «' + r.text + '».', function (log) {
+          var row = document.createElement('div');
+          row.className = 'nxai-act';
+          var b = document.createElement('button');
+          b.className = 'b-now'; b.textContent = 'Написать сейчас';
+          b.onclick = function () { openPlayerChat(r.nick); markDone(i); };
+          row.appendChild(b);
+          log.appendChild(row);
+          log.scrollTop = log.scrollHeight;
+        });
+      }
+    });
+    if (changed) saveReqs(reqs);
+  }
+  function markDone(idx) {
+    var reqs = getReqs();
+    if (reqs[idx]) { reqs[idx].done = true; saveReqs(reqs); }
+  }
+
+  /* ---- окно помощника ---- */
+  var win = null, log = null;
+  function aiSay(text, after) {
+    if (!log) return;
+    var d = document.createElement('div');
+    d.className = 'nxai-msg ai';
+    d.textContent = text;
+    if (after) after(log);
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  function actButtons(actions) {
+    if (!log) return;
+    var row = document.createElement('div');
+    row.className = 'nxai-act';
+    actions.forEach(function (a) {
+      var b = document.createElement('button');
+      b.className = a.cls; b.textContent = a.label;
+      b.onclick = function () { a.fn(); row.remove(); };
+      row.appendChild(b);
+    });
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  }
+  function handleSpecialist(text) {
+    addReq(readNick(), text);
+    aiSay('Понял! Я уже передал заявку специалисту. 📨');
+    if (isAdm()) {
+      aiSay('📨 С вами хочет связаться игрок «' + readNick() + '». Он писал: «' + text + '».', function () {
+        var reqs = getReqs();
+        actButtons([
+          { label: 'Написать сейчас', cls: 'b-now', fn: function () { openPlayerChat(readNick()); markDone(reqs.length - 1); } },
+          { label: 'Потом', cls: 'b-later', fn: function () { chooseLater(reqs.length - 1); } }
+        ]);
+      });
+    } else {
+      aiSay('Заявка сохранена — специалист ответит, когда появится на сайте.');
+    }
+  }
+  function answer(text) {
+    var low = text.toLowerCase();
+    for (var i = 0; i < KB.length; i++) {
+      var hit = KB[i].q.some(function (w) { return low.indexOf(w) >= 0; });
+      if (hit) {
+        if (KB[i].a === 'РЕКВЕСТ_СПЕЦИАЛИСТ') handleSpecialist(text);
+        else aiSay(KB[i].a);
+        return;
+      }
+    }
+    aiSay('Не совсем понял 🤔 Попробуй спросить про магазин, NX, лотерею, рамки, фон или напиши «свяжите меня со специалистом».');
+  }
+  function toggleWin() {
+    var ex = document.getElementById('nxai-win');
+    if (ex) { ex.remove(); return; }
+    win = document.createElement('div');
+    win.id = 'nxai-win';
+    win.className = 'nxai-win show';
+    win.innerHTML =
+      '<div class="nxai-head"><span>🤖 ИИ-помощник NexiWorld</span><button class="nxai-close">✕</button></div>' +
+      '<div class="nxai-log" id="nxai-log"></div>' +
+      '<div class="nxai-input"><input id="nxai-in" placeholder="Напишите сообщение..."><button id="nxai-send">➤</button></div>';
+    document.body.appendChild(win);
+    log = win.querySelector('#nxai-log');
+    win.querySelector('#nxai-close').onclick = function () { win.remove(); };
+    function send() {
+      var inp = win.querySelector('#nxai-in');
+      var v = inp.value.trim();
+      if (!v) return;
+      var me = document.createElement('div');
+      me.className = 'nxai-msg me';
+      me.textContent = v;
+      log.appendChild(me);
+      log.scrollTop = log.scrollHeight;
+      inp.value = '';
+      setTimeout(function () { answer(v); }, 400);
+    }
+    win.querySelector('#nxai-send').onclick = send;
+    win.querySelector('#nxai-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+    aiSay('Привет, ' + readNick() + '! Я ИИ-помощник. Спроси что угодно про сайт или напиши «свяжите меня со специалистом».');
+  }
+
+  /* ---- кнопка + бейдж заявок для админа ---- */
+  function injectBtn() {
+    if (document.getElementById('nxai-btn')) return;
+    var b = document.createElement('button');
+    b.id = 'nxai-btn';
+    b.className = 'nxai-btn';
+    b.title = 'ИИ-помощник';
+    b.textContent = '🤖';
+    b.onclick = toggleWin;
+    document.body.appendChild(b);
+  }
+  function updBadge() {
+    var b = document.getElementById('nxai-btn');
+    if (!b) return;
+    var old = b.querySelector('.nxai-badge');
+    if (old) old.remove();
+    if (!isAdm()) return;
+    var reqs = getReqs().filter(function (r) { return !r.done; });
+    if (reqs.length) {
+      var s = document.createElement('span');
+      s.className = 'nxai-badge';
+      s.textContent = reqs.length;
+      b.appendChild(s);
+    }
+  }
+  setInterval(function () { injectBtn(); updBadge(); checkReminds(); }, 2000);
+  injectBtn();
+})();
