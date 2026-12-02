@@ -1352,7 +1352,7 @@
     });
   }
 
-  /* ---------- СВОЯ АВАТАРКА И ФОН ФАЙЛОМ (двойной клик) ---------- */
+    /* ---------- СВОЯ АВАТАРКА И ФОН ФАЙЛОМ (двойной клик) ---------- */
   function fileToDataUrl(file, maxSize, quality, cb) {
     var r = new FileReader();
     r.onload = function () {
@@ -1376,4 +1376,130 @@
     inp.onchange = function () {
       if (!inp.files || !inp.files[0]) return;
       if (kind === 'avatar') {
-        fileToDataUrl(inp.files[0], 128
+        fileToDataUrl(inp.files[0], 128, 0.9, function (url) {
+          S('nxw_avatar_img', url);
+          try { localStorage.removeItem('nxw_avatar'); } catch (e) {}
+          ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = '';
+            var old = el.querySelector('img');
+            if (old) old.remove();
+            var im = document.createElement('img');
+            im.src = url;
+            el.appendChild(im);
+          });
+          alert('Аватарка установлена из файла!');
+        });
+      } else {
+        fileToDataUrl(inp.files[0], 1400, 0.82, function (url) {
+          try {
+            S('nxw_custom_bg', url);
+            applyCustomBg();
+            alert('Фон установлен из файла!');
+          } catch (e) {
+            alert('Картинка слишком большая — попробуй файл поменьше');
+          }
+        });
+      }
+    };
+    inp.click();
+  }
+  function bindPickDbl() {
+    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && !el.dataset.pick) {
+        el.dataset.pick = '1';
+        el.title = 'Двойной клик — своя аватарка';
+        el.addEventListener('dblclick', function () { pickFile('avatar'); });
+      }
+    });
+    var hero = document.querySelector('.kl-hero');
+    if (hero && !hero.dataset.pick) {
+      hero.dataset.pick = '1';
+      hero.title = 'Двойной клик — свой фон из файла';
+      hero.addEventListener('dblclick', function () { pickFile('bg'); });
+    }
+  }
+  function restoreAvatarImg() {
+    var url = L('nxw_avatar_img', '');
+    if (!url) return;
+    ['kl-avatar', 'acc-avatar'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = '';
+      var im = document.createElement('img');
+      im.src = url;
+      el.appendChild(im);
+    });
+  }
+
+  /* ---------- ПАНЕЛЬ АДМИНА ---------- */
+  function adminPanel() {
+    var m = document.createElement('div');
+    m.className = 'nxw-modal';
+    var me = readNick2() || 'Гость';
+    m.innerHTML = '<div class="nxw-modal-box"><div class="nxw-modal-title">🛡 ПАНЕЛЬ АДМИНИСТРАТОРА</div>' +
+      '<div style="font-size:14px;margin-bottom:10px">Ты: <b>' + me + '</b> ' + (isAdmin ? '<span class="nxw-admin-tag">АДМИН</span>' : '') + '</div>' +
+      (isAdmin ?
+        '<div class="nx-note">✨ Двойной клик по нику — панель эффектов (3 раздела × 100: ник, рамка, лучи).</div>' +
+        '<div class="nx-note">🖼 Двойной клик по аватарке — своя картинка из файла (работает у всех).</div>' +
+        '<div class="nx-note">🏞 Двойной клик по баннеру профиля — свой фон из файла (работает у всех).</div>' +
+        '<div class="nxw-admin-row" style="margin-top:12px">' +
+        '<button class="nx-btn" id="nxw-admin-eff-btn">🎨 Открыть эффекты (300 шт)</button></div>' +
+        '<div style="margin-top:12px">Начислить NX:</div>' +
+        '<div class="nxw-admin-row">' +
+        '<input class="nx-input" id="nxw-admin-give" placeholder="Сумма (себе)">' +
+        '<button class="nx-btn" id="nxw-admin-give-btn" style="background:linear-gradient(135deg,#22c55e,#4ade80);color:#052e13">Начислить</button></div>' +
+        '<div class="nx-note">Выйти из админа:</div><button class="nx-btn" id="nxw-admin-out" style="background:rgba(30,25,55,.8)">Снять права</button>'
+        :
+        '<input class="nx-input" id="nxw-admin-pass" type="password" placeholder="Пароль администрации" style="flex:1;min-width:100%">' +
+        '<button class="nx-btn" id="nxw-admin-in" style="width:100%;margin-top:10px">Войти</button>') +
+      '<button class="nxw-gal-close" id="nxw-admin-close">Закрыть</button></div>';
+    document.body.appendChild(m);
+    m.querySelector('#nxw-admin-close').onclick = function () { m.remove(); };
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    if (isAdmin) {
+      m.querySelector('#nxw-admin-eff-btn').onclick = function () { m.remove(); effectPanel(); };
+      var gb = m.querySelector('#nxw-admin-give-btn');
+      if (gb) gb.onclick = function () {
+        var n = parseInt(m.querySelector('#nxw-admin-give').value, 10) || 0;
+        setCoins(coinsVal() + n);
+        m.remove(); alert('Начислено ' + n + ' NX');
+      };
+      var out = m.querySelector('#nxw-admin-out');
+      if (out) out.onclick = function () { S('nxw_admin', '0'); m.remove(); location.reload(); };
+    } else {
+      m.querySelector('#nxw-admin-in').onclick = function () {
+        if (m.querySelector('#nxw-admin-pass').value === ADMIN_PASS) {
+          S('nxw_admin', '1'); m.remove(); location.reload();
+        } else { alert('Неверный пароль'); }
+      };
+    }
+  }
+  function injectAdminBtn() {
+    if (document.getElementById('nxw-admin-btn2')) return;
+    var b = document.createElement('button');
+    b.id = 'nxw-admin-btn2'; b.className = 'nxw-admin-btn'; b.title = 'Администрация';
+    b.textContent = '🛡';
+    b.onclick = adminPanel;
+    document.body.appendChild(b);
+  }
+
+  /* ---------- СТАРТ ДОПОЛНЕНИЯ ---------- */
+  function boot4() {
+    restoreAvatarImg();
+    if (L('nxw_avatar')) applyAvatar(L('nxw_avatar'));
+    if (L('nxw_corner')) applyCorner(L('nxw_corner'));
+    applyTheme();
+    if (L('nxw_custom_theme', '')) applyCustomTheme();
+    else if (L('nxw_custom_bg', '')) applyCustomBg();
+    renderAdminVisual();
+    injectAdminBtn();
+    if (API) API.render();
+    setInterval(function () { bindNickDbl(); bindPickDbl(); }, 800);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot4);
+  else boot4();
+})();
+
