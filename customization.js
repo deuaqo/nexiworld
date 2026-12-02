@@ -1880,3 +1880,147 @@ setInterval(syncBalances, 1500);
   if (colorOf()) { applyHero(); applyAvatarRing(); }
 })();
 
+/* ===== ADMIN VISUALS: привилегии у ника, ∞-баланс, счётчик регистраций, подарки ===== */
+(function () {
+  'use strict';
+  function L(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function J(k, d) { try { var v = JSON.parse(L(k, 'null')); return v === null ? d : v; } catch (e) { return d; } }
+  function readNick() {
+    var n = L('nx_nick', '');
+    if (n) return n;
+    try { var u = JSON.parse(L('nexi_user', 'null')); if (u && u.nick) return u.nick; } catch (e) {}
+    return '';
+  }
+  function isAdm() { return L('nxw_admin', '0') === '1'; }
+
+  /* ---------- Стиль радужных привилегий ---------- */
+  var s = document.createElement('style');
+  s.textContent = [
+    '.nx-privileges{',
+    '  display:inline-block !important;',
+    '  margin-left:8px !important;',
+    '  font-size:0.85em !important;',
+    '  font-weight:700 !important;',
+    '  background:linear-gradient(90deg,#ff3d3d,#ff9d00,#ffe93d,#4ade80,#5eb0f0,#7c3aed,#ff3d3d) !important;',
+    '  background-size:300% 100% !important;',
+    '  -webkit-background-clip:text !important;',
+    '  background-clip:text !important;',
+    '  -webkit-text-fill-color:transparent !important;',
+    '  animation:nx-priv-flow 4s linear infinite !important;',
+    '}',
+    '@keyframes nx-priv-flow{',
+    '  0%{background-position:0% 50%}',
+    '  100%{background-position:300% 50%}',
+    '}'
+  ].join('\n');
+  document.head.appendChild(s);
+
+  /* ---------- Привилегии рядом с ником ---------- */
+  function addPrivileges(where) {
+    if (!where) return;
+    if (where.querySelector('.nx-privileges')) return;
+    var p = document.createElement('span');
+    p.className = 'nx-privileges';
+    p.textContent = ' • VIP • Premium • NexiPremium • MVP • Legend';
+    where.appendChild(p);
+  }
+  function applyPrivileges() {
+    if (!isAdm()) return;
+    ['kl-nick', 'kl-nick2', 'acc-name', 'nx-acc-name-now'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e && e.textContent.trim()) addPrivileges(e);
+    });
+  }
+
+  /* ---------- ∞ вместо баланса у админа ---------- */
+  function applyInfinite() {
+    if (!isAdm()) return;
+    var bal = document.getElementById('nx-acc-balance');
+    if (bal) { bal.textContent = 'Баланс: ∞'; bal.style.color = '#4ade80'; }
+    document.querySelectorAll('body *').forEach(function (e) {
+      if (e.children.length) return;
+      var t = e.textContent || '';
+      if (/Баланс:\s*\d/.test(t)) e.style.color = '#4ade80';
+    });
+  }
+
+  /* ---------- Счётчик регистраций ---------- */
+  function registerMe() {
+    var users = J('nxw_users_db', {});
+    var nick = readNick() || ('guest_' + (L('nx_guest_id', '') || Math.random().toString(36).slice(2, 10)));
+    if (!L('nx_guest_id', '')) S('nx_guest_id', Math.random().toString(36).slice(2, 10));
+    if (!users[nick]) {
+      users[nick] = { registered: Date.now(), priv: '', admin: isAdm() };
+      S('nxw_users_db', JSON.stringify(users));
+    }
+    return Object.keys(users).length;
+  }
+  registerMe();
+  function regCount() { return Object.keys(J('nxw_users_db', {})).length; }
+
+  /* ---------- Панель подарков ---------- */
+  function showGift() {
+    var panel = document.getElementById('nx-gift-panel');
+    if (!panel) return;
+    panel.classList.toggle('show');
+    var cnt = document.getElementById('nx-reg-count');
+    if (cnt) cnt.textContent = 'Зарегистрировано: ' + regCount();
+  }
+  function initGiftPanel() {
+    var tgl = document.getElementById('nx-gift-toggle');
+    if (!tgl) return;
+    if (isAdm()) tgl.classList.add('show');
+    tgl.onclick = showGift;
+    var go = document.getElementById('nx-gift-go');
+    if (go) go.onclick = function () {
+      var nick = (document.getElementById('nx-gift-nick') || {}).value || '';
+      var priv = (document.getElementById('nx-gift-priv') || {}).value || 'VIP';
+      nick = nick.trim();
+      if (!nick) return alert('Введи ник игрока');
+      var users = J('nxw_users_db', {});
+      if (!users[nick]) {
+        if (!confirm('Игрока «' + nick + '» нет в базе. Всё равно выдать привилегию?')) return;
+        users[nick] = { registered: Date.now(), priv: '', admin: false };
+      }
+      users[nick].priv = priv;
+      S('nxw_users_db', JSON.stringify(users));
+      var log = document.getElementById('nx-gift-log');
+      if (log) log.textContent = '✅ Привилегия ' + priv + ' выдана игроку ' + nick;
+      setTimeout(function () { if (log) log.textContent = ''; }, 4000);
+    };
+  }
+
+  /* ---------- Запуск ---------- */
+  function boot() {
+    applyPrivileges();
+    applyInfinite();
+    initGiftPanel();
+    /* панель подарков есть в index.html; если её нет — создадим */
+    if (!document.getElementById('nx-gift-panel')) {
+      var tgl = document.createElement('button');
+      tgl.id = 'nx-gift-toggle';
+      tgl.title = 'Подарить привилегию';
+      tgl.textContent = '🎁';
+      tgl.style.cssText = 'position:fixed;bottom:20px;left:20px;background:linear-gradient(135deg,#7c3aed,#c026d3);border:1px solid rgba(160,120,255,.5);color:#fff;border-radius:50%;width:48px;height:48px;font-size:22px;cursor:pointer;z-index:99979;box-shadow:0 4px 18px rgba(124,58,237,.5);display:none;';
+      document.body.appendChild(tgl);
+      var panel = document.createElement('div');
+      panel.id = 'nx-gift-panel';
+      panel.style.cssText = 'position:fixed;bottom:76px;left:20px;background:rgba(20,16,32,.98);border:1px solid rgba(160,120,255,.4);border-radius:14px;padding:14px;width:300px;max-width:90vw;z-index:99980;color:#fff;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5);';
+      panel.innerHTML =
+        '<h4 style="margin:0 0 10px;color:#c9b6ff;font-size:14px">🎁 Подарить привилегию</h4>' +
+        '<div id="nx-reg-count" style="font-size:11px;color:#8f86b8;margin-bottom:8px">Зарегистрировано: 0</div>' +
+        '<input id="nx-gift-nick" placeholder="Ник игрока" maxlength="16" style="width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid #443f66;border-radius:8px;color:#fff;padding:7px 10px;outline:none;font-size:12px;margin-bottom:8px">' +
+        '<select id="nx-gift-priv" style="width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid #443f66;border-radius:8px;color:#fff;padding:7px 10px;outline:none;font-size:12px;margin-bottom:8px">' +
+        '<option>VIP</option><option>Premium</option><option>NexiPremium</option><option>MVP</option><option>Legend</option></select>' +
+        '<button id="nx-gift-go" style="width:100%;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:700;font-size:12px;cursor:pointer">Подарить</button>' +
+        '<div id="nx-gift-log" style="font-size:11px;color:#4ade80;min-height:14px;margin-top:8px"></div>';
+      document.body.appendChild(panel);
+      if (isAdm()) tgl.style.display = 'block';
+      tgl.onclick = showGift;
+      initGiftPanel();
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
