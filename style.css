@@ -185,3 +185,23 @@ a{text-decoration:none;color:inherit}
   .chat-list{width:140px}
   .char-stage{height:240px}
 }
+
+/* Магазин: карточки по 3 в строке */
+#cards-grid.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1050px;
+  margin: 30px auto 0;   /* центрируем по странице */
+}
+#cards-grid .shop-card,
+#cards-grid .card,
+#cards-grid > * {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  #cards-grid.cards-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  #cards-grid.cards-grid { grid-template-columns: 1fr; }
+}
