@@ -1,0 +1,76 @@
+/* ============ EFFECTS PACK v1.0 — стили ============ */
+#fx-cursor, #fx-bg { position:fixed; inset:0; z-index:99970; pointer-events:none; }
+#fx-bg { z-index:99960; }
+
+/* Меню эффектов */
+#fx-panel { position:fixed; right:18px; top:18px; z-index:99999; width:300px; max-height:82vh;
+  overflow-y:auto; background:rgba(16,13,30,.97); border:1px solid rgba(160,120,255,.45);
+  border-radius:16px; padding:14px; color:#fff; font-family:'Segoe UI',Arial,sans-serif;
+  box-shadow:0 12px 40px rgba(0,0,0,.6); display:none; }
+#fx-panel.show { display:block; animation:fx-in .3s ease; }
+#fx-panel h4 { margin:14px 0 8px; font-size:12px; letter-spacing:2px; color:#67e8f9; text-transform:uppercase; }
+#fx-panel h4:first-of-type { margin-top:0; }
+#fx-panel .fx-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+#fx-panel .fx-head b { color:#c9b6ff; }
+#fx-panel .fx-close { background:none; border:none; color:#8f86b8; font-size:16px; cursor:pointer; }
+#fx-panel .fx-close:hover { color:#fff; }
+.fx-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.fx-item { background:rgba(30,25,55,.85); border:1px solid rgba(160,120,255,.35); border-radius:10px;
+  padding:8px 6px; text-align:center; font-size:12px; cursor:pointer; color:#e8e2ff; transition:.15s; }
+.fx-item:hover { border-color:#e879f9; box-shadow:0 0 14px rgba(232,121,249,.35); }
+.fx-item.on { border-color:#4ade80; box-shadow:0 0 14px rgba(74,222,128,.5); }
+.fx-item .ico { display:block; font-size:20px; margin-bottom:3px; }
+@keyframes fx-in { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:none} }
+
+/* Кнопка открытия меню */
+#fx-toggle { position:fixed; right:18px; top:18px; z-index:99998; width:46px; height:46px;
+  border-radius:50%; border:1px solid rgba(160,120,255,.5); cursor:pointer;
+  background:linear-gradient(135deg,#7c3aed,#c026d3); color:#fff; font-size:20px;
+  box-shadow:0 4px 18px rgba(124,58,237,.5); }
+#fx-toggle:hover { filter:brightness(1.2); }
+
+/* ---- Эффекты страницы (CSS-классы) ---- */
+body.fx-rainbow { animation:fx-rainbow 3s linear infinite; }
+@keyframes fx-rainbow { from{filter:hue-rotate(0deg)} to{filter:hue-rotate(360deg)} }
+body.fx-rainbow h1, body.fx-rainbow h2, body.fx-rainbow h3 { filter:hue-rotate(0deg); }
+
+body.fx-holo::after { content:''; position:fixed; inset:0; z-index:99965; pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(103,232,249,.07) 0 2px, transparent 2px 5px);
+  animation:fx-holo-move 1s linear infinite; }
+@keyframes fx-holo-move { from{background-position:0 0} to{background-position:0 100px} }
+
+body.fx-glitch { animation:fx-glitch .9s steps(2) 3; }
+@keyframes fx-glitch { 0%{filter:hue-rotate(0)}25%{filter:hue-rotate(120deg) saturate(3);transform:translate(-5px,2px)}
+  50%{filter:hue-rotate(-60deg) contrast(1.5);transform:translate(5px,-2px)}100%{filter:none;transform:none} }
+
+body.fx-shake { animation:fx-shake .6s linear; }
+@keyframes fx-shake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-12px,5px)}
+  40%{transform:translate(10px,-7px)} 60%{transform:translate(-8px,-5px)} 80%{transform:translate(8px,7px)} }
+
+/* Неон для заголовков и кнопок */
+body.fx-neon h1, body.fx-neon h2, body.fx-neon h3 { text-shadow:0 0 10px #a78bfa,0 0 30px rgba(232,121,249,.6); }
+body.fx-neon button, body.fx-neon a.btn, body.fx-neon .btn {
+  box-shadow:0 0 18px rgba(168,85,247,.7); transition:box-shadow .3s; }
+body.fx-neon button:hover, body.fx-neon .btn:hover { box-shadow:0 0 34px rgba(232,121,249,.9); }
+
+/* Пульс-градиент на фоне */
+body.fx-aurora::before { content:''; position:fixed; inset:0; z-index:99955; pointer-events:none;
+  background:radial-gradient(circle at 20% 80%,rgba(124,58,237,.16),transparent 50%),
+             radial-gradient(circle at 85% 15%,rgba(192,38,211,.14),transparent 55%);
+  animation:fx-aurora 10s ease-in-out infinite alternate; }
+@keyframes fx-aurora { from{transform:translateX(0)} to{transform:translateX(-60px)} }
+
+/* Всплывающая волна при клике */
+.fx-ripple { position:fixed; border:2px solid rgba(103,232,249,.8); border-radius:50%;
+  pointer-events:none; z-index:99990; transform:translate(-50%,-50%);
+  animation:fx-ripple 1s ease-out forwards; box-shadow:0 0 50px rgba(103,232,249,.4); }
+@keyframes fx-ripple { from{width:0;height:0;opacity:1} to{width:200vw;height:200vw;opacity:0} }
+
+/* Тост-уведомление */
+#fx-toast { position:fixed; left:20px; top:60px; z-index:99999; display:flex; flex-direction:column; gap:6px; }
+.fx-toast { background:rgba(20,16,40,.95); border:1px solid rgba(74,222,128,.5); border-radius:12px;
+  padding:9px 14px; font-size:13px; color:#d5f5e3; font-family:'Segoe UI',Arial,sans-serif;
+  animation:fx-tin .3s ease, fx-tout .4s ease 3.5s forwards; }
+.fx-toast b { color:#4ade80; }
+@keyframes fx-tin { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:none} }
+@keyframes fx-tout { to{opacity:0;transform:translateX(-30px)} }
